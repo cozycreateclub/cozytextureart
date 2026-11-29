@@ -70,10 +70,11 @@ const ARTIST = 'Cozy Texture Art';
 // navigation, ViewContent on a painting page and Lead when an enquiry is sent. Quietly does nothing if blocked.
 // One call feeds both Meta Pixel and PostHog. Only painting details go in params, never buyer details.
 const PH_EVENTS = {ViewContent: 'painting viewed', Lead: 'enquiry sent', AddToCart: 'buy now clicked', InitiateCheckout: 'checkout started', Purchase: 'painting purchased'};
-const track = (name, params) => {
+// phName overrides the PostHog event name (Add to cart and Buy now both send Meta's AddToCart).
+const track = (name, params, phName) => {
   try { if (window.fbq) window.fbq('track', name, params || {}); } catch (e) {}
   // PostHog records its own $pageview on route changes, so Meta's PageView is not repeated there.
-  try { if (name !== 'PageView' && window.POSTHOG_KEY && window.posthog) window.posthog.capture(PH_EVENTS[name] || name, params || {}); } catch (e) {}
+  try { if (name !== 'PageView' && window.POSTHOG_KEY && window.posthog) window.posthog.capture(phName || PH_EVENTS[name] || name, params || {}); } catch (e) {}
 };
 // PostHog-only events (Meta has no standard event for these): checkout cancelled, payment failed.
 const trackPH = (name, params) => { try { if (window.POSTHOG_KEY && window.posthog) window.posthog.capture(name, params || {}); } catch (e) {} };
@@ -126,7 +127,7 @@ function checkBuyer(b) {
 const callApi = async (url, data) => {
   const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Something went wrong (${r.status})`);
+  if (!r.ok) { const e = new Error(j.error || `Something went wrong (${r.status})`); e.data = j; throw e; }
   return j;
 };
 
@@ -195,6 +196,20 @@ const aspect = img => img ? img.w / img.h : 4/5;
 const POLICIES = window.POLICIES || [];
 const policyBySlug = s => POLICIES.find(p => p.slug === s);
 
+// ───────── Cart (preview, 2026-11-29) ─────────
+// Slugs only, kept in this browser (localStorage), so the cart survives reloads and later visits. Every piece is one
+// of one, so there is no quantity. api/create-order re-checks each painting and the total; a painting that sold
+// meanwhile comes back in a 409 { sold } and is taken out of the cart.
+const CART_KEY = 'cozy-cart', CART_MAX = 10;
+const loadCart = () => { try { const a = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))].slice(0, CART_MAX) : []; } catch (e) { return []; } };
+const saveCart = c => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} };
+const buyable = p => !!(p && p.status === 'available' && priceOf(p));
+const sumPrice = list => list.reduce((a, p) => a + (Number(p.price) || 0), 0);
+// Meta/PostHog params for a whole order: every painting, the item count and the total.
+const orderParams = list => ({content_name: list.map(p => p.title).join(', '), content_ids: list.map(p => p.slug), contents: list.map(p => ({id: p.slug, quantity: 1, item_price: p.price})),
+  content_type: 'product', num_items: list.length, value: sumPrice(list), currency: 'INR'});
+const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || '');
+
 function parseRoute() {
   const u = new URL(location.href);
   const parts = u.pathname.split('/').filter(Boolean);
@@ -203,6 +218,7 @@ function parseRoute() {
   if (parts[0] === 'art' && parts[1] && bySlug(parts[1])) return {screen:'detail', slug:parts[1]};
   if (parts[0] === 'about') return {screen:'about'};
   if (parts[0] === 'gifts') return {screen:'gifts'};
+  if (parts[0] === 'cart') return {screen:'cart'};
   if (parts.length === 1 && policyBySlug(parts[0])) return {screen:'policy', slug:parts[0]};
   return {screen:'notfound'};
 }
@@ -313,12 +329,16 @@ const portrait = (basis, which='studio') => html`<div style="flex:0 1 ${basis};a
 const eyebrow = (t, extra='') => html`<div style="border-top:1.5px solid ${INK};padding-top:12px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;${extra}">${t}</div>`;
 const chipBtn = (c, inner) => html`<button onClick=${c.onClick} style="display:flex;align-items:center;gap:10px;padding:${c.pad||'8px 16px'};border-radius:999px;border:1px solid ${c.bd};background:${c.bg};color:${INK};cursor:pointer;font-size:13px;letter-spacing:.06em">${inner||c.label}</button>`;
 const SECT = 'padding-left:clamp(16px,4vw,56px);padding-right:clamp(16px,4vw,56px);box-sizing:border-box';
+const field=(label,input)=>html`<label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067">${label}${input}</label>`;
+const FIELD=`border:none;border-bottom:1px solid ${INK};background:transparent;padding:10px 0;font-size:17px;outline:none;color:${INK};letter-spacing:0;text-transform:none`;
+const BTN_DARK=`padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase;text-align:center`;
+const BTN_LINE=`padding:18px;border:1px solid ${INK};background:transparent;color:${INK};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase;text-align:center`;
 const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-transform:uppercase;color:${INK};border-bottom:1px solid ${INK};padding-bottom:6px`;
 
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
     view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
-    pay:null, buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
+    pay:null, cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
     vw:window.innerWidth, vh:window.innerHeight };
 
   componentDidMount() {
@@ -342,24 +362,28 @@ class App extends React.Component {
     this.onPop=()=>this.applyRoute();
     window.addEventListener('resize',this.onResize);
     window.addEventListener('popstate',this.onPop);
+    // Keep the cart in step when it changes in another tab.
+    this.onStorage=e=>{ if (e.key===CART_KEY) this.setState({cart:loadCart()}); };
+    window.addEventListener('storage',this.onStorage);
     this.syncHead();
     this.trackView(true);
   }
-  componentWillUnmount(){ cancelAnimationFrame(this.raf); window.removeEventListener('resize',this.onResize); window.removeEventListener('popstate',this.onPop); }
+  componentWillUnmount(){ cancelAnimationFrame(this.raf); window.removeEventListener('resize',this.onResize); window.removeEventListener('popstate',this.onPop); window.removeEventListener('storage',this.onStorage); clearTimeout(this.popT); }
   componentDidUpdate(_, prev){ if (prev.screen!==this.state.screen || prev.slug!==this.state.slug || prev.room!==this.state.room) { this.syncHead(); this.trackView(false); } }
   trackView(first) {
     if (!first) track('PageView');
     const p=this.state.screen==='detail'&&bySlug(this.state.slug); if (p) track('ViewContent', pieceParams(p));
+    if (this.state.screen==='cart') trackPH('cart viewed', orderParams(this.state.cart.map(bySlug).filter(buyable)));
   }
 
   syncHead() {
     const st=this.state; const p=st.screen==='detail'&&bySlug(st.slug); const r=st.screen==='collection'&&roomOrAll(st.room);
-    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `Gifts under ${inr(GIFT_MAX)} · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
+    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `Gifts under ${inr(GIFT_MAX)} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
     const m=document.querySelector('meta[name=description]'); if (m && p) m.content = p.concept || p.holds || m.content;
   }
 
   applyRoute() {
-    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', fMsg:'', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null });
+    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', fMsg:'', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'' });
   }
   go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0); }
   // Real links (so pieces can be opened in a new tab and shared), routed in-page on a plain click.
@@ -374,20 +398,180 @@ class App extends React.Component {
   }
   chip(active,onClick,label,extra={},activeBg='#E9E1D5') { return {label,onClick,bg:active?activeBg:'transparent',bd:active?INK:'rgba(43,38,34,.25)',...extra}; }
 
+  // ───────── Cart and checkout ─────────
+  payOn() { const pay=this.state.pay; return !!(pay&&pay.enabled&&(pay.mode==='live'||PAY_TEST)); }
+  setCart(cart) { saveCart(cart); this.setState({cart}); }
+  addToCart(p) {
+    const cart=this.state.cart;
+    if (!cart.includes(p.slug)) {
+      if (cart.length>=CART_MAX) return this.setState({cartNote:`Your cart holds up to ${CART_MAX} paintings. Check out these first, or remove one.`});
+      this.setCart([...cart,p.slug]);
+    }
+    track('AddToCart', pieceParams(p), 'added to cart');
+    clearTimeout(this.popT); this.setState({cartPop:p.slug, cartNote:''}); this.popT=setTimeout(()=>this.setState({cartPop:null}),7000);
+  }
+  removeFromCart(slug) { const p=bySlug(slug); this.setCart(this.state.cart.filter(s=>s!==slug)); if (p) trackPH('removed from cart', pieceParams(p)); }
+
+  // One Razorpay payment for `list` (a single Buy now, or the whole cart), after the delivery details pass checkBuyer.
+  async checkout(list) {
+    const st=this.state, B=st.buyer; if (st.buying || !list.length) return;
+    const errs=checkBuyer(B);
+    if (Object.keys(errs).length) return this.setState({buyErrs:errs, buyErr:'Please fix the highlighted details.'});
+    this.setState({buying:true, buyErr:'', buyErrs:{}});
+    const params=orderParams(list), slugs=list.map(p=>p.slug), testMode=st.pay&&st.pay.mode==='test', what=andList(list.map(p=>p.title));
+    try {
+      await loadCheckout();
+      let o;
+      try { o=await callApi('/api/create-order',{slugs,buyer:B}); }
+      catch (e) { const gone=(e.data&&e.data.sold)||[]; if (gone.length) this.setCart(this.state.cart.filter(s=>!gone.includes(s))); throw e; }
+      let failed=false;
+      const rz=new window.Razorpay({
+        key:o.key_id, amount:o.amount, currency:o.currency, order_id:o.order_id,
+        name:ARTIST, description:o.title, notes:{slug:slugs.join(',')},
+        prefill:{name:B.name.trim(), email:B.email.trim(), contact:'+91'+mobileDigits(B.phone)},
+        theme:{color:INK},
+        modal:{ondismiss:()=>{ if (this.state.bought) return; trackPH('checkout cancelled', {...params, after_failed_payment: failed}); this.setState({buying:false, buyErr:failed?this.state.buyErr:`Payment was cancelled. ${list.length>1?'The paintings are':'The painting is'} still here whenever you are ready.`}); }},
+        handler:async resp=>{
+          try {
+            const v=await callApi('/api/verify-payment',resp);
+            if (!v.verified) throw new Error('not verified');
+            this.setCart(this.state.cart.filter(s=>!slugs.includes(s)));
+            this.setState({buying:false, buyErr:'', buyOpen:false, bought:{slugs, id:resp.razorpay_payment_id, emailed:!!v.buyerEmailed, total:params.value}});
+            track('Purchase', params);
+            if (!v.studioEmailed) sendEnquiry(`Order paid: ${list.length>1?`${list.length} paintings`:list[0].title}`, B.email.trim()||STUDIO_EMAIL, { name:B.name.trim(), email:B.email.trim()||'(not given)', phone:B.phone.trim(),
+              address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(params.value),
+              payment:resp.razorpay_payment_id, order:resp.razorpay_order_id, message:`Paid online through Razorpay${testMode?' (TEST MODE, no real money)':''}. Please mark ${list.length>1?'these paintings':'this painting'} sold.` }).catch(()=>{});
+          } catch (e) {
+            this.setState({buying:false, buyErr:`The payment went through but could not be confirmed here. Please write to ${STUDIO_EMAIL} with reference ${resp.razorpay_payment_id}.`});
+          }
+        }
+      });
+      rz.on('payment.failed', e=>{ failed=true; trackPH('payment failed', {...params, reason: (e&&e.error&&(e.error.reason||e.error.code))||'unknown'}); this.setState({buyErr:`That payment didn't go through${e&&e.error&&e.error.description?`: ${e.error.description}`:''}. You can try again in the payment window.`}); });
+      track('InitiateCheckout', params);
+      rz.open();
+    } catch (e) { this.setState({buying:false, buyErr:e.message}); }
+  }
+
+  // The delivery form and Pay button, shared by Buy now (one painting) and the cart page.
+  deliveryForm(m, list, onCancel) {
+    const st=this.state, B=st.buyer, BE=st.buyErrs||{}, testMode=st.pay&&st.pay.mode==='test';
+    const setB=(k,v)=>this.setState(s=>{ const errs={...(s.buyErrs||{})}; delete errs[k]; return {buyer:{...s.buyer,[k]:v}, buyErrs:errs}; });
+    const bfield=(k,label,input)=>html`<div style="display:flex;flex-direction:column;gap:6px;min-width:0">${field(label,input)}${BE[k] && html`<span role="alert" style="font-size:12px;line-height:1.4;color:#8E5A55">${BE[k]}</span>`}</div>`;
+    const BF=k=>FIELD+(BE[k]?';border-bottom-color:#8E5A55;border-bottom-width:2px':'');
+    return html`<div style="display:flex;flex-direction:column;gap:16px;padding:22px 0 4px;border-top:1px dotted rgba(43,38,34,.35)">
+      <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Deliver to${testMode?' · test mode':''}</div>
+      ${bfield('name','Full name',html`<input value=${B.name} onChange=${e=>setB('name',e.target.value)} autoComplete="name" aria-invalid=${!!BE.name} style=${BF('name')} />`)}
+      <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">
+        ${bfield('phone','Mobile number',html`<input type="tel" inputMode="tel" maxLength="14" value=${B.phone} onChange=${e=>setB('phone',e.target.value.replace(/[^0-9+ ]/g,''))} autoComplete="tel" placeholder="10-digit mobile" aria-invalid=${!!BE.phone} style=${BF('phone')} />`)}
+        ${bfield('email','Email (for your confirmation)',html`<input type="email" value=${B.email} onChange=${e=>setB('email',e.target.value)} autoComplete="email" aria-invalid=${!!BE.email} style=${BF('email')} />`)}
+      </div>
+      ${bfield('address','Address',html`<input value=${B.address} onChange=${e=>setB('address',e.target.value)} autoComplete="street-address" placeholder="House / flat no., street, area" aria-invalid=${!!BE.address} style=${BF('address')} />`)}
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+        ${bfield('city','City',html`<input value=${B.city} onChange=${e=>setB('city',e.target.value)} autoComplete="address-level2" aria-invalid=${!!BE.city} style=${BF('city')} />`)}
+        ${bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
+      </div>
+      <button onClick=${()=>this.checkout(list)} disabled=${st.buying} className="hov-dark" style="${BTN_DARK};margin-top:6px;cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1}">${st.buying?'Opening payment…':`Pay ${inr(sumPrice(list))}`}</button>
+      ${st.buyErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.buyErr}</p>`}
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Secure payment by Razorpay: UPI, cards, netbanking or wallets. Delivery anywhere in India is included. Orders from abroad: please enquire for a shipping quote.${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>
+      ${onCancel && html`<span onClick=${onCancel} style="align-self:flex-start;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:3px">Cancel</span>`}
+    </div>`;
+  }
+
+  // Thank-you note after a verified payment (st.bought), on the painting page or the cart page.
+  thanks() {
+    const st=this.state, b=st.bought, B=st.buyer, items=b.slugs.map(bySlug).filter(Boolean), many=items.length>1, testMode=st.pay&&st.pay.mode==='test';
+    return html`<div role="status" style="display:flex;flex-direction:column;gap:12px;padding:22px;background:#F0EBE3">
+      <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.05">Thank you, ${B.name.trim().split(' ')[0]||'friend'}.</div>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${andList(items.map(p=>p.title))} ${many?'are':'is'} yours. Payment of ${inr(b.total)} is received${testMode?' (test mode, no real money)':''}, and ${many?'they':'it'} will be packed and dispatched within 5–7 days. ${b.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
+      <p style="margin:0;font-size:12px;letter-spacing:.12em;color:#7A7067">Payment reference ${b.id}</p>
+    </div>`;
+  }
+
+  // Slides up after Add to cart: the painting, then View cart or Keep browsing. Closes itself after 7 s.
+  cartPanel(m) {
+    const p=bySlug(this.state.cartPop); if (!p) return null; const n=this.state.cart.length;
+    const close=()=>{ clearTimeout(this.popT); this.setState({cartPop:null}); };
+    return html`<div role="status" aria-live="polite" style="position:fixed;z-index:50;${m?'left:12px;right:12px;bottom:12px':'right:24px;top:84px;width:360px'};background:${PAPER};border:1px solid rgba(43,38,34,.18);box-shadow:0 24px 60px -20px rgba(60,40,20,.35);padding:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="width:64px;flex:none">${photo(p,{az:230,small:true,shadow:false})}</div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
+          <span style="font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067">Added to your cart</span>
+          <span style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1.1">${p.title}</span>
+          <span style=${PRICE_TAG}>${priceOf(p)}</span>
+        </div>
+        <span onClick=${close} aria-label="Close" style="align-self:flex-start;cursor:pointer;font-size:18px;color:#7A7067;padding:0 4px">×</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${this.link('/cart',`View cart (${n})`,`${BTN_DARK};padding:14px 8px;font-size:11px;letter-spacing:.2em;white-space:nowrap;display:block`,'hov-dark')}
+        <button onClick=${close} style="${BTN_LINE};padding:13px 8px;font-size:11px;letter-spacing:.2em;white-space:nowrap">Keep browsing</button>
+      </div>
+    </div>`;
+  }
+
+  // /cart: the paintings, the total, then one delivery form and one payment for all of them.
+  cartPage(m) {
+    const st=this.state, list=st.cart.map(bySlug).filter(Boolean), ok=list.filter(buyable), gone=list.filter(p=>!buyable(p)), total=sumPrice(ok);
+    const head=(t,i)=>html`<div style="display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">${eyebrow('Your cart')}<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1">${t} <span style="font-style:italic">${i}</span></h1></div>`;
+    const wrap=kids=>html`<section style="${SECT};padding-top:${m?48:80}px;padding-bottom:120px;display:flex;flex-direction:column;align-items:center;gap:${m?36:56}px">${kids}</section>`;
+    if (st.bought && !ok.length) return wrap(html`${head('A new home,','for your art.')}<div style="width:min(620px,100%);display:flex;flex-direction:column;gap:24px;align-items:center">${this.thanks()}${this.link('/collection','Back to the collection →',TEXT_LINK)}</div>`);
+    if (!list.length) return wrap(html`${head('Nothing here','yet.')}<p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149;text-align:center;max-width:440px">Add paintings from any room and pay for them together. Every piece is one of one.</p>${this.link('/collection','Browse the collection →',TEXT_LINK)}`);
+    const row=(p,sold)=>html`<div key=${p.slug} style="display:grid;grid-template-columns:${m?'72px':'96px'} 1fr auto;gap:${m?14:22}px;align-items:center;padding:18px 0;border-bottom:1px dotted rgba(43,38,34,.35);opacity:${sold?.55:1}">
+      ${this.link('/art/'+p.slug,photo(p,{az:230,small:true,shadow:false}))}
+      <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+        ${this.link('/art/'+p.slug,p.title,`font-family:'Instrument Serif',serif;font-size:${m?22:26}px;line-height:1.1;color:${INK}`)}
+        <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:16px;color:#5A5149">${dims(p)}</span>
+        ${sold && html`<span style="font-size:12px;color:#8E5A55">Found a home, so it can't be bought now.</span>`}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+        <span style="font-size:14px;letter-spacing:.08em;white-space:nowrap">${sold?'Sold':priceOf(p)}</span>
+        <span onClick=${()=>this.removeFromCart(p.slug)} style="cursor:pointer;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:2px">Remove</span>
+      </div>
+    </div>`;
+    const sumLine=(k,v,big)=>html`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:${big?'14px 0 0':'8px 0'};${big?`border-top:1px solid ${INK};margin-top:6px`:''}">
+      <span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:${big?INK:'#7A7067'}">${k}</span><span style=${big?"font-family:'Instrument Serif',serif;font-size:30px":'font-size:14px'}>${v}</span></div>`;
+    const enquireAll=mailto(`Buying ${ok.length} paintings`, `Hi, I'd like to buy:\n${ok.map(p=>`- ${p.title} (${priceOf(p)}) ${location.origin}/art/${p.slug}`).join('\n')}\n\nTotal: ${inr(total)}`);
+    return wrap(html`${head(ok.length>1?`${ok.length} paintings,`:'One painting,','one delivery.')}
+      <div style="width:min(1120px,100%);display:grid;grid-template-columns:${m||st.vw<960?'1fr':'1.25fr 1fr'};gap:${m?40:64}px;align-items:start">
+        <div style="display:flex;flex-direction:column">
+          <div style="border-top:1px dotted rgba(43,38,34,.35)"></div>
+          ${ok.map(p=>row(p,false))}${gone.map(p=>row(p,true))}
+          <div style="padding-top:22px">${this.link('/collection','Keep browsing →',TEXT_LINK)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;${m||st.vw<960?'':'position:sticky;top:90px'}">
+          ${ok.length>0 && html`<div>
+            ${sumLine(`${ok.length} ${ok.length>1?'paintings':'painting'}`,inr(total))}
+            ${sumLine('Delivery in India','Included')}
+            ${sumLine('Total',inr(total),true)}
+          </div>`}
+          ${!ok.length ? html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">These paintings have found homes. Remove them, or ask about a commission in a similar style.</p>`
+            : this.payOn() ? this.deliveryForm(m, ok)
+            : html`<div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><a href=${enquireAll} className="plain hov-dark" style="${BTN_DARK};display:block">Email to buy these</a><p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</p></div>`}
+          ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
+        </div>
+      </div>`);
+  }
+
   // ───────── Nav / footer ─────────
   nav(m) {
+    // Cart: the word on wider screens, a small bag icon on phones (the word made the header wrap there).
+    const st=this.state, n=st.cart.length;
+    const badge=n?html`<span style="display:inline-flex;align-items:center;justify-content:center;min-width:${m?16:18}px;height:${m?16:18}px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:${INK};color:${PAPER};font-size:${m?9:10}px;letter-spacing:0">${n}</span>`:'';
+    const cartLabel=m
+      ? html`<span aria-label=${`Cart${n?`, ${n} ${n>1?'paintings':'painting'}`:''}`} style="display:inline-flex;align-items:center;gap:4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>${badge}</span>`
+      : html`<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">Cart${badge}</span>`;
     const item=(label,to,fn)=>fn
       ? html`<span onClick=${fn} className="hov-rose" style="cursor:pointer;color:${INK}">${label}</span>`
       : this.link(to,label,`color:${INK}`,'hov-rose');
     return html`<nav style="position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,56px);background:rgba(247,244,239,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(43,38,34,.08)">
-      ${this.link('/',html`<span style="display:flex;align-items:baseline;gap:10px">
+      ${this.link('/',html`<span style="display:flex;align-items:baseline;gap:${m?7:10}px">
         <span style="font-family:'Instrument Serif',serif;font-size:${m?24:28}px;font-style:italic;line-height:1">Cozy</span>
-        <span style="font-size:10px;letter-spacing:${m?'.22em':'.32em'};text-transform:uppercase;color:#7A7067">Texture Art</span>
+        <span style="font-size:${m?9:10}px;letter-spacing:${m?'.16em':'.32em'};text-transform:uppercase;color:#7A7067;white-space:nowrap">Texture Art</span>
       </span>`)}
-      <div style="display:flex;gap:${m?'14px':'clamp(18px,3vw,40px)'};font-size:${m?10:12}px;letter-spacing:${m?'.16em':'.3em'};text-transform:uppercase">
+      <div style="display:flex;align-items:center;white-space:nowrap;gap:${m?'clamp(9px,2.6vw,14px)':'clamp(18px,3vw,40px)'};font-size:${m?10:12}px;letter-spacing:${m?(st.vw<400?'.08em':'.16em'):'.3em'};text-transform:uppercase">
         ${item('Collection','/collection')}
         ${item('About','/about')}
         ${item('Search',null,()=>{ this.go('/collection'); setTimeout(()=>this.searchEl&&this.searchEl.focus(),60); })}
+        ${(this.payOn()||this.state.cart.length>0) && item(cartLabel,'/cart')}
       </div>
     </nav>`;
   }
@@ -746,8 +930,6 @@ class App extends React.Component {
       ? `Hi, I'd love ${p.title} made in a custom size${customSize?` of ${customSize}`:''}.`
       : `Hi, I'd love to know more about ${p.title}.`);
     const pa=PIECES[(idx-1+PIECES.length)%PIECES.length], na=PIECES[(idx+1)%PIECES.length];
-    const field=(label,input)=>html`<label style="display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067">${label}${input}</label>`;
-    const FIELD=`border:none;border-bottom:1px solid ${INK};background:transparent;padding:10px 0;font-size:17px;outline:none;color:${INK};letter-spacing:0;text-transform:none`;
     const interests=sold?['A custom size','Ask a question']:['Buy this piece','A custom size','Ask a question'];
     const interest=custom?'A custom size':interests.includes(st.interest)?st.interest:interests[0];
     const onInterest=l=>l==='A custom size'?setCustom(true):l==='Buy this piece'?setCustom(false):this.setState({interest:l});
@@ -765,71 +947,18 @@ class App extends React.Component {
       </span>
     </label>`;
     const NUM=`width:100%;box-sizing:border-box;${FIELD}`;
-    // Buy now: a short delivery form, then Razorpay's checkout over the page. Only for available, priced originals.
-    const pay=st.pay, testMode=pay&&pay.mode==='test';
-    const canBuy=!!(pay&&pay.enabled&&(pay.mode==='live'||PAY_TEST)&&!custom&&p.status==='available'&&priceOf(p));
-    const B=st.buyer, setB=(k,v)=>this.setState(s=>{ const errs={...(s.buyErrs||{})}; delete errs[k]; return {buyer:{...s.buyer,[k]:v}, buyErrs:errs}; });
-    const BE=st.buyErrs||{};
-    const bfield=(k,label,input)=>html`<div style="display:flex;flex-direction:column;gap:6px;min-width:0">${field(label,input)}${BE[k] && html`<span role="alert" style="font-size:12px;line-height:1.4;color:#8E5A55">${BE[k]}</span>`}</div>`;
-    const BF=k=>FIELD+(BE[k]?';border-bottom-color:#8E5A55;border-bottom-width:2px':'');
-    const startPay=async()=>{
-      if (st.buying) return;
-      const errs=checkBuyer(B);
-      if (Object.keys(errs).length) return this.setState({buyErrs:errs, buyErr:'Please fix the highlighted details.'});
-      this.setState({buying:true, buyErr:'', buyErrs:{}});
-      try {
-        await loadCheckout();
-        const o=await callApi('/api/create-order',{slug:p.slug,buyer:B});
-        let failed=false;
-        const rz=new window.Razorpay({
-          key:o.key_id, amount:o.amount, currency:o.currency, order_id:o.order_id,
-          name:ARTIST, description:o.title, notes:{slug:p.slug},
-          prefill:{name:B.name.trim(), email:B.email.trim(), contact:'+91'+mobileDigits(B.phone)},
-          theme:{color:INK},
-          modal:{ondismiss:()=>{ if (!this.state.bought) trackPH('checkout cancelled', {...pieceParams(p), after_failed_payment: failed}); if (!this.state.bought) this.setState({buying:false, buyErr:failed?this.state.buyErr:'Payment was cancelled. The painting is still here whenever you are ready.'}); }},
-          handler:async resp=>{
-            try {
-              const v=await callApi('/api/verify-payment',resp);
-              if (!v.verified) throw new Error('not verified');
-              this.setState({buying:false, buyErr:'', bought:{slug:p.slug, id:resp.razorpay_payment_id, emailed:!!v.buyerEmailed}});
-              track('Purchase', pieceParams(p));
-              if (!v.studioEmailed) sendEnquiry(`Order paid: ${p.title}`, B.email.trim()||STUDIO_EMAIL, { name:B.name.trim(), email:B.email.trim()||'(not given)', phone:B.phone.trim(),
-                address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:`${p.title} · ${location.origin}/art/${p.slug}`, price:priceOf(p),
-                payment:resp.razorpay_payment_id, order:resp.razorpay_order_id, message:`Paid online through Razorpay${testMode?' (TEST MODE, no real money)':''}. Please mark this painting sold.` }).catch(()=>{});
-            } catch (e) {
-              this.setState({buying:false, buyErr:`The payment went through but could not be confirmed here. Please write to ${STUDIO_EMAIL} with reference ${resp.razorpay_payment_id}.`});
-            }
-          }
-        });
-        rz.on('payment.failed', e=>{ failed=true; trackPH('payment failed', {...pieceParams(p), reason: (e&&e.error&&(e.error.reason||e.error.code))||'unknown'}); this.setState({buyErr:`That payment didn't go through${e&&e.error&&e.error.description?`: ${e.error.description}`:''}. You can try again in the payment window.`}); });
-        track('InitiateCheckout', {...pieceParams(p), num_items: 1});
-        rz.open();
-      } catch (e) { this.setState({buying:false, buyErr:e.message}); }
-    };
-    const bought=st.bought&&st.bought.slug===p.slug;
-    const buyBlock=bought ? html`<div role="status" style="display:flex;flex-direction:column;gap:12px;padding:22px;background:#F0EBE3">
-        <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.05">Thank you, ${B.name.trim().split(' ')[0]||'friend'}.</div>
-        <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${p.title} is yours. Payment of ${priceOf(p)} is received${testMode?' (test mode, no real money)':''}, and it will be packed and dispatched within 5–7 days. ${st.bought.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
-        <p style="margin:0;font-size:12px;letter-spacing:.12em;color:#7A7067">Payment reference ${st.bought.id}</p>
-      </div>`
-      : !st.buyOpen ? html`<button onClick=${()=>{ track('AddToCart', pieceParams(p)); this.setState({buyOpen:true,buyErr:''}); }} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">Buy now · ${priceOf(p)}</button>`
-      : html`<div style="display:flex;flex-direction:column;gap:16px;padding:22px 0 4px;border-top:1px dotted rgba(43,38,34,.35)">
-        <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Deliver to${testMode?' · test mode':''}</div>
-        ${bfield('name','Full name',html`<input value=${B.name} onChange=${e=>setB('name',e.target.value)} autoComplete="name" aria-invalid=${!!BE.name} style=${BF('name')} />`)}
-        <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">
-          ${bfield('phone','Mobile number',html`<input type="tel" inputMode="tel" maxLength="14" value=${B.phone} onChange=${e=>setB('phone',e.target.value.replace(/[^0-9+ ]/g,''))} autoComplete="tel" placeholder="10-digit mobile" aria-invalid=${!!BE.phone} style=${BF('phone')} />`)}
-          ${bfield('email','Email (for your confirmation)',html`<input type="email" value=${B.email} onChange=${e=>setB('email',e.target.value)} autoComplete="email" aria-invalid=${!!BE.email} style=${BF('email')} />`)}
-        </div>
-        ${bfield('address','Address',html`<input value=${B.address} onChange=${e=>setB('address',e.target.value)} autoComplete="street-address" placeholder="House / flat no., street, area" aria-invalid=${!!BE.address} style=${BF('address')} />`)}
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
-          ${bfield('city','City',html`<input value=${B.city} onChange=${e=>setB('city',e.target.value)} autoComplete="address-level2" aria-invalid=${!!BE.city} style=${BF('city')} />`)}
-          ${bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
-        </div>
-        <button onClick=${startPay} disabled=${st.buying} className="hov-dark" style="margin-top:6px;padding:20px;border:none;background:${INK};color:${PAPER};cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1};font-size:12px;letter-spacing:.32em;text-transform:uppercase">${st.buying?'Opening payment…':`Pay ${priceOf(p)}`}</button>
-        ${st.buyErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.buyErr}</p>`}
-        <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Secure payment by Razorpay: UPI, cards, netbanking or wallets. Delivery anywhere in India is included. Orders from abroad: please enquire for a shipping quote.${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>
-        <span onClick=${()=>this.setState({buyOpen:false,buyErr:''})} style="align-self:flex-start;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:3px">Cancel</span>
-      </div>`;
+    // Buy now / Add to cart: only for available, priced originals, and only once online payment is on.
+    const canBuy=this.payOn()&&!custom&&buyable(p);
+    const inCart=st.cart.includes(p.slug);
+    const bought=st.bought&&st.bought.slugs.includes(p.slug);
+    const buyBlock=bought ? this.thanks()
+      : !st.buyOpen ? html`<div style="display:flex;flex-direction:column;gap:12px">
+          ${inCart ? this.link('/cart',`In your cart · View cart (${st.cart.length}) →`,`${BTN_DARK};display:block`,'hov-dark')
+            : html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style=${BTN_DARK}>Add to cart · ${priceOf(p)}</button>`}
+          <button onClick=${()=>{ track('AddToCart', pieceParams(p), 'buy now clicked'); this.setState({buyOpen:true,buyErr:''}); }} style=${BTN_LINE}>Buy now</button>
+          ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
+        </div>`
+      : this.deliveryForm(m, [p], ()=>this.setState({buyOpen:false,buyErr:''}));
 
     const sizeChoice=html`<fieldset style="border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px">
       <legend style="padding:0;margin-bottom:12px;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Size</legend>
@@ -1006,6 +1135,7 @@ class App extends React.Component {
     else if (st.screen==='about') body=this.about(m);
     else if (st.screen==='gifts') body=this.gifts(m);
     else if (st.screen==='policy') body=this.policy(m);
+    else if (st.screen==='cart') body=this.cartPage(m);
     else if (st.screen==='notfound') body=this.notFound();
     else body=this.home(m);
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">
@@ -1013,6 +1143,7 @@ class App extends React.Component {
       ${this.nav(m)}
       <main>${body}</main>
       ${this.footer()}
+      ${st.cartPop && this.cartPanel(m)}
     </div>`;
   }
 }

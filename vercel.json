@@ -8,6 +8,7 @@
     { "source": "/collection/:room", "destination": "/index.html" },
     { "source": "/about", "destination": "/index.html" },
     { "source": "/gifts", "destination": "/index.html" },
+    { "source": "/cart", "destination": "/index.html" },
     { "source": "/(terms|privacy|refunds|shipping|contact)", "destination": "/index.html" }
   ],
   "headers": [

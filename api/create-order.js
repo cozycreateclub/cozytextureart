@@ -1,5 +1,6 @@
-// POST /api/create-order  { slug, buyer: { name, email, phone, address, city, pincode } }
-// Creates a Razorpay order for one painting at its catalogue price and returns { order_id, amount, currency, key_id }.
+// POST /api/create-order  { slugs: [...] (or slug), buyer: { name, email, phone, address, city, pincode } }
+// Creates one Razorpay order for up to MAX_ITEMS paintings (the cart, or a single Buy now) at their catalogue prices
+// and returns { order_id, amount, currency, key_id, title }. A sold painting answers 409 with { sold: [slugs] }.
 // The buyer's delivery details ride along as order notes, so they show in the Razorpay dashboard next to the payment.
 // GET returns { enabled, mode } so the site knows whether to show Buy now (test keys stay hidden from visitors);
 // GET ?mailcheck also reports whether the order-email Gmail sign-in works.
@@ -7,6 +8,7 @@ const {keys, catalogue, body, send, razorpay} = require('./_razorpay');
 const {mailStatus} = require('./_mail');
 
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+const MAX_ITEMS = 10;
 
 module.exports = async (req, res) => {
   const k = keys();
@@ -19,12 +21,25 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
   if (!k) return send(res, 500, {error: 'Payments are not set up yet'});
 
-  const {slug, buyer = {}} = body(req);
-  const piece = catalogue().find(a => a.slug === slug);
-  if (!piece || piece.hidden) return send(res, 404, {error: 'This painting is not on the site'});
-  if (piece.status !== 'available') return send(res, 409, {error: 'This painting has already found a home'});
-  const amount = Math.round(Number(piece.price) * 100);
-  if (!Number.isInteger(amount) || amount < 100) return send(res, 400, {error: 'This painting has no price yet'});
+  const {slug, slugs, buyer = {}} = body(req);
+  const want = [...new Set((Array.isArray(slugs) ? slugs : [slug]).map(s => String(s || '')).filter(Boolean))];
+  if (!want.length) return send(res, 400, {error: 'Your cart is empty'});
+  if (want.length > MAX_ITEMS) return send(res, 400, {error: `Up to ${MAX_ITEMS} paintings per order, please`});
+  const all = catalogue(), items = [], sold = [];
+  for (const s of want) {
+    const piece = all.find(a => a.slug === s);
+    if (!piece || piece.hidden) return send(res, 404, {error: 'One of these paintings is no longer on the site', sold: [s]});
+    if (piece.status !== 'available') sold.push(piece); else items.push(piece);
+  }
+  if (sold.length) return send(res, 409, {
+    error: `${sold.map(p => p.title).join(' and ')} ${sold.length > 1 ? 'have' : 'has'} just found a home, so it's been taken out of your order.`,
+    sold: sold.map(p => p.slug)
+  });
+  const cents = items.map(p => Math.round(Number(p.price) * 100));
+  if (cents.some(c => !Number.isInteger(c) || c < 100)) return send(res, 400, {error: 'One of these paintings has no price yet'});
+  const amount = cents.reduce((a, c) => a + c, 0), total = amount / 100;
+  const slugList = items.map(p => p.slug).join(',');
+  if (slugList.length > 255) return send(res, 400, {error: 'Please split this into two orders'});
   // Same delivery checks as the Buy form, so a bad address or number can't reach an order.
   const t = f => clip(buyer[f], 255);
   let phone = t('phone').replace(/\D/g, '');
@@ -38,14 +53,15 @@ module.exports = async (req, res) => {
   buyer.phone = '+91 ' + phone;
 
   const {status, data} = await razorpay('POST', '/orders', k, {
-    amount, currency: 'INR', receipt: clip(`${slug}-${Date.now()}`, 40),
+    amount, currency: 'INR', receipt: clip(`${items.length > 1 ? 'cart' + items.length : items[0].slug}-${Date.now()}`, 40),
     notes: {
-      painting: clip(piece.title, 255), slug: clip(slug, 255), price_inr: String(piece.price),
+      // slug holds every painting, comma-separated; verify-payment reads it back to list them in the emails.
+      painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total), items: String(items.length),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),
       address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20)
     }
   });
   if (status === 401) return send(res, 401, {error: 'Payment keys were rejected'});
   if (status >= 300 || !data.id) return send(res, 500, {error: (data.error && data.error.description) || 'Could not start the payment'});
-  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: piece.title});
+  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: items.length > 1 ? `${items.length} paintings` : items[0].title});
 };

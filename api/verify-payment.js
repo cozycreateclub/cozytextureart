@@ -2,7 +2,7 @@
 // Checks HMAC-SHA256(order_id + "|" + payment_id, KEY_SECRET) against Razorpay's signature. Only a match counts as paid;
 // it then emails the buyer a confirmation and the studio the order (see _mail.js) and returns the order details.
 const crypto = require('crypto');
-const {keys, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, body, send, razorpay} = require('./_razorpay');
 const {sendMail, orderEmails} = require('./_mail');
 
 module.exports = async (req, res) => {
@@ -21,7 +21,13 @@ module.exports = async (req, res) => {
   const notes = (order.data && order.data.notes) || {};
   const amount = order.data && order.data.amount;
   const site = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.cozytextureart.com');
-  const mail = orderEmails({notes, amount, paymentId, orderId, test: k.id.startsWith('rzp_test_'), site});
+  // One order can hold several paintings (the cart): notes.slug lists them comma-separated.
+  const cat = catalogue();
+  const items = String(notes.slug || '').split(',').filter(Boolean).map(s => {
+    const a = cat.find(x => x.slug === s) || {};
+    return {slug: s, title: a.title || s, price: a.price || null};
+  });
+  const mail = orderEmails({notes, items, amount, paymentId, orderId, test: k.id.startsWith('rzp_test_'), site});
   const [buyerEmailed, studioEmailed] = await Promise.all([sendMail(mail.buyer), sendMail(mail.studio)]);
   return send(res, 200, {verified: true, order_id: orderId, payment_id: paymentId, amount, notes, buyerEmailed, studioEmailed});
 };

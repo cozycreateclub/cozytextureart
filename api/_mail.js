@@ -26,24 +26,32 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp
 const inr = n => '₹ ' + Number(n).toLocaleString('en-IN');
 
 // One order = one email to the buyer and one to the studio, built from the Razorpay order notes.
-function orderEmails({notes, amount, paymentId, orderId, test, site}) {
+// items: [{slug, title, price}] for every painting in the order (one for Buy now, several from the cart).
+function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   const price = inr((amount || 0) / 100);
-  const link = `${site}/art/${notes.slug || ''}`;
+  if (!items || !items.length) items = [{slug: notes.slug || '', title: notes.painting, price: null}];
+  const many = items.length > 1;
+  const link = s => `${site}/art/${s}`;
+  const names = items.map(i => i.title);
+  const named = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  const what = many ? `${items.length} paintings` : items[0].title;
+  const listText = items.map(i => `- ${i.title}${i.price ? ` · ${inr(i.price)}` : ''} (${link(i.slug)})`).join('\n');
   const addr = [notes.address, [notes.city, notes.pincode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const first = (notes.name || '').trim().split(' ')[0] || 'there';
   const tag = test ? ' [TEST]' : '';
   const testLine = test ? 'This was a test-mode payment: no real money moved.\n\n' : '';
   const buyerText = `Hi ${first},
 
-Thank you. ${notes.painting} is yours.
+Thank you. ${named} ${many ? 'are' : 'is'} yours.
 
-${testLine}Painting: ${notes.painting} (${link})
+${testLine}${many ? 'Paintings' : 'Painting'}:
+${listText}
 Paid: ${price}
 Payment reference: ${paymentId}
 Delivering to: ${notes.name}, ${addr}
 Phone: ${notes.phone}
 
-Your painting will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once it ships. Delivery anywhere in India is included.
+Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}. Delivery anywhere in India is included.
 
 If anything needs changing, just reply to this email.
 
@@ -53,16 +61,18 @@ Cozy Texture Art · ${site}`;
   const p = s => `<p style="margin:0 0 14px;font:15px/1.6 Georgia,serif;color:#2B2622">${s}</p>`;
   const buyerHtml = `<div style="max-width:560px;padding:24px;background:#F7F4EF">
 ${p(`Hi ${esc(first)},`)}
-${p(`Thank you. <a href="${esc(link)}" style="color:#8E5A55">${esc(notes.painting)}</a> is yours.`)}
+${p(`Thank you. ${items.map(i => `<a href="${esc(link(i.slug))}" style="color:#8E5A55">${esc(i.title)}</a>`).join(many ? ', ' : '')} ${many ? 'are' : 'is'} yours.`)}
+${many ? p(items.map(i => `${esc(i.title)}${i.price ? ` · ${esc(inr(i.price))}` : ''}`).join('<br>')) : ''}
 ${test ? p('<em>This was a test-mode payment: no real money moved.</em>') : ''}
 ${p(`<strong>Paid:</strong> ${esc(price)}<br><strong>Payment reference:</strong> ${esc(paymentId)}<br><strong>Delivering to:</strong> ${esc(notes.name)}, ${esc(addr)}<br><strong>Phone:</strong> ${esc(notes.phone)}`)}
-${p('Your painting will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once it ships. Delivery anywhere in India is included.')}
+${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}. Delivery anywhere in India is included.`)}
 ${p('If anything needs changing, just reply to this email.')}
 ${p(`Warmly,<br>Priyanka<br><a href="${esc(site)}" style="color:#8E5A55">Cozy Texture Art</a>`)}
 </div>`;
   const studioText = `New order${test ? ' (TEST MODE, no real money)' : ''}
 
-Painting: ${notes.painting} (${link})
+${many ? `Paintings (${items.length})` : 'Painting'}:
+${listText}
 Paid: ${price}
 Payment: ${paymentId}
 Order: ${orderId}
@@ -72,10 +82,10 @@ Email: ${notes.email || '(not given)'}
 Phone: ${notes.phone}
 Address: ${addr}
 
-Remember to mark this painting sold on the website.`;
+Remember to mark ${many ? 'these paintings' : 'this painting'} sold on the website.`;
   return {
-    buyer: {to: notes.email, subject: `${tag ? '[TEST] ' : ''}Your Cozy Texture Art order: ${notes.painting}`, text: buyerText, html: buyerHtml},
-    studio: {to: process.env.GMAIL_USER && process.env.GMAIL_USER.trim(), subject: `Order paid${tag}: ${notes.painting} · ${price}`, text: studioText, replyTo: notes.email || undefined}
+    buyer: {to: notes.email, subject: `${tag ? '[TEST] ' : ''}Your Cozy Texture Art order: ${what}`, text: buyerText, html: buyerHtml},
+    studio: {to: process.env.GMAIL_USER && process.env.GMAIL_USER.trim(), subject: `Order paid${tag}: ${what} · ${price}`, text: studioText, replyTo: notes.email || undefined}
   };
 }
 
