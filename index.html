@@ -703,7 +703,8 @@ class App extends React.Component {
     // The home featured row shows the lead (biggest) available piece of each style, in display order, so it mixes styles.
     // Pieces already in the hero are left out, so nothing on the home page repeats (user, 2026-11-24).
     const avail=PIECES.filter(p=>p.status!=='sold'&&!HERO_SLUGS.includes(p.slug)), seen=new Set();
-    const leads=avail.filter(p=>{ const k=p.style||p.slug; if (seen.has(k)) return false; seen.add(k); return true; });
+    // Only stretched canvases lead the Featured row (boards and magnets are left out; user, 2026-11-30).
+    const leads=avail.filter(p=>{ const k=p.style||p.slug; if (p.canvas!=='stretched'||seen.has(k)) return false; seen.add(k); return true; });
     const featured = leads.concat(avail.filter(p=>!leads.includes(p)), PIECES.filter(p=>p.status==='sold'&&!HERO_SLUGS.includes(p.slug)));
     // The hero shows the artist's own pieces, one per slot, mixing shapes and palettes (user decision 2026-11-01).
     // Slot 4 (bottom centre) is the widest, so it suits a landscape piece.

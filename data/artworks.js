@@ -41,7 +41,7 @@ window.ART_ROOMS = [
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
-    tags: ['florals', 'botanical'], cover: 'pistachio-blooms' },
+    tags: ['florals', 'botanical'], cover: 'mint-garden' },
   { slug: 'clay-room', name: 'The Clay Room', sub: 'Earthy tones: oat, sand and terracotta',
     text: 'Colours of unfired clay and old lime walls. Grounding pieces for warm wood and linen homes.',
     tags: ['earthy', 'neutrals'], cover: 'sage-scales' },
