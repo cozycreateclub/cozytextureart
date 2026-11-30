@@ -48,6 +48,7 @@ input,textarea,button{font-family:inherit}
 .hov-ul:hover{border-color:#2B2622!important}
 .hov-ink:hover{color:#2B2622!important}
 .hov-dark:hover{background:#4A413A!important}
+.hov-lift{transition:transform .2s ease, box-shadow .2s ease}.hov-lift:hover{transform:translateY(-2px)}
 .hov-fade:hover{opacity:.92}
 .lift{transition:transform .3s ease}
 .lift:hover{transform:translateY(-6px)}
@@ -142,6 +143,15 @@ async function sendEnquiry(subject, replyto, fields) {
 // Plain email link, used for the footer/About and as the fallback when sending fails.
 const mailto = (subject, body='') => `mailto:${STUDIO_EMAIL}?subject=${encodeURIComponent(subject)}${body?`&body=${encodeURIComponent(body)}`:''}`;
 const INK = '#2B2622', PAPER = '#F7F4EF';
+// "Say hi" (user, 2026-11-30): a friendly way to reach the artist from any page, for a hello, a process question or
+// a painting they like. Messages go through sendEnquiry like the painting enquiry form. Instagram DMs open ig.me.
+const IG_URL = 'https://www.instagram.com/cozytextureart/', IG_DM = 'https://ig.me/m/cozytextureart';
+const HI_TOPICS = [
+  ['Just saying hi', 'Hi Priyanka! '],
+  ['How it’s made', 'I’d love to know more about how your texture art is made. '],
+  ['A painting I like', ''],
+  ['Custom size or colours', 'I’d love a piece made for my wall. '],
+  ['Help choosing a gift', 'I’m looking for a gift and would love your help. ']];
 // Display order everywhere (user, 2026-11-24): look-alike pieces (same `style`) hang together so buyers can scan
 // and pick sets. Families with the biggest pieces come first; inside a family, biggest first, then stretched canvas
 // before board, then newest by `added`. Pieces with `hidden: true` are left out everywhere (their pages show the
@@ -326,6 +336,8 @@ const portrait = (basis, which='studio') => html`<div style="flex:0 1 ${basis};a
   <img src=${PORTRAITS[which].src} alt=${PORTRAITS[which].alt} loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%"/>
 </div>`;
 
+// Small round photo of the artist (face crop of the swing portrait, images/artist/avatar.webp), for the Say hi button, panel and "ask me" lines.
+const avatar = (size) => html`<span style="flex:none;display:inline-block;width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;background:#E9E1D5;box-shadow:0 0 0 2px ${PAPER}"><img src="/images/artist/avatar.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover"/></span>`;
 const eyebrow = (t, extra='') => html`<div style="border-top:1.5px solid ${INK};padding-top:12px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;${extra}">${t}</div>`;
 const chipBtn = (c, inner) => html`<button onClick=${c.onClick} style="display:flex;align-items:center;gap:10px;padding:${c.pad||'8px 16px'};border-radius:999px;border:1px solid ${c.bd};background:${c.bg};color:${INK};cursor:pointer;font-size:13px;letter-spacing:.06em">${inner||c.label}</button>`;
 const SECT = 'padding-left:clamp(16px,4vw,56px);padding-right:clamp(16px,4vw,56px);box-sizing:border-box';
@@ -338,7 +350,7 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
     view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
-    pay:null, cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
+    hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
     vw:window.innerWidth, vh:window.innerHeight };
 
   componentDidMount() {
@@ -549,6 +561,79 @@ class App extends React.Component {
           ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
         </div>
       </div>`);
+  }
+
+  // ───────── Say hi: floating button + message panel ─────────
+  // openHi(topic) opens the panel; on a painting page "A painting I like" mentions that painting.
+  openHi(topic) {
+    const st=this.state, p=st.screen==='detail'&&bySlug(st.slug);
+    const t=topic||(p?'A painting I like':'Just saying hi');
+    const pre=t==='A painting I like'&&p?`I love ${p.title}. `:(HI_TOPICS.find(x=>x[0]===t)||['',''])[1];
+    this.setState(s=>({hiOpen:true, hiTopic:t, hiSent:false, hiErr:'', hiMsg:(!s.hiMsg||HI_TOPICS.some(x=>x[1]===s.hiMsg)||/^I love .+\. $/.test(s.hiMsg))?pre:s.hiMsg}));
+    trackPH('say hi opened', {topic:t, page:location.pathname});
+  }
+  sayHiPanel(m) {
+    const st=this.state, p=st.screen==='detail'&&bySlug(st.slug), close=()=>this.setState({hiOpen:false});
+    const pick=t=>{ const pre=t==='A painting I like'&&p?`I love ${p.title}. `:(HI_TOPICS.find(x=>x[0]===t)||['',''])[1];
+      this.setState(s=>({hiTopic:t, hiMsg:(!s.hiMsg||HI_TOPICS.some(x=>x[1]===s.hiMsg)||/^I love .+\. $/.test(s.hiMsg))?pre:s.hiMsg})); };
+    const subject=`Hi from the website: ${st.hiTopic}${p?` (${p.title})`:''}`;
+    const fields=email=>({name:st.hiName.trim()||'(no name given)', email, topic:st.hiTopic, page:location.origin+location.pathname, message:st.hiMsg.trim()});
+    const send=()=>{
+      if (st.hiSending) return;
+      const email=st.hiEmail.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) return this.setState({hiErr:'Please add your email so my reply can reach you.'});
+      if (st.hiMsg.trim().length<2) return this.setState({hiErr:'Write me a line or two.'});
+      this.setState({hiSending:true, hiErr:''});
+      sendEnquiry(subject, email, fields(email))
+        .then(()=>{ this.setState({hiSending:false, hiSent:true, hiMsg:''}); track('Contact', {content_category: st.hiTopic, ...(p?{content_name:p.title, content_ids:[p.slug]}:{})}, 'said hi'); })
+        .catch(()=>this.setState({hiSending:false, hiErr:'fail'}));
+    };
+    const F=`${FIELD};font-size:16px;padding:8px 0`;
+    return html`<div role="dialog" aria-label="Say hi to Priyanka" style="position:fixed;z-index:55;${m?'left:0;right:0;bottom:0;max-height:88vh;border-radius:14px 14px 0 0':'right:24px;bottom:24px;width:380px;max-height:calc(100vh - 110px);border-radius:12px'};overflow:auto;background:${PAPER};border:1px solid rgba(43,38,34,.16);box-shadow:0 30px 70px -20px rgba(60,40,20,.4);padding:22px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box">
+      <div style="display:flex;gap:14px;align-items:center">
+        ${avatar(52)}
+        <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+          <span style="font-family:'Instrument Serif',serif;font-size:26px;line-height:1.05">Hi, I’m <span style="font-style:italic">Priyanka.</span></span>
+          <span style="font-size:12px;color:#7A7067;line-height:1.4">The artist · replies personally, usually within a day</span>
+        </div>
+        <span onClick=${close} role="button" aria-label="Close" style="align-self:flex-start;cursor:pointer;font-size:22px;line-height:1;color:#7A7067;padding:0 2px">×</span>
+      </div>
+      ${st.hiSent ? html`<div style="display:flex;flex-direction:column;gap:12px;padding:6px 0 4px">
+          <div style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.1">Thank you${st.hiName.trim()?`, ${st.hiName.trim().split(' ')[0]}`:''}!</div>
+          <p style="margin:0;font-size:15px;line-height:1.65;color:#4A433C">Your note is with me now. I’ll write back to ${st.hiEmail.trim()} soon, usually within a day.</p>
+          <button onClick=${close} style="${BTN_LINE};padding:14px;font-size:11px">Back to the art</button>
+        </div>`
+      : html`
+        <p style="margin:0;font-size:14px;line-height:1.65;color:#4A433C">I make every piece myself, in my home studio in Bangalore. Say hello, ask how something’s made, or tell me which painting caught your eye. There are no silly questions.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${HI_TOPICS.map(([t])=>html`<span key=${t}>${chipBtn(this.chip(st.hiTopic===t,()=>pick(t),t,{pad:'8px 13px'},'#E2D8CA'))}</span>`)}
+        </div>
+        <textarea value=${st.hiMsg} onChange=${e=>this.setState({hiMsg:e.target.value,hiErr:''})} rows="3" aria-label="Your message" placeholder="Your message" style=${F+';line-height:1.5;resize:vertical'}></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <input value=${st.hiName} onChange=${e=>this.setState({hiName:e.target.value})} autoComplete="name" aria-label="Your name" placeholder="Your name" style=${F} />
+          <input type="email" value=${st.hiEmail} onChange=${e=>this.setState({hiEmail:e.target.value,hiErr:''})} autoComplete="email" aria-label="Your email" placeholder="Your email" style=${F} />
+        </div>
+        <button onClick=${send} disabled=${st.hiSending} className="hov-dark" style="${BTN_DARK};padding:16px;opacity:${st.hiSending?.6:1};cursor:${st.hiSending?'wait':'pointer'}">${st.hiSending?'Sending…':'Send to Priyanka'}</button>
+        ${st.hiErr==='fail' ? html`<p role="alert" style="margin:0;font-size:13px;line-height:1.6;color:#8E5A55">That didn’t go through just now. <a href=${mailto(subject, `${st.hiMsg.trim()}\n\n— ${st.hiName.trim()}`)} style="border-bottom:1px solid currentColor">Send it from your email app</a> instead; it’s all filled in.</p>`
+          : st.hiErr && html`<p role="alert" style="margin:0;font-size:13px;color:#8E5A55">${st.hiErr}</p>`}
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#7A7067">
+          <span>Prefer Instagram?</span>
+          <a href=${IG_DM} target="_blank" rel="noopener" onClick=${()=>trackPH('instagram dm clicked',{page:location.pathname})} style="color:${INK};border-bottom:1px solid currentColor">Message @cozytextureart</a>
+        </div>`}
+    </div>`;
+  }
+  sayHiButton(m) {
+    return html`<button onClick=${()=>this.openHi()} aria-label="Say hi to Priyanka, the artist" className="hov-lift" style="position:fixed;z-index:45;${m?'right:14px;bottom:14px':'right:24px;bottom:24px'};display:flex;align-items:center;gap:10px;padding:6px ${m?14:18}px 6px 6px;border-radius:999px;border:1px solid rgba(43,38,34,.14);background:${PAPER};box-shadow:0 14px 34px -12px rgba(60,40,20,.38);cursor:pointer;color:${INK}">
+      ${avatar(m?36:40)}
+      <span style="font-size:${m?11:12}px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap">Say hi</span>
+    </button>`;
+  }
+  // A short first-person line with the artist's photo, used on painting pages and in Meet the artist.
+  askLine(text, label, topic) {
+    return html`<div style="display:flex;align-items:center;gap:14px">
+      ${avatar(44)}
+      <p style="margin:0;font-size:14px;line-height:1.55;color:#4A433C">${text} <span onClick=${()=>this.openHi(topic)} role="button" style="cursor:pointer;color:${INK};border-bottom:1px solid currentColor;white-space:nowrap">${label}</span></p>
+    </div>`;
   }
 
   // ───────── Nav / footer ─────────
@@ -808,10 +893,17 @@ class App extends React.Component {
     <section data-screen-label="01d Artist" style="${SECT};padding-top:100px;padding-bottom:100px;background:#F0EBE3;display:flex;flex-wrap:wrap;gap:64px;align-items:center;justify-content:center">
       ${portrait('380px','about')}
       <div style="flex:1 1 300px;max-width:560px;display:flex;flex-direction:column;gap:26px">
-        <div style="font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#7A7067">From the studio</div>
-        <p style="margin:0;font-family:'Instrument Serif',serif;font-size:clamp(32px,3.4vw,48px);line-height:1.12">“I want people to reach out and touch the wall before they read the label.”</p>
-        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Every Cozy Texture Art piece is made by hand in a small studio, each colour mixed until it's soft enough to live with. Most pieces take one to two weeks, depending on size, because each layer of texture paste has to dry fully before the next.</p>
-        <span style="align-self:flex-start">${this.link('/about','Meet the artist →',TEXT_LINK)}</span>
+        <div style="font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#7A7067">Meet the artist</div>
+        <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,4.4vw,64px);line-height:1">Hi, I’m <span style="font-style:italic">Priyanka.</span></h2>
+        <p style="margin:0;font-size:17px;line-height:1.7;color:#4A433C">I’m a mother and a designer, and I make every Cozy Texture Art piece myself, at home in Bangalore. I mix each colour until it’s soft enough to live with, then build the texture up layer by layer. Most pieces take one to two weeks, because each layer has to dry before the next.</p>
+        <p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(22px,2.2vw,28px);line-height:1.3;color:#2B2622">“I want people to reach out and touch the wall before they read the label.”</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:16px 0;border-top:1px dotted rgba(43,38,34,.35);border-bottom:1px dotted rgba(43,38,34,.35)">
+          ${[['Made by hand','in my Bangalore home studio'],['Signed & one of one','never printed or repeated'],['Real replies','from me, usually within a day']].map(([a,b])=>html`<div key=${a} style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.26em;text-transform:uppercase">${a}</span><span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;color:#5A5149">${b}</span></div>`)}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center">
+          <button onClick=${()=>this.openHi('Just saying hi')} className="hov-dark" style="${BTN_DARK};padding:16px 28px">Say hi to me</button>
+          ${this.link('/about','My story →',TEXT_LINK)}
+        </div>
       </div>
     </section>`;
   }
@@ -1030,6 +1122,7 @@ class App extends React.Component {
           <div style="display:flex;flex-direction:column;gap:12px">
             <button onClick=${toEnquire} className=${canBuy?'':'hov-dark'} style="padding:${canBuy?18:20}px;border:${canBuy?`1px solid ${INK}`:'none'};background:${canBuy?'transparent':INK};color:${canBuy?INK:PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>
             <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':'One of one. Crated and shipped in 5–7 days. The price includes packaging and shipping within India; international orders pay extra shipping, quoted by email.'}</p>
+            <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
         </div>
       </div>
@@ -1109,12 +1202,31 @@ class App extends React.Component {
     </section>
 
     <section data-screen-label="04c Creator" style="${SECT};background:#F0EBE3;padding-top:90px;padding-bottom:90px;display:flex;flex-direction:column;align-items:center;gap:36px;text-align:center">
-      <div style="font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#7A7067">Meet the creator</div>
-      <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;max-width:820px">A mother and designer, <span style="font-style:italic">exploring her creative side.</span></h2>
-      <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149;max-width:560px">Behind Cozy Texture Art is a mother and designer who found her way back to making things by hand. Between family life and design work, texture art became the slow, quiet corner of her day, and every piece carries a little of that calm into your home.</p>
-      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px 40px;font-size:12px;letter-spacing:.3em;text-transform:uppercase">
-        <a href="https://www.instagram.com/cozytextureart/" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor;padding-bottom:4px">Instagram · @cozytextureart</a>
-        <a href=${mailto('Hello from the website')} style="border-bottom:1px solid currentColor;padding-bottom:4px">Email · ${STUDIO_EMAIL}</a>
+      <div style="font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#7A7067">A note from me</div>
+      <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;max-width:820px">A mother and designer, <span style="font-style:italic">finding my creative side.</span></h2>
+      <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149;max-width:560px">I’m Priyanka. I’m a mother and a designer, and texture art is how I found my way back to making things with my hands. Between family life and design work, it became the slow, quiet corner of my day. I hope every piece carries a little of that calm into your home.</p>
+      <p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;color:#2B2622">— Priyanka</p>
+    </section>
+
+    <section data-screen-label="04d Ask me" style="${SECT};padding-top:100px;padding-bottom:110px;display:flex;flex-direction:column;align-items:center;gap:56px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;max-width:640px">
+        ${eyebrow('Say hello')}
+        <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,68px);line-height:1">I’d love to <span style="font-style:italic">hear from you.</span></h2>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">I’m just starting out, and every note means a lot. Say hi, ask about the process, or tell me which painting caught your eye. Every message is read and answered by me.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:40px 56px;width:100%;max-width:960px">
+        ${[['Can I see it properly before I buy?','Of course. I’ll send you extra photos or a short video of the piece in daylight, so you can see the texture move.'],
+           ['Can you make one for my wall?','Yes. I can make most designs in your size or colours. Tell me about the space and I’ll send ideas and a price.'],
+           ['How long does a painting take?','Usually one to two weeks. Every layer of texture paste dries fully before the next, so it can’t be rushed.'],
+           ['How do I look after it?','Hang it away from direct sun and dust it gently with a soft, dry brush. The varnish protects it for years.']].map(([q,a])=>html`<div key=${q} style="display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid rgba(43,38,34,.2)">
+          <div style="font-family:'Instrument Serif',serif;font-size:26px;line-height:1.15">${q}</div>
+          <p style="margin:0;font-size:15px;line-height:1.65;color:#5A5149">${a}</p>
+        </div>`)}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%;max-width:820px">
+        <button onClick=${()=>this.openHi('Just saying hi')} className="hov-dark" style="${BTN_DARK};flex:1 1 220px">Say hi here</button>
+        <a href=${IG_DM} target="_blank" rel="noopener" className="plain" style="${BTN_LINE};flex:1 1 220px;display:block">Message on Instagram</a>
+        <a href=${mailto('Hello from the website')} className="plain" style="${BTN_LINE};flex:1 1 220px;display:block">Email me</a>
       </div>
     </section>`;
   }
@@ -1145,6 +1257,7 @@ class App extends React.Component {
       <main>${body}</main>
       ${this.footer()}
       ${st.cartPop && this.cartPanel(m)}
+      ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && !(m&&st.cartPop)) && this.sayHiButton(m)}
     </div>`;
   }
 }
