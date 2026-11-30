@@ -33,7 +33,7 @@ window.TAGS = {
 // used as the room's cover instead of a piece's front, e.g. a group shot.
 window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
-    text: 'Small pieces, sculpted once and never repeated. Easy to wrap, and delivery anywhere in India is included.',
+    text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets for the holidays, ₹ 599 each',
     text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect.',

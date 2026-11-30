@@ -526,7 +526,7 @@ class App extends React.Component {
     const head=(t,i)=>html`<div style="display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">${eyebrow('Your cart')}<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1">${t} <span style="font-style:italic">${i}</span></h1></div>`;
     const wrap=kids=>html`<section style="${SECT};padding-top:${m?48:80}px;padding-bottom:120px;display:flex;flex-direction:column;align-items:center;gap:${m?36:56}px">${kids}</section>`;
     if (st.bought && !ok.length) return wrap(html`${head('A new home,','for your art.')}<div style="width:min(620px,100%);display:flex;flex-direction:column;gap:24px;align-items:center">${this.thanks()}${this.link('/collection','Back to the collection →',TEXT_LINK)}</div>`);
-    if (!list.length) return wrap(html`${head('Nothing here','yet.')}<p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149;text-align:center;max-width:440px">Add paintings from any room and pay for them together. Every piece is one of one.</p>${this.link('/collection','Browse the collection →',TEXT_LINK)}`);
+    if (!list.length) return wrap(html`${head('Nothing here','yet.')}<p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149;text-align:center;max-width:440px">Add paintings from any room and pay for them together.</p>${this.link('/collection','Browse the collection →',TEXT_LINK)}`);
     const row=(p,sold)=>html`<div key=${p.slug} style="display:grid;grid-template-columns:${m?'72px':'96px'} 1fr auto;gap:${m?14:22}px;align-items:center;padding:18px 0;border-bottom:1px dotted rgba(43,38,34,.35);opacity:${sold?.55:1}">
       ${this.link('/art/'+p.slug,photo(p,{az:230,small:true,shadow:false}))}
       <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
@@ -594,13 +594,13 @@ class App extends React.Component {
         ${avatar(52)}
         <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
           <span style="font-family:'Instrument Serif',serif;font-size:26px;line-height:1.05">Hi, I’m <span style="font-style:italic">Priyanka.</span></span>
-          <span style="font-size:12px;color:#7A7067;line-height:1.4">The artist · replies personally, usually within a day</span>
+          <span style="font-size:12px;color:#7A7067;line-height:1.4">The artist · replies personally, usually within a few hours</span>
         </div>
         <span onClick=${close} role="button" aria-label="Close" style="align-self:flex-start;cursor:pointer;font-size:22px;line-height:1;color:#7A7067;padding:0 2px">×</span>
       </div>
       ${st.hiSent ? html`<div style="display:flex;flex-direction:column;gap:12px;padding:6px 0 4px">
           <div style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.1">Thank you${st.hiName.trim()?`, ${st.hiName.trim().split(' ')[0]}`:''}!</div>
-          <p style="margin:0;font-size:15px;line-height:1.65;color:#4A433C">Your note is with me now. I’ll write back to ${st.hiEmail.trim()} soon, usually within a day.</p>
+          <p style="margin:0;font-size:15px;line-height:1.65;color:#4A433C">Your note is with me now. I’ll write back to ${st.hiEmail.trim()} soon, usually within a few hours.</p>
           <button onClick=${close} style="${BTN_LINE};padding:14px;font-size:11px">Back to the art</button>
         </div>`
       : html`
@@ -748,7 +748,7 @@ class App extends React.Component {
     const span=sides.length?(Math.min(...sides)===Math.max(...sides)?`${Math.min(...sides)} cm`:`${Math.min(...sides)} to ${Math.max(...sides)} cm`):'';
     const boards=list.length>0&&list.every(p=>p.canvas==='board');
     const notes=[['Shipping included','Packaging and delivery anywhere in India are part of every price. Orders abroad pay extra shipping, quoted by email.'],
-      ['One of one','Each piece is sculpted once, in layers of texture paste, and never reproduced.'],
+      ['Made by hand','Each piece is sculpted in layers of texture paste, never printed.'],
       ['Easy to place',boards?'On canvas board: lean it on a shelf, prop it on a small stand, or slip it into a frame.':'Small enough for a desk, a shelf or a narrow wall.']];
     return html`
     <section data-screen-label="05 Gifts" style="${SECT};padding-top:64px;padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
@@ -842,7 +842,7 @@ class App extends React.Component {
       </div>`)}</div>`);
     const why=[['Depth you can touch','Ridges, knife marks and soft peaks stand off the canvas. Run your hand over it. Go on.'],
       ['Built in layers','Texture paste goes on in two or three coats, each one left to dry before the next. Colour only comes once the surface is set.'],
-      ['One of one','Knife marks and ridges can’t be repeated exactly. Every piece is signed, dated and never reproduced.']];
+      ['Made by hand','Knife marks and ridges are sculpted by hand, so no two pieces are exactly alike.']];
 
     return html`
     ${stacked
@@ -898,7 +898,7 @@ class App extends React.Component {
         <p style="margin:0;font-size:17px;line-height:1.7;color:#4A433C">I’m a mother and a designer, and I make every Cozy Texture Art piece myself, at home in Bangalore. I mix each colour until it’s soft enough to live with, then build the texture up layer by layer. Most pieces take one to two weeks, because each layer has to dry before the next.</p>
         <p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(22px,2.2vw,28px);line-height:1.3;color:#2B2622">“I want people to reach out and touch the wall before they read the label.”</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:16px 0;border-top:1px dotted rgba(43,38,34,.35);border-bottom:1px dotted rgba(43,38,34,.35)">
-          ${[['Made by hand','in my Bangalore home studio'],['Signed & one of one','never printed or repeated'],['Real replies','from me, usually within a day']].map(([a,b])=>html`<div key=${a} style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.26em;text-transform:uppercase">${a}</span><span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;color:#5A5149">${b}</span></div>`)}
+          ${[['Made by hand','in my Bangalore home studio'],['Never a print','real texture, painted by hand'],['Real replies','from me, usually within a few hours']].map(([a,b])=>html`<div key=${a} style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.26em;text-transform:uppercase">${a}</span><span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;color:#5A5149">${b}</span></div>`)}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center">
           <button onClick=${()=>this.openHi('Just saying hi')} className="hov-dark" style="${BTN_DARK};padding:16px 28px">Say hi to me</button>
@@ -1121,7 +1121,7 @@ class App extends React.Component {
           ${canBuy && buyBlock}
           <div style="display:flex;flex-direction:column;gap:12px">
             <button onClick=${toEnquire} className=${canBuy?'':'hov-dark'} style="padding:${canBuy?18:20}px;border:${canBuy?`1px solid ${INK}`:'none'};background:${canBuy?'transparent':INK};color:${canBuy?INK:PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>
-            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':'One of one. Crated and shipped in 5–7 days. The price includes packaging and shipping within India; international orders pay extra shipping, quoted by email.'}</p>
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':'A hand-made original. Crated and shipped in 5–7 days. The price includes packaging and shipping within India; international orders pay extra shipping, quoted by email.'}</p>
             <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
         </div>
@@ -1132,7 +1132,7 @@ class App extends React.Component {
       <div style="flex:1 1 300px;max-width:460px;display:flex;flex-direction:column;gap:20px">
         ${eyebrow('Enquire','align-self:flex-start')}
         <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,4vw,56px);line-height:1.02">Ask anything about <span style="font-style:italic">${p.title}.</span></h2>
-        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Every message gets a personal reply, usually within a day. Send a photo of your wall if you like, and you'll get an honest answer on whether this piece suits it.</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Every message gets a personal reply, usually within a few hours. Send a photo of your wall if you like, and you'll get an honest answer on whether this piece suits it.</p>
         <div style="width:140px;margin-top:10px">${photo(p,{az:230,small:true})}</div>
       </div>
       <div style="flex:1 1 300px;max-width:600px">
@@ -1161,7 +1161,7 @@ class App extends React.Component {
             : st.sendErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.sendErr}</p>`}
         </div>` : html`<div style="display:flex;flex-direction:column;gap:16px;padding-top:40px">
           <div style="font-family:'Instrument Serif',serif;font-size:44px;line-height:1.05">Thank you, ${st.fName.split(' ')[0]||'friend'}.</div>
-          <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Your note about ${p.title}${custom&&customSize?` at ${customSize}`:''} is in. A reply will reach ${st.fEmail||'you'} within a day, often with a short video of the piece in morning light.</p>
+          <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Your note about ${p.title}${custom&&customSize?` at ${customSize}`:''} is in. A reply will reach ${st.fEmail||'you'} within a few hours, often with a short video of the piece in morning light.</p>
         </div>`}
       </div>
     </section>

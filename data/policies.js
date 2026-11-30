@@ -11,7 +11,7 @@ window.POLICIES = [
     sections: [
       { h: 'Who we are', p: ['Cozy Texture Art is run by Priyanka Meena, who makes every piece by hand. You can reach the studio at cozytextureart@gmail.com.'] },
       { h: 'The paintings', list: [
-        'Every piece is an original, made once and never reproduced.',
+        'Every piece is an original, sculpted and painted by hand.',
         'Pieces are made by hand from texture paste and acrylic colour, so knife marks, ridges and small variations are part of the work, not faults.',
         'Colours on screen can differ slightly from the painting, depending on your display and the light in the photo.',
         'Pieces are sold unframed.',
@@ -94,7 +94,7 @@ window.POLICIES = [
   },
   {
     slug: 'contact', name: 'Contact', title: 'Contact',
-    intro: 'Questions about a painting, an order or a custom piece? Every message gets a personal reply, usually within a day.',
+    intro: 'Questions about a painting, an order or a custom piece? Every message gets a personal reply, usually within a few hours.',
     sections: [
       { h: 'Email', p: ['cozytextureart@gmail.com'] },
       { h: 'Instagram', p: ['@cozytextureart · instagram.com/cozytextureart'] },
