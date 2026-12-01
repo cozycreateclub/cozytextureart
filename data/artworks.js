@@ -35,8 +35,8 @@ window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
     text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
-  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets for the holidays, ₹ 599 each',
-    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect.',
+  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets from ₹ 599, and festive paintings',
+    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and two little round ones that make easy gifts.',
     tags: ['christmas'], label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
@@ -1126,7 +1126,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#6D638F' },
       { name: 'butter', hex: '#E4EC86' }
     ],
-    tags: ['florals', 'botanical', 'joyful'],
+    tags: ['florals', 'botanical', 'joyful', 'christmas'],
     suits: ['Bedroom', 'Kids room', 'Entryway'],
     status: 'available',
     featured: false,
@@ -1186,7 +1186,7 @@ window.ARTWORKS = [
       { name: 'lemon', hex: '#EBD045' },
       { name: 'mint', hex: '#669C81' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Entryway', 'Kids room'],
     status: 'available',
     featured: false,
