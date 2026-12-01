@@ -79,7 +79,7 @@ const track = (name, params, phName) => {
 };
 // PostHog-only events (Meta has no standard event for these): checkout cancelled, payment failed.
 const trackPH = (name, params) => { try { if (window.POSTHOG_KEY && window.posthog) window.posthog.capture(name, params || {}); } catch (e) {} };
-const pieceParams = p => ({content_name: p.title, content_ids: [p.slug], content_type: 'product', ...(priceOf(p) ? {value: p.price, currency: 'INR'} : {})});
+const pieceParams = p => ({content_name: p.title, content_ids: [p.slug], content_type: 'product', ...(priceOf(p) ? {value: priceNow(p), currency: 'INR'} : {})});
 
 const STUDIO_EMAIL = 'cozytextureart@gmail.com';
 // Enquiries are delivered by FormSubmit (formsubmit.co): a POST to its AJAX endpoint emails STUDIO_EMAIL.
@@ -183,7 +183,20 @@ const STATUS_LABEL = {sold:'Sold · commissions welcome', reserved:'Reserved'};
 const bySlug = s => PIECES.find(p => p.slug === s);
 // Prices are in INR and include packaging and shipping within India (user, 2026-11-05).
 const inr = n => '₹\u2009' + Number(n).toLocaleString('en-IN');
-const priceOf = p => p.price && p.status !== 'sold' ? inr(p.price) : '';
+// Sale (data/artworks.js window.SALE): between start and end every price shows `off` percent less, with the full
+// price struck through. api/create-order applies the same rounding, so the site and checkout always agree.
+const SALE = window.SALE || null;
+const saleOn = () => !!(SALE && SALE.off > 0 && Date.now() >= Date.parse(SALE.start) && Date.now() < Date.parse(SALE.end));
+const priceNow = p => !p || !p.price ? 0 : saleOn() ? Math.round(p.price * (100 - SALE.off) / 100) : Number(p.price);
+const priceOf = p => p.price && p.status !== 'sold' ? inr(priceNow(p)) : '';
+const wasOf = p => saleOn() && p.price && p.status !== 'sold' ? inr(p.price) : '';
+// Price with the struck-through full price in front during the sale.
+const priceTag = (p, style = PRICE_TAG) => html`<div style=${style}>${wasOf(p) && html`<s style="opacity:.55;margin-right:.5em">${wasOf(p)}</s>`}${priceOf(p)}</div>`;
+// Free magnet: a sale order whose total reaches SALE.freeMagnetOver gets one available Christmas magnet free.
+const giftOn = total => saleOn() && SALE.freeMagnetOver > 0 && total >= SALE.freeMagnetOver;
+const MAGNETS = () => PIECES.filter(p => p.canvas === 'magnet' && p.status === 'available');
+const saleLeft = () => { const ms = Date.parse(SALE.end) - Date.now(), hrs = Math.floor(ms / 3600e3), d = Math.floor(hrs / 24);
+  return d >= 1 ? `${d}d ${hrs % 24}h` : hrs >= 1 ? `${hrs}h ${Math.floor(ms / 60e3) % 60}m` : `${Math.max(1, Math.ceil(ms / 60e3))}m`; };
 // The /gifts landing page (for gift ads) and The Gift Room list available pieces priced below this. It comes
 // from the room's `maxPrice` in data/artworks.js (user: ₹ 5,000 on 2026-11-19, ₹ 2,000 from 2026-11-24 after the price drop).
 const GIFT_MAX = ((window.ART_ROOMS || []).find(r => r.maxPrice) || {maxPrice: 2000}).maxPrice;
@@ -194,7 +207,7 @@ const tagLabel = t => TAGS[t] || t;
 const piecesIn = room => room.maxPrice
   ? PIECES.filter(p => p.status !== 'sold' && p.price && p.price < room.maxPrice)
   : PIECES.filter(p => (p.tags||[]).some(t => room.tags.includes(t)));
-const ROOMS = (window.ART_ROOMS || []).map(r => ({...r, pieces: piecesIn(r)})).filter(r => r.pieces.length);
+const ROOMS = (window.ART_ROOMS || []).map(r => ({...r, sub: (saleOn() && r.saleSub) || r.sub, pieces: piecesIn(r)})).filter(r => r.pieces.length);
 const roomBySlug = s => ROOMS.find(r => r.slug === s);
 // /collection/all: every painting in one grid. It sits after the real rooms in the room switcher and next/previous links.
 const ALL_ROOM = {slug: 'all', name: 'All paintings', sub: 'Every painting in the studio, newest first', text: '', pieces: PIECES};
@@ -214,9 +227,10 @@ const CART_KEY = 'cozy-cart', CART_MAX = 10;
 const loadCart = () => { try { const a = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))].slice(0, CART_MAX) : []; } catch (e) { return []; } };
 const saveCart = c => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} };
 const buyable = p => !!(p && p.status === 'available' && priceOf(p));
-const sumPrice = list => list.reduce((a, p) => a + (Number(p.price) || 0), 0);
+const sumPrice = list => list.reduce((a, p) => a + priceNow(p), 0);
+const sumFull = list => list.reduce((a, p) => a + (Number(p.price) || 0), 0);
 // Meta/PostHog params for a whole order: every painting, the item count and the total.
-const orderParams = list => ({content_name: list.map(p => p.title).join(', '), content_ids: list.map(p => p.slug), contents: list.map(p => ({id: p.slug, quantity: 1, item_price: p.price})),
+const orderParams = list => ({content_name: list.map(p => p.title).join(', '), content_ids: list.map(p => p.slug), contents: list.map(p => ({id: p.slug, quantity: 1, item_price: priceNow(p)})),
   content_type: 'product', num_items: list.length, value: sumPrice(list), currency: 'INR'});
 const andList = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || '');
 
@@ -350,7 +364,7 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
     view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
-    hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
+    hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
     vw:window.innerWidth, vh:window.innerHeight };
 
   componentDidMount() {
@@ -379,8 +393,10 @@ class App extends React.Component {
     window.addEventListener('storage',this.onStorage);
     this.syncHead();
     this.trackView(true);
+    // Keeps the sale countdown current, and puts normal prices back the moment the sale ends.
+    if (saleOn()) this.saleT=setInterval(()=>this.forceUpdate(),30000);
   }
-  componentWillUnmount(){ cancelAnimationFrame(this.raf); window.removeEventListener('resize',this.onResize); window.removeEventListener('popstate',this.onPop); window.removeEventListener('storage',this.onStorage); clearTimeout(this.popT); }
+  componentWillUnmount(){ cancelAnimationFrame(this.raf); window.removeEventListener('resize',this.onResize); window.removeEventListener('popstate',this.onPop); window.removeEventListener('storage',this.onStorage); clearTimeout(this.popT); clearInterval(this.saleT); }
   componentDidUpdate(_, prev){ if (prev.screen!==this.state.screen || prev.slug!==this.state.slug || prev.room!==this.state.room) { this.syncHead(); this.trackView(false); } }
   trackView(first) {
     if (!first) track('PageView');
@@ -431,10 +447,11 @@ class App extends React.Component {
     if (Object.keys(errs).length) return this.setState({buyErrs:errs, buyErr:'Please fix the highlighted details.'});
     this.setState({buying:true, buyErr:'', buyErrs:{}});
     const params=orderParams(list), slugs=list.map(p=>p.slug), testMode=st.pay&&st.pay.mode==='test', what=andList(list.map(p=>p.title));
+    const gift=giftOn(params.value)?(st.gift==='surprise'||(bySlug(st.gift)&&!slugs.includes(st.gift))?st.gift:'surprise'):null;
     try {
       await loadCheckout();
       let o;
-      try { o=await callApi('/api/create-order',{slugs,buyer:B}); }
+      try { o=await callApi('/api/create-order',{slugs,buyer:B,gift}); }
       catch (e) { const gone=(e.data&&e.data.sold)||[]; if (gone.length) this.setCart(this.state.cart.filter(s=>!gone.includes(s))); throw e; }
       let failed=false;
       const rz=new window.Razorpay({
@@ -448,10 +465,10 @@ class App extends React.Component {
             const v=await callApi('/api/verify-payment',resp);
             if (!v.verified) throw new Error('not verified');
             this.setCart(this.state.cart.filter(s=>!slugs.includes(s)));
-            this.setState({buying:false, buyErr:'', buyOpen:false, bought:{slugs, id:resp.razorpay_payment_id, emailed:!!v.buyerEmailed, total:params.value}});
+            this.setState({buying:false, buyErr:'', buyOpen:false, bought:{slugs, id:resp.razorpay_payment_id, emailed:!!v.buyerEmailed, total:o.amount/100, gift:o.gift||null}});
             track('Purchase', params);
             if (!v.studioEmailed) sendEnquiry(`Order paid: ${list.length>1?`${list.length} paintings`:list[0].title}`, B.email.trim()||STUDIO_EMAIL, { name:B.name.trim(), email:B.email.trim()||'(not given)', phone:B.phone.trim(),
-              address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(params.value),
+              address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(o.amount/100)+(o.gift?` · free magnet: ${o.gift}`:''),
               payment:resp.razorpay_payment_id, order:resp.razorpay_order_id, message:`Paid online through Razorpay${testMode?' (TEST MODE, no real money)':''}. Please mark ${list.length>1?'these paintings':'this painting'} sold.` }).catch(()=>{});
           } catch (e) {
             this.setState({buying:false, buyErr:`The payment went through but could not be confirmed here. Please write to ${STUDIO_EMAIL} with reference ${resp.razorpay_payment_id}.`});
@@ -482,6 +499,7 @@ class App extends React.Component {
         ${bfield('city','City',html`<input value=${B.city} onChange=${e=>setB('city',e.target.value)} autoComplete="address-level2" aria-invalid=${!!BE.city} style=${BF('city')} />`)}
         ${bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
       </div>
+      ${this.giftPicker(m, list)}
       <button onClick=${()=>this.checkout(list)} disabled=${st.buying} className="hov-dark" style="${BTN_DARK};margin-top:6px;cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1}">${st.buying?'Opening payment…':`Pay ${inr(sumPrice(list))}`}</button>
       ${st.buyErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.buyErr}</p>`}
       <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Secure payment by Razorpay: UPI, cards, netbanking or wallets. Delivery anywhere in India is included. Orders from abroad: please enquire for a shipping quote.${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>
@@ -489,12 +507,49 @@ class App extends React.Component {
     </div>`;
   }
 
+  // Free magnet choice, shown in the delivery form when the order qualifies (giftOn). "Surprise me" is the default.
+  giftPicker(m, list) {
+    const st=this.state; if (!giftOn(sumPrice(list))) return null;
+    const opts=MAGNETS().filter(p=>!list.some(x=>x.slug===p.slug));
+    const sel=st.gift==='surprise'||opts.some(p=>p.slug===st.gift)?st.gift:'surprise';
+    const tile=(key,label,inner)=>html`<button key=${key} onClick=${()=>this.setState({gift:key})} aria-pressed=${sel===key} title=${label}
+      style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:1px solid ${sel===key?INK:'rgba(43,38,34,.2)'};background:${sel===key?'#E9E1D5':'transparent'};cursor:pointer;color:${INK};min-width:0">
+      <div style="width:${m?44:52}px;height:${m?44:52}px;display:flex;align-items:center;justify-content:center">${inner}</div>
+      <span style="font-size:10px;line-height:1.25;letter-spacing:.04em;text-align:center">${label}</span></button>`;
+    return html`<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#F0EBE3">
+      <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:${INK}">Pick your free magnet</div>
+      <div style="font-size:13px;line-height:1.5;color:#5A5149">Your order is over ${inr(SALE.freeMagnetOver)}, so a hand-made Christmas magnet comes free in the same parcel.</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?64:76}px,1fr));gap:8px">
+        ${tile('surprise','Surprise me',html`<span style="font-family:'Instrument Serif',serif;font-size:30px">?</span>`)}
+        ${opts.map(p=>tile(p.slug,p.title,html`<div style="width:100%">${photo(p,{az:230,small:true,shadow:false})}</div>`))}
+      </div>
+    </div>`;
+  }
+
+  // In the cart, under the total: how far the order is from the free magnet, or that it has earned one.
+  giftNudge(total) {
+    if (!saleOn() || !(SALE.freeMagnetOver > 0)) return null;
+    const left=SALE.freeMagnetOver-total;
+    return html`<div style="padding:14px 16px;background:#F0EBE3;font-size:14px;line-height:1.55;color:#4A433C">${left>0
+      ? html`Add <strong>${inr(left)}</strong> more and get a Christmas magnet free. ${this.link('/collection/gift-room','See small pieces →',`color:${INK};border-bottom:1px solid ${INK}`)}`
+      : html`<strong>A free Christmas magnet is yours.</strong> Pick it below, before you pay.`}</div>`;
+  }
+
+  // Thin bar above the menu while the sale runs: the offer and a countdown. Links to every painting.
+  saleBar(m) {
+    if (!saleOn()) return null;
+    // Each part stays on one line (no "₹" left at a line end); on phones the parts wrap as whole pieces.
+    const NW='white-space:nowrap';
+    return this.link('/collection/all',html`<span style="font-weight:600;${NW}">${SALE.name}: ${SALE.off}% off${m?'':' everything'}</span>${SALE.freeMagnetOver>0?html` · <span style=${NW}>free magnet over ${inr(SALE.freeMagnetOver)}</span>`:''} · <span style="opacity:.75;${NW}">ends in ${saleLeft()}</span>`,
+      `display:block;background:#8E5A55;color:${PAPER};text-align:center;padding:${m?'9px 12px':'10px 16px'};font-size:${m?11:12}px;letter-spacing:.08em;line-height:1.45`);
+  }
+
   // Thank-you note after a verified payment (st.bought), on the painting page or the cart page.
   thanks() {
     const st=this.state, b=st.bought, B=st.buyer, items=b.slugs.map(bySlug).filter(Boolean), many=items.length>1, testMode=st.pay&&st.pay.mode==='test';
     return html`<div role="status" style="display:flex;flex-direction:column;gap:12px;padding:22px;background:#F0EBE3">
       <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.05">Thank you, ${B.name.trim().split(' ')[0]||'friend'}.</div>
-      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${andList(items.map(p=>p.title))} ${many?'are':'is'} yours. Payment of ${inr(b.total)} is received${testMode?' (test mode, no real money)':''}, and ${many?'they':'it'} will be packed and dispatched within 5–7 days. ${b.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${andList(items.map(p=>p.title))} ${many?'are':'is'} yours. Payment of ${inr(b.total)} is received${testMode?' (test mode, no real money)':''}, and ${many?'they':'it'} will be packed and dispatched within 5–7 days. ${b.gift?`Your free magnet${b.gift==='Surprise me'?', a surprise one,':`, ${b.gift},`} comes in the same parcel. `:''}${b.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
       <p style="margin:0;font-size:12px;letter-spacing:.12em;color:#7A7067">Payment reference ${b.id}</p>
     </div>`;
   }
@@ -509,7 +564,7 @@ class App extends React.Component {
         <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
           <span style="font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067">Added to your cart</span>
           <span style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1.1">${p.title}</span>
-          <span style=${PRICE_TAG}>${priceOf(p)}</span>
+          ${priceTag(p)}
         </div>
         <span onClick=${close} aria-label="Close" style="align-self:flex-start;cursor:pointer;font-size:18px;color:#7A7067;padding:0 4px">×</span>
       </div>
@@ -535,7 +590,7 @@ class App extends React.Component {
         ${sold && html`<span style="font-size:12px;color:#8E5A55">Found a home, so it can't be bought now.</span>`}
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
-        <span style="font-size:14px;letter-spacing:.08em;white-space:nowrap">${sold?'Sold':priceOf(p)}</span>
+        ${sold?html`<span style="font-size:14px;letter-spacing:.08em">Sold</span>`:priceTag(p,'font-size:14px;letter-spacing:.08em;white-space:nowrap;text-align:right')}
         <span onClick=${()=>this.removeFromCart(p.slug)} style="cursor:pointer;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:2px">Remove</span>
       </div>
     </div>`;
@@ -551,10 +606,13 @@ class App extends React.Component {
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;${m||st.vw<960?'':'position:sticky;top:90px'}">
           ${ok.length>0 && html`<div>
-            ${sumLine(`${ok.length} ${ok.length>1?'paintings':'painting'}`,inr(total))}
+            ${sumLine(`${ok.length} ${ok.length>1?'paintings':'painting'}`,inr(sumFull(ok)))}
+            ${saleOn() && sumLine(`${SALE.name} · ${SALE.off}% off`,'− '+inr(sumFull(ok)-total))}
+            ${giftOn(total) && sumLine('Christmas magnet','Free')}
             ${sumLine('Delivery in India','Included')}
             ${sumLine('Total',inr(total),true)}
           </div>`}
+          ${ok.length>0 && this.giftNudge(total)}
           ${!ok.length ? html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">These paintings have found homes. Remove them, or ask about a commission in a similar style.</p>`
             : this.payOn() ? this.deliveryForm(m, ok)
             : html`<div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><a href=${enquireAll} className="plain hov-dark" style="${BTN_DARK};display:block">Email to buy these</a><p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</p></div>`}
@@ -685,7 +743,7 @@ class App extends React.Component {
           <div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
             <div style="font-size:${m?11:13}px;letter-spacing:.24em;text-transform:uppercase">${p.title}</div>
             <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:${m?16:18}px;color:#5A5149">${dims(p)}</div>
-            ${priceOf(p) && html`<div style=${PRICE_TAG}>${priceOf(p)}</div>`}
+            ${priceOf(p) && priceTag(p)}
             ${STATUS_LABEL[p.status] && html`<div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
           </div>
         </div>`)}</div>`)}
@@ -837,7 +895,7 @@ class App extends React.Component {
         <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
           <div style="font-size:13px;letter-spacing:.28em;text-transform:uppercase">${p.title}</div>
           <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:#5A5149">${dims(p)}</div>
-          ${priceOf(p) && html`<div style=${PRICE_TAG}>${priceOf(p)}</div>`}
+          ${priceOf(p) && priceTag(p)}
         </div>
       </div>`)}</div>`);
     const why=[['Depth you can touch','Ridges, knife marks and soft peaks stand off the canvas. Run your hand over it. Go on.'],
@@ -1055,7 +1113,7 @@ class App extends React.Component {
 
     const sizeChoice=html`<fieldset style="border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px">
       <legend style="padding:0;margin-bottom:12px;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Size</legend>
-      ${sizeOption(!custom,sold,'Original',sold?`${dims(p)} · sold`:`${dims(p)} · ${priceOf(p)||'one of one'}`,()=>setCustom(false))}
+      ${sizeOption(!custom,sold,'Original',sold?`${dims(p)} · sold`:`${dims(p)} · ${priceOf(p)||'original'}${wasOf(p)?` (was ${wasOf(p)})`:''}`,()=>setCustom(false))}
       ${sizeOption(custom,false,'Customise for my size','The same design, made to fit your wall',()=>setCustom(true))}
       ${custom && html`<div style="display:flex;flex-direction:column;gap:14px;padding:6px 2px 0">
         <div style="display:flex;align-items:flex-end;gap:16px">
@@ -1093,7 +1151,8 @@ class App extends React.Component {
             <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:#5A5149">by ${ARTIST}</div>
           </div>
           ${priceOf(p) && html`<div style="display:flex;flex-direction:column;gap:6px">
-            <div style="font-family:'Instrument Serif',serif;font-size:34px;line-height:1">${priceOf(p)}</div>
+            ${priceTag(p,"font-family:'Instrument Serif',serif;font-size:34px;line-height:1")}
+            ${saleOn() && html`<div style="font-size:13px;line-height:1.6;color:#8E5A55">${SALE.name}: ${SALE.off}% off, ends in ${saleLeft()}.${SALE.freeMagnetOver>0?(priceNow(p)>=SALE.freeMagnetOver?' Comes with a free Christmas magnet of your choice.':` Free Christmas magnet on orders over ${inr(SALE.freeMagnetOver)}.`):''}</div>`}
             <div style="font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</div>
           </div>`}
           ${STATUS_LABEL[p.status] && html`<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
@@ -1253,6 +1312,7 @@ class App extends React.Component {
     else body=this.home(m);
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">
       ${h('div',{'aria-hidden':true,style:{position:'fixed',inset:0,pointerEvents:'none',zIndex:60,opacity:.32,mixBlendMode:'multiply',backgroundImage:`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`}})}
+      ${this.saleBar(m)}
       ${this.nav(m)}
       <main>${body}</main>
       ${this.footer()}

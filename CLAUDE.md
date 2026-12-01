@@ -266,3 +266,5 @@ Product grids for the catalogue · primary colours · pure black/white · rounde
   "views": ["Front", "Raking light", "Close-up", "In a room", "Side angle", "3D turn", "Studio film"]
 }
 ```
+
+- **Sale and free magnet** (user, 2026-12-01): `window.SALE` in `data/artworks.js` (`name`, `off` percent, `start`/`end` in India time, `freeMagnetOver`). Between the dates every price shows `off`% less with the full price struck through, a sale bar with a countdown sits above the menu, and `api/create-order` charges the same rounded sale price (`salePrice` in `api/_razorpay.js` must match `priceNow` in index.html). Orders whose sale total reaches `freeMagnetOver` pick one free Christmas magnet in the delivery form (or "Surprise me"); it is saved in the order notes (`gift`, `sale_off`) and shown in both emails. After `end` the site goes back to normal prices by itself; set `off: 0` to stop early. A room can carry `saleSub` to swap its subtitle during the sale.

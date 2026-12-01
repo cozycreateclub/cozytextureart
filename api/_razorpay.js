@@ -9,11 +9,20 @@ function keys() {
 }
 
 // The catalogue is the source of truth for prices, so a buyer can never change what they pay.
-function catalogue() {
+function data() {
   const win = {};
   vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), 'data', 'artworks.js'), 'utf8'), {window: win});
-  return win.ARTWORKS || [];
+  return win;
 }
+function catalogue() { return data().ARTWORKS || []; }
+
+// The sale running right now (window.SALE in data/artworks.js, between its start and end), or null.
+// salePrice rounds the same way as priceNow in index.html, so the site and the charge always match.
+function sale(now = Date.now()) {
+  const s = data().SALE;
+  return s && s.off > 0 && now >= Date.parse(s.start) && now < Date.parse(s.end) ? s : null;
+}
+const salePrice = (price, off) => off ? Math.round(Number(price) * (100 - off) / 100) : Number(price);
 
 // Vercel parses JSON bodies; the local dev server passes a string or object.
 function body(req) {
@@ -38,4 +47,4 @@ async function razorpay(method, route, k, payload) {
   return {status: r.status, data: j};
 }
 
-module.exports = {keys, catalogue, body, send, razorpay};
+module.exports = {keys, catalogue, sale, salePrice, body, send, razorpay};

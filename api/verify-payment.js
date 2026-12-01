@@ -2,7 +2,7 @@
 // Checks HMAC-SHA256(order_id + "|" + payment_id, KEY_SECRET) against Razorpay's signature. Only a match counts as paid;
 // it then emails the buyer a confirmation and the studio the order (see _mail.js) and returns the order details.
 const crypto = require('crypto');
-const {keys, catalogue, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, salePrice, body, send, razorpay} = require('./_razorpay');
 const {sendMail, orderEmails} = require('./_mail');
 
 module.exports = async (req, res) => {
@@ -25,7 +25,8 @@ module.exports = async (req, res) => {
   const cat = catalogue();
   const items = String(notes.slug || '').split(',').filter(Boolean).map(s => {
     const a = cat.find(x => x.slug === s) || {};
-    return {slug: s, title: a.title || s, price: a.price || null};
+    // The price actually charged: notes.sale_off is the sale percent at the time of the order.
+    return {slug: s, title: a.title || s, price: a.price ? salePrice(a.price, Number(notes.sale_off) || 0) : null};
   });
   const mail = orderEmails({notes, items, amount, paymentId, orderId, test: k.id.startsWith('rzp_test_'), site});
   const [buyerEmailed, studioEmailed] = await Promise.all([sendMail(mail.buyer), sendMail(mail.studio)]);

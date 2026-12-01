@@ -31,13 +31,25 @@ window.TAGS = {
 // A room with `maxPrice` holds every available piece priced below it instead of matching tags; `href` sends its
 // card to its own page and `label` replaces the "Room 0N" counter on the card. `coverImage` (optional) is a photo
 // used as the room's cover instead of a piece's front, e.g. a group shot.
+// Sale (user, 2026-12-01): `off` percent comes off every price between `start` and `end` (India time), on the
+// site and at checkout (api/create-order reads this same object, so the server charges the sale price). Orders whose
+// sale total reaches `freeMagnetOver` get one Christmas magnet free: the buyer picks it at checkout, or "Surprise me".
+// Outside the dates the site shows normal prices again on its own. Set `off: 0` to switch the sale off early.
+window.SALE = {
+  name: 'Christmas sale',
+  off: 30,
+  start: '2026-12-01T00:00:00+05:30',
+  end: '2026-12-03T23:59:59+05:30',
+  freeMagnetOver: 2000
+};
+
 window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
     text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets for the holidays, ₹ 599 each',
     text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect.',
-    tags: ['christmas'], label: 'New · Christmas', cover: 'frost-tree',
+    tags: ['christmas'], saleSub: 'Texture magnets for the holidays, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
