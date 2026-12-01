@@ -102,6 +102,8 @@ window.SUITS = ['Living room', 'Bedroom', 'Entryway', 'Dining', 'Kitchen', 'Kids
   suits: ['Bedroom', 'Entryway'],        // from SUITS
   status: 'available',                   // available | sold | reserved
   featured: false,                       // true = shown in the home page's featured row
+  pinned: 0,                             // optional: 1, 2… puts the piece first everywhere (lowest first) and leads the featured row
+  pair: '',                              // optional: slug of its partner; the piece page shows the two together
   images: {
     front: { src: '/images/art/lilac-doorway/front.webp', w: 1200, h: 1600, alt: '' },
     room:  { src: '/images/art/lilac-doorway/room.webp',  w: 1600, h: 1200, alt: '' }
@@ -1403,6 +1405,70 @@ window.ARTWORKS = [
     }
   },
   // ── The Grove ──
+  {
+    slug: 'ocean-waves-no-1',
+    title: 'Ocean Waves No. 1',
+    year: 2026,
+    added: '2026-12-01',
+    price: 5599,
+    concept: 'One wave curling in on itself, seen from inside the barrel. Teal ground melts into a soft peach glow at the centre, and the curl is built from knife strokes of seafoam, deep blue and white, each lifted at its tip like spray.',
+    holds: 'The moment a wave folds over and the world goes quiet inside it. It is the first of a pair, made to hang beside Ocean Waves No. 2.',
+    size: { w: 30, h: 40 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'cool',
+    style: 'waves',
+    palette: [
+      { name: 'teal', hex: '#1A8C94' },
+      { name: 'seafoam', hex: '#8FCBB8' },
+      { name: 'peach', hex: '#D8B49A' },
+      { name: 'cobalt', hex: '#1D5E86' }
+    ],
+    tags: ['seascape', 'calm', 'abstract'],
+    suits: ['Living room', 'Bedroom', 'Study'],
+    status: 'available',
+    featured: true,
+    pinned: 1,
+    pair: 'ocean-waves-no-2',
+    images: {
+      front: { src: '/images/art/ocean-waves-no-1/front.webp', w: 1146, h: 1537, alt: 'Ocean Waves No. 1: a teal wave curling around a soft peach centre, with raised white and seafoam knife strokes' },
+      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and No. 2 side by side on a terracotta wall above a light oak sideboard' }
+    }
+  },
+  {
+    slug: 'ocean-waves-no-2',
+    title: 'Ocean Waves No. 2',
+    year: 2026,
+    added: '2026-12-01',
+    price: 5599,
+    concept: 'A shoreline seen from above: plain sand on the left, then three bands of sea washing in from the right, aqua deepening to teal. Each wave edge is a thick ridge of white paste, pulled and crackled with the knife so the foam looks like lace.',
+    holds: 'The hush of water reaching the sand and drawing back again. It is the second of a pair, made to hang beside Ocean Waves No. 1.',
+    size: { w: 30, h: 40 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'cool',
+    style: 'waves',
+    palette: [
+      { name: 'sand', hex: '#B39A8A' },
+      { name: 'milk', hex: '#EDE6DD' },
+      { name: 'aqua', hex: '#6FC2B6' },
+      { name: 'teal', hex: '#1E8A86' }
+    ],
+    tags: ['seascape', 'calm', 'abstract'],
+    suits: ['Living room', 'Bedroom', 'Study'],
+    status: 'available',
+    featured: true,
+    pinned: 2,
+    pair: 'ocean-waves-no-1',
+    images: {
+      front: { src: '/images/art/ocean-waves-no-2/front.webp', w: 1193, h: 1600, alt: 'Ocean Waves No. 2: a sandy shore seen from above with three teal waves edged in thick white textured foam' },
+      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and No. 2 side by side on a terracotta wall above a light oak sideboard' }
+    }
+  },
   {
     slug: 'sunset-ridges',
     title: 'Sunset Ridges',

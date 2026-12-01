@@ -167,8 +167,10 @@ const STYLE_RANK = (() => {
   }
   return Object.keys(best).sort((a, b) => best[b].area - best[a].area || best[b].added.localeCompare(best[a].added) || a.localeCompare(b));
 })();
+// `pinned: 1, 2…` puts a piece ahead of everything, lowest number first (user, 2026-12-01: the Ocean Waves pair).
+const PIN = p => p.pinned > 0 ? p.pinned : Infinity;
 const PIECES = VISIBLE
-  .sort((a, b) => STYLE_RANK.indexOf(a.p.style || '') - STYLE_RANK.indexOf(b.p.style || '') || areaOf(b.p) - areaOf(a.p)
+  .sort((a, b) => PIN(a.p) - PIN(b.p) || STYLE_RANK.indexOf(a.p.style || '') - STYLE_RANK.indexOf(b.p.style || '') || areaOf(b.p) - areaOf(a.p)
     || CANVAS_RANK(a.p) - CANVAS_RANK(b.p) || (b.p.added || '').localeCompare(a.p.added || '') || b.i - a.i)
   .map(x => x.p);
 const TAGS = window.TAGS || {};
@@ -789,7 +791,9 @@ class App extends React.Component {
     // Pieces already in the hero are left out, so nothing on the home page repeats (user, 2026-11-24).
     const avail=PIECES.filter(p=>p.status!=='sold'&&!HERO_SLUGS.includes(p.slug)), seen=new Set();
     // Only stretched canvases lead the Featured row (boards and magnets are left out; user, 2026-11-30).
-    const leads=avail.filter(p=>{ const k=p.style||p.slug; if (p.canvas!=='stretched'||seen.has(k)) return false; seen.add(k); return true; });
+    // Pinned pieces lead the row (all of them, even from one style), then one lead per remaining style.
+    const pins=avail.filter(p=>p.pinned>0); pins.forEach(p=>seen.add(p.style||p.slug));
+    const leads=pins.concat(avail.filter(p=>{ const k=p.style||p.slug; if (p.pinned>0||p.canvas!=='stretched'||seen.has(k)) return false; seen.add(k); return true; }));
     const featured = leads.concat(avail.filter(p=>!leads.includes(p)), PIECES.filter(p=>p.status==='sold'&&!HERO_SLUGS.includes(p.slug)));
     // The hero shows the artist's own pieces, one per slot, mixing shapes and palettes (user decision 2026-11-01).
     // Slot 4 (bottom centre) is the widest, so it suits a landscape piece.
@@ -1053,6 +1057,22 @@ class App extends React.Component {
         </div>`
       : this.deliveryForm(m, [p], ()=>this.setState({buyOpen:false,buyErr:''}));
 
+    // Made as a pair: show the partner beside this piece, with one button for both (user, 2026-12-01).
+    const mate=p.pair&&bySlug(p.pair);
+    const bothIn=mate&&st.cart.includes(p.slug)&&st.cart.includes(mate.slug);
+    const addPair=()=>{ const add=[p,mate].filter(x=>buyable(x)&&!st.cart.includes(x.slug));
+      if (st.cart.length+add.length>CART_MAX) return this.setState({cartNote:`Your cart holds up to ${CART_MAX} paintings. Check out these first, or remove one.`});
+      this.setCart([...st.cart,...add.map(x=>x.slug)]); add.forEach(x=>track('AddToCart', pieceParams(x), 'added to cart'));
+      clearTimeout(this.popT); this.setState({cartPop:mate.slug, cartNote:''}); this.popT=setTimeout(()=>this.setState({cartPop:null}),7000); };
+    const pairBlock=mate&&html`<div style="display:flex;gap:18px;align-items:center;padding:18px;background:#EFEAE2">
+      <div style="flex:none;width:${m?76:92}px">${this.link('/art/'+mate.slug,photo(mate,{az:230,small:true}))}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div style="font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#7A7067">Made as a pair</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:21px;line-height:1.25">Hangs with ${this.link('/art/'+mate.slug,html`<span style="font-style:italic">${mate.title}</span>`,'','hov-ul')}</div>
+        ${this.payOn()&&buyable(p)&&buyable(mate) && (bothIn ? this.link('/cart','Both in your cart · View cart →',TEXT_LINK)
+          : html`<button onClick=${addPair} style="align-self:flex-start;padding:0;border:none;background:none;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:${INK};text-decoration:underline;text-underline-offset:6px">Add the pair to cart →</button>`)}
+      </div>
+    </div>`;
     const sizeChoice=html`<fieldset style="border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px">
       <legend style="padding:0;margin-bottom:12px;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Size</legend>
       ${sizeOption(!custom,sold,'Original',sold?`${dims(p)} · sold`:`${dims(p)} · ${priceOf(p)||'one of one'}`,()=>setCustom(false))}
@@ -1098,6 +1118,7 @@ class App extends React.Component {
           </div>`}
           ${STATUS_LABEL[p.status] && html`<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
           ${p.concept && html`<p style="margin:0;font-size:16px;line-height:1.7;color:#4A433C;max-width:560px;text-wrap:pretty">${p.concept}</p>`}
+          ${pairBlock}
           <div style="display:flex;flex-direction:column;border-top:1px dotted rgba(43,38,34,.35)">
             ${specs.map(s=>html`<div key=${s.k} style="display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px dotted rgba(43,38,34,.35);font-size:14px">
               <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#7A7067;padding-top:2px">${s.k}</span>

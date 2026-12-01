@@ -289,6 +289,18 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.cozytextureart.com/art/ocean-waves-no-1</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/ocean-waves-no-1/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/ocean-waves-no-2</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/ocean-waves-no-2/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.cozytextureart.com/art/sunset-ridges</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/sunset-ridges/front.webp</image:loc>
