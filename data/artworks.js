@@ -39,7 +39,7 @@ window.SALE = {
   name: 'Christmas sale',
   off: 30,
   start: '2026-12-01T00:00:00+05:30',
-  end: '2026-12-03T23:59:59+05:30',
+  end: '2026-12-04T23:59:59+05:30',
   freeMagnetOver: 2499
 };
 
@@ -47,9 +47,9 @@ window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
     text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
-  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets for the holidays, ₹ 599 each',
-    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect.',
-    tags: ['christmas'], saleSub: 'Texture magnets for the holidays, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
+  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with texture magnets from ₹ 599',
+    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
+    tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
@@ -113,7 +113,9 @@ window.SUITS = ['Living room', 'Bedroom', 'Entryway', 'Dining', 'Kitchen', 'Kids
   tags: ['arches', 'calm'],              // from TAGS; these decide which art rooms it joins
   suits: ['Bedroom', 'Entryway'],        // from SUITS
   status: 'available',                   // available | sold | reserved
-  featured: false,                       // true = shown in the home page's featured row
+  featured: false,                       // true = picked for the home page's Featured row (after pinned pieces)
+  pinned: 0,                             // optional: 1, 2… puts the piece first everywhere (lowest first) and leads the featured row
+  pair: '',                              // optional: slug of its partner; the piece page shows the two together
   images: {
     front: { src: '/images/art/lilac-doorway/front.webp', w: 1200, h: 1600, alt: '' },
     room:  { src: '/images/art/lilac-doorway/room.webp',  w: 1600, h: 1200, alt: '' }
@@ -146,7 +148,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'joyful', 'abstract', 'geometric'],
     suits: ['Living room', 'Kids room', 'Bedroom'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/sherbet-rows/front.webp', w: 1200, h: 1600, alt: 'Sherbet Rows: nine rows of rounded texture-paste dabs in bubblegum pink, lemon and aqua on white canvas' },
       room:  { src: '/images/art/sherbet-rows/room.webp',  w: 1600, h: 1200, alt: 'Sherbet Rows on a plum wall above a pale ash sideboard' }
@@ -173,7 +175,7 @@ window.ARTWORKS = [
       { name: 'milk', hex: '#F3EFF2' },
       { name: 'plum', hex: '#A9679F' }
     ],
-    tags: ['florals', 'pop-pastels', 'calm'],
+    tags: ['florals', 'pop-pastels', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -206,7 +208,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'abstract', 'landscape', 'calm'],
     suits: ['Living room', 'Study', 'Entryway'],
     status: 'available',
-    featured: false,
+    featured: true,
     images: {
       front: { src: '/images/art/matcha-tide/front.webp', w: 1227, h: 1600, alt: 'Matcha Tide: combed matcha-green waves between cream paste, with forest-green quarter circles in two corners' },
       room:  { src: '/images/art/matcha-tide/room.webp',  w: 1600, h: 1200, alt: 'Matcha Tide on a terracotta wall above a light oak sideboard' }
@@ -233,7 +235,7 @@ window.ARTWORKS = [
       { name: 'strawberry', hex: '#E299BB' },
       { name: 'raspberry', hex: '#AE5B85' }
     ],
-    tags: ['pop-pastels', 'geometric', 'joyful'],
+    tags: ['pop-pastels', 'geometric', 'joyful', 'christmas'],
     suits: ['Bedroom', 'Kids room', 'Study'],
     status: 'available',
     featured: false,
@@ -322,7 +324,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#DABDDE' },
       { name: 'milk', hex: '#F1EEF1' }
     ],
-    tags: ['florals', 'pop-pastels', 'calm'],
+    tags: ['florals', 'pop-pastels', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -352,7 +354,7 @@ window.ARTWORKS = [
       { name: 'blush', hex: '#FBC6C5' },
       { name: 'petal', hex: '#FEE7EC' }
     ],
-    tags: ['florals', 'pop-pastels', 'joyful', 'gradient'],
+    tags: ['florals', 'pop-pastels', 'joyful', 'gradient', 'christmas'],
     suits: ['Kids room', 'Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -443,7 +445,7 @@ window.ARTWORKS = [
       { name: 'sage', hex: '#C1D0B1' },
       { name: 'butter', hex: '#FBF9B1' }
     ],
-    tags: ['florals', 'geometric', 'pop-pastels', 'joyful'],
+    tags: ['florals', 'geometric', 'pop-pastels', 'joyful', 'christmas'],
     suits: ['Kitchen', 'Kids room', 'Dining'],
     status: 'available',
     featured: false,
@@ -568,7 +570,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'abstract', 'seascape', 'joyful'],
     suits: ['Living room', 'Dining', 'Entryway'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/sunset-scales/front.webp', w: 1274, h: 1600, alt: 'Sunset Scales: rows of raised knife-pressed scales shading from coral, red and orange to sea green and teal' },
       room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a navy wall above a light oak sideboard' }
@@ -598,7 +600,7 @@ window.ARTWORKS = [
     tags: ['abstract', 'pop-pastels', 'earthy', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Dining'],
     status: 'available',
-    featured: false,
+    featured: true,
     images: {
       front: { src: '/images/art/seafoam-scales/front.webp', w: 1600, h: 1275, alt: 'Seafoam Scales: rows of raised scales shading from bubblegum pink and gold into seafoam and teal' },
       room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a plum wall above a pale ash sideboard' }
@@ -656,7 +658,7 @@ window.ARTWORKS = [
       { name: 'raspberry', hex: '#C2577F' },
       { name: 'lavender', hex: '#9B86C8' }
     ],
-    tags: ['florals', 'botanical', 'joyful'],
+    tags: ['florals', 'botanical', 'joyful', 'christmas'],
     suits: ['Living room', 'Entryway', 'Dining'],
     status: 'available',
     featured: false,
@@ -716,7 +718,7 @@ window.ARTWORKS = [
       { name: 'cornflower', hex: '#6F9AD6' },
       { name: 'mint', hex: '#BFE3D8' }
     ],
-    tags: ['florals', 'calm'],
+    tags: ['florals', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -776,7 +778,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#B3A8E3' },
       { name: 'violet', hex: '#6457B5' }
     ],
-    tags: ['florals', 'geometric', 'joyful'],
+    tags: ['florals', 'geometric', 'joyful', 'christmas'],
     suits: ['Kids room', 'Bedroom', 'Study'],
     status: 'available',
     featured: false,
@@ -866,7 +868,7 @@ window.ARTWORKS = [
       { name: 'blush', hex: '#E5B5C8' },
       { name: 'mint', hex: '#8FD0B5' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -926,7 +928,7 @@ window.ARTWORKS = [
       { name: 'cream', hex: '#F6F1EA' },
       { name: 'cocoa', hex: '#8C654D' }
     ],
-    tags: ['florals', 'neutrals', 'geometric', 'minimal'],
+    tags: ['florals', 'neutrals', 'geometric', 'minimal', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Entryway'],
     status: 'available',
     featured: false,
@@ -1016,7 +1018,7 @@ window.ARTWORKS = [
       { name: 'bubblegum', hex: '#FAB4D0' },
       { name: 'powder', hex: '#ABE2F5' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Kitchen', 'Dining'],
     status: 'available',
     featured: false,
@@ -1109,7 +1111,7 @@ window.ARTWORKS = [
     tags: ['florals', 'abstract', 'calm'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/lilac-breeze/front.webp', w: 1193, h: 1600, alt: 'Lilac Breeze: lemon, pink and lilac petals of texture paste drifting across a pink to lilac ground' },
       room:  { src: '/images/art/lilac-breeze/room.webp',  w: 1600, h: 1200, alt: 'Lilac Breeze on a cream wall above a light oak sideboard' }
@@ -1136,7 +1138,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#6D638F' },
       { name: 'butter', hex: '#E4EC86' }
     ],
-    tags: ['florals', 'botanical', 'joyful'],
+    tags: ['florals', 'botanical', 'joyful', 'christmas'],
     suits: ['Bedroom', 'Kids room', 'Entryway'],
     status: 'available',
     featured: false,
@@ -1196,7 +1198,7 @@ window.ARTWORKS = [
       { name: 'lemon', hex: '#EBD045' },
       { name: 'mint', hex: '#669C81' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Entryway', 'Kids room'],
     status: 'available',
     featured: false,
@@ -1256,7 +1258,7 @@ window.ARTWORKS = [
       { name: 'mint', hex: '#90BC9A' },
       { name: 'powder', hex: '#9AABCB' }
     ],
-    tags: ['botanical', 'abstract', 'gradient', 'calm'],
+    tags: ['botanical', 'abstract', 'gradient', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -1316,7 +1318,7 @@ window.ARTWORKS = [
       { name: 'latte', hex: '#D9C2B2' },
       { name: 'mint', hex: '#9FD8BE' }
     ],
-    tags: ['earthy', 'neutrals', 'geometric', 'minimal'],
+    tags: ['earthy', 'neutrals', 'geometric', 'minimal', 'christmas'],
     suits: ['Living room', 'Study', 'Entryway'],
     status: 'available',
     featured: false,
@@ -1415,6 +1417,70 @@ window.ARTWORKS = [
     }
   },
   // ── The Grove ──
+  {
+    slug: 'ocean-waves-no-1',
+    title: 'Ocean Waves No. 1',
+    year: 2026,
+    added: '2026-12-01',
+    price: 5599,
+    concept: 'One wave curling in on itself, seen from inside the barrel. Teal ground melts into a soft peach glow at the centre, and the curl is built from knife strokes of seafoam, deep blue and white, each lifted at its tip like spray.',
+    holds: 'The moment a wave folds over and the world goes quiet inside it. It is the first of a pair, made to hang beside Ocean Waves No. 2.',
+    size: { w: 30, h: 40 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'cool',
+    style: 'waves',
+    palette: [
+      { name: 'teal', hex: '#1A8C94' },
+      { name: 'seafoam', hex: '#8FCBB8' },
+      { name: 'peach', hex: '#D8B49A' },
+      { name: 'cobalt', hex: '#1D5E86' }
+    ],
+    tags: ['seascape', 'calm', 'abstract'],
+    suits: ['Living room', 'Bedroom', 'Study'],
+    status: 'available',
+    featured: true,
+    pinned: 1,
+    pair: 'ocean-waves-no-2',
+    images: {
+      front: { src: '/images/art/ocean-waves-no-1/front.webp', w: 1146, h: 1537, alt: 'Ocean Waves No. 1: a teal wave curling around a soft peach centre, with raised white and seafoam knife strokes' },
+      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and No. 2 side by side on a terracotta wall above a light oak sideboard' }
+    }
+  },
+  {
+    slug: 'ocean-waves-no-2',
+    title: 'Ocean Waves No. 2',
+    year: 2026,
+    added: '2026-12-01',
+    price: 5599,
+    concept: 'A shoreline seen from above: plain sand on the left, then three bands of sea washing in from the right, aqua deepening to teal. Each wave edge is a thick ridge of white paste, pulled and crackled with the knife so the foam looks like lace.',
+    holds: 'The hush of water reaching the sand and drawing back again. It is the second of a pair, made to hang beside Ocean Waves No. 1.',
+    size: { w: 30, h: 40 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'cool',
+    style: 'waves',
+    palette: [
+      { name: 'sand', hex: '#B39A8A' },
+      { name: 'milk', hex: '#EDE6DD' },
+      { name: 'aqua', hex: '#6FC2B6' },
+      { name: 'teal', hex: '#1E8A86' }
+    ],
+    tags: ['seascape', 'calm', 'abstract'],
+    suits: ['Living room', 'Bedroom', 'Study'],
+    status: 'available',
+    featured: true,
+    pinned: 2,
+    pair: 'ocean-waves-no-1',
+    images: {
+      front: { src: '/images/art/ocean-waves-no-2/front.webp', w: 1193, h: 1600, alt: 'Ocean Waves No. 2: a sandy shore seen from above with three teal waves edged in thick white textured foam' },
+      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and No. 2 side by side on a terracotta wall above a light oak sideboard' }
+    }
+  },
   {
     slug: 'sunset-ridges',
     title: 'Sunset Ridges',
@@ -1649,7 +1715,7 @@ window.ARTWORKS = [
     tags: ['seascape', 'abstract', 'calm'],
     suits: ['Living room', 'Bedroom', 'Entryway'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/peach-shore/front.webp', w: 1275, h: 1600, alt: 'Peach Shore: wavy bands of peach and blue paste, combed into ridges and pressed into dots, deepening to cobalt' },
       room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a sage-green wall above a pale ash sideboard' }
