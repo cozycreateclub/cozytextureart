@@ -195,7 +195,9 @@ const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} 
 const tagLabel = t => TAGS[t] || t;
 const piecesIn = room => room.maxPrice
   ? PIECES.filter(p => p.status !== 'sold' && p.price && p.price < room.maxPrice)
-  : PIECES.filter(p => (p.tags||[]).some(t => room.tags.includes(t)));
+  : PIECES.filter(p => (p.tags||[]).some(t => room.tags.includes(t)))
+      // room.lead: styles that open the room (Christmas Room: the festive paintings), otherwise the usual order.
+      .sort((a, b) => (room.lead||[]).includes(b.style) - (room.lead||[]).includes(a.style));
 const ROOMS = (window.ART_ROOMS || []).map(r => ({...r, pieces: piecesIn(r)})).filter(r => r.pieces.length);
 const roomBySlug = s => ROOMS.find(r => r.slug === s);
 // /collection/all: every painting in one grid. It sits after the real rooms in the room switcher and next/previous links.
