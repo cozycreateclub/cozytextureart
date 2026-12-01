@@ -35,8 +35,8 @@ window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
     text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
-  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Texture magnets from ₹ 599, and festive paintings',
-    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and two little round ones that make easy gifts.',
+  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Gifts for the holidays: texture magnets from ₹ 599, and paintings',
+    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
     tags: ['christmas'], label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
@@ -163,7 +163,7 @@ window.ARTWORKS = [
       { name: 'milk', hex: '#F3EFF2' },
       { name: 'plum', hex: '#A9679F' }
     ],
-    tags: ['florals', 'pop-pastels', 'calm'],
+    tags: ['florals', 'pop-pastels', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -223,7 +223,7 @@ window.ARTWORKS = [
       { name: 'strawberry', hex: '#E299BB' },
       { name: 'raspberry', hex: '#AE5B85' }
     ],
-    tags: ['pop-pastels', 'geometric', 'joyful'],
+    tags: ['pop-pastels', 'geometric', 'joyful', 'christmas'],
     suits: ['Bedroom', 'Kids room', 'Study'],
     status: 'available',
     featured: false,
@@ -312,7 +312,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#DABDDE' },
       { name: 'milk', hex: '#F1EEF1' }
     ],
-    tags: ['florals', 'pop-pastels', 'calm'],
+    tags: ['florals', 'pop-pastels', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -342,7 +342,7 @@ window.ARTWORKS = [
       { name: 'blush', hex: '#FBC6C5' },
       { name: 'petal', hex: '#FEE7EC' }
     ],
-    tags: ['florals', 'pop-pastels', 'joyful', 'gradient'],
+    tags: ['florals', 'pop-pastels', 'joyful', 'gradient', 'christmas'],
     suits: ['Kids room', 'Bedroom', 'Living room'],
     status: 'available',
     featured: false,
@@ -433,7 +433,7 @@ window.ARTWORKS = [
       { name: 'sage', hex: '#C1D0B1' },
       { name: 'butter', hex: '#FBF9B1' }
     ],
-    tags: ['florals', 'geometric', 'pop-pastels', 'joyful'],
+    tags: ['florals', 'geometric', 'pop-pastels', 'joyful', 'christmas'],
     suits: ['Kitchen', 'Kids room', 'Dining'],
     status: 'available',
     featured: false,
@@ -646,7 +646,7 @@ window.ARTWORKS = [
       { name: 'raspberry', hex: '#C2577F' },
       { name: 'lavender', hex: '#9B86C8' }
     ],
-    tags: ['florals', 'botanical', 'joyful'],
+    tags: ['florals', 'botanical', 'joyful', 'christmas'],
     suits: ['Living room', 'Entryway', 'Dining'],
     status: 'available',
     featured: false,
@@ -706,7 +706,7 @@ window.ARTWORKS = [
       { name: 'cornflower', hex: '#6F9AD6' },
       { name: 'mint', hex: '#BFE3D8' }
     ],
-    tags: ['florals', 'calm'],
+    tags: ['florals', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -766,7 +766,7 @@ window.ARTWORKS = [
       { name: 'lilac', hex: '#B3A8E3' },
       { name: 'violet', hex: '#6457B5' }
     ],
-    tags: ['florals', 'geometric', 'joyful'],
+    tags: ['florals', 'geometric', 'joyful', 'christmas'],
     suits: ['Kids room', 'Bedroom', 'Study'],
     status: 'available',
     featured: false,
@@ -856,7 +856,7 @@ window.ARTWORKS = [
       { name: 'blush', hex: '#E5B5C8' },
       { name: 'mint', hex: '#8FD0B5' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -916,7 +916,7 @@ window.ARTWORKS = [
       { name: 'cream', hex: '#F6F1EA' },
       { name: 'cocoa', hex: '#8C654D' }
     ],
-    tags: ['florals', 'neutrals', 'geometric', 'minimal'],
+    tags: ['florals', 'neutrals', 'geometric', 'minimal', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Entryway'],
     status: 'available',
     featured: false,
@@ -1006,7 +1006,7 @@ window.ARTWORKS = [
       { name: 'bubblegum', hex: '#FAB4D0' },
       { name: 'powder', hex: '#ABE2F5' }
     ],
-    tags: ['florals', 'botanical', 'calm'],
+    tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Kitchen', 'Dining'],
     status: 'available',
     featured: false,
@@ -1246,7 +1246,7 @@ window.ARTWORKS = [
       { name: 'mint', hex: '#90BC9A' },
       { name: 'powder', hex: '#9AABCB' }
     ],
-    tags: ['botanical', 'abstract', 'gradient', 'calm'],
+    tags: ['botanical', 'abstract', 'gradient', 'calm', 'christmas'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
     featured: false,
@@ -1306,7 +1306,7 @@ window.ARTWORKS = [
       { name: 'latte', hex: '#D9C2B2' },
       { name: 'mint', hex: '#9FD8BE' }
     ],
-    tags: ['earthy', 'neutrals', 'geometric', 'minimal'],
+    tags: ['earthy', 'neutrals', 'geometric', 'minimal', 'christmas'],
     suits: ['Living room', 'Study', 'Entryway'],
     status: 'available',
     featured: false,
