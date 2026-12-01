@@ -190,11 +190,17 @@ const saleOn = () => !!(SALE && SALE.off > 0 && Date.now() >= Date.parse(SALE.st
 const priceNow = p => !p || !p.price ? 0 : saleOn() ? Math.round(p.price * (100 - SALE.off) / 100) : Number(p.price);
 const priceOf = p => p.price && p.status !== 'sold' ? inr(priceNow(p)) : '';
 const wasOf = p => saleOn() && p.price && p.status !== 'sold' ? inr(p.price) : '';
-// Price with the struck-through full price in front during the sale.
-const priceTag = (p, style = PRICE_TAG) => html`<div style=${style}>${wasOf(p) && html`<s style="opacity:.55;margin-right:.5em">${wasOf(p)}</s>`}${priceOf(p)}</div>`;
+// Sale colours: a festive berry red on a soft blush, so the offer stands out from the calm site palette.
+const SALE_RED = '#A3302B', SALE_BLUSH = '#F7E4DE';
+const salePill = (txt, big) => html`<span style="display:inline-block;background:${SALE_RED};color:#fff;font-size:${big?11:9.5}px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:${big?'4px 9px':'3px 7px'};border-radius:2px;line-height:1.2;vertical-align:middle;white-space:nowrap">${txt || `${SALE.off}% off`}</span>`;
+// Price with the struck-through full price in front, the sale price in red and a "30% off" tag during the sale.
+const priceTag = (p, style = PRICE_TAG, big) => html`<div style=${style}>${wasOf(p) ? html`<s style="opacity:.5;margin-right:.45em">${wasOf(p)}</s><span style="color:${SALE_RED};font-weight:${big?400:600}">${priceOf(p)}</span><span style="margin-left:.6em">${salePill('', big)}</span>` : priceOf(p)}</div>`;
+// "₹ 2,499 or more" for the free-magnet offer.
+const giftMin = () => `${inr(SALE.freeMagnetOver)} or more`;
 // Free magnet: a sale order whose total reaches SALE.freeMagnetOver gets one available Christmas magnet free.
 const giftOn = total => saleOn() && SALE.freeMagnetOver > 0 && total >= SALE.freeMagnetOver;
 const MAGNETS = () => PIECES.filter(p => p.canvas === 'magnet' && p.status === 'available');
+const saleParts = () => { const ms = Math.max(0, Date.parse(SALE.end) - Date.now()); return {d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60}; };
 const saleLeft = () => { const ms = Date.parse(SALE.end) - Date.now(), hrs = Math.floor(ms / 3600e3), d = Math.floor(hrs / 24);
   return d >= 1 ? `${d}d ${hrs % 24}h` : hrs >= 1 ? `${hrs}h ${Math.floor(ms / 60e3) % 60}m` : `${Math.max(1, Math.ceil(ms / 60e3))}m`; };
 // The /gifts landing page (for gift ads) and The Gift Room list available pieces priced below this. It comes
@@ -456,7 +462,7 @@ class App extends React.Component {
       let failed=false;
       const rz=new window.Razorpay({
         key:o.key_id, amount:o.amount, currency:o.currency, order_id:o.order_id,
-        name:ARTIST, description:o.title, notes:{slug:slugs.join(',')},
+        name:ARTIST, description:o.title+(o.sale_off?` · ${SALE?SALE.name:'Sale'} ${o.sale_off}% off`:'')+(o.gift?' + free magnet':''), notes:{slug:slugs.join(',')},
         prefill:{name:B.name.trim(), email:B.email.trim(), contact:'+91'+mobileDigits(B.phone)},
         theme:{color:INK},
         modal:{ondismiss:()=>{ if (this.state.bought) return; trackPH('checkout cancelled', {...params, after_failed_payment: failed}); this.setState({buying:false, buyErr:failed?this.state.buyErr:`Payment was cancelled. ${list.length>1?'The paintings are':'The painting is'} still here whenever you are ready.`}); }},
@@ -500,6 +506,7 @@ class App extends React.Component {
         ${bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
       </div>
       ${this.giftPicker(m, list)}
+      ${saleOn() && sumFull(list)>sumPrice(list) && html`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:${SALE_BLUSH};color:${SALE_RED};font-size:14px;font-weight:600"><span>❄ ${SALE.name} price</span><span>You save ${inr(sumFull(list)-sumPrice(list))}</span></div>`}
       <button onClick=${()=>this.checkout(list)} disabled=${st.buying} className="hov-dark" style="${BTN_DARK};margin-top:6px;cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1}">${st.buying?'Opening payment…':`Pay ${inr(sumPrice(list))}`}</button>
       ${st.buyErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.buyErr}</p>`}
       <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Secure payment by Razorpay: UPI, cards, netbanking or wallets. Delivery anywhere in India is included. Orders from abroad: please enquire for a shipping quote.${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>
@@ -516,9 +523,9 @@ class App extends React.Component {
       style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border:1px solid ${sel===key?INK:'rgba(43,38,34,.2)'};background:${sel===key?'#E9E1D5':'transparent'};cursor:pointer;color:${INK};min-width:0">
       <div style="width:${m?44:52}px;height:${m?44:52}px;display:flex;align-items:center;justify-content:center">${inner}</div>
       <span style="font-size:10px;line-height:1.25;letter-spacing:.04em;text-align:center">${label}</span></button>`;
-    return html`<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:#F0EBE3">
-      <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:${INK}">Pick your free magnet</div>
-      <div style="font-size:13px;line-height:1.5;color:#5A5149">Your order is over ${inr(SALE.freeMagnetOver)}, so a hand-made Christmas magnet comes free in the same parcel.</div>
+    return html`<div style="display:flex;flex-direction:column;gap:12px;padding:16px;background:${SALE_BLUSH};border:1.5px solid ${SALE_RED}">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:${SALE_RED}">🎁 Pick your free magnet</span></div>
+      <div style="font-size:13px;line-height:1.5;color:#5A5149">Your order is ${giftMin()}, so a hand-made Christmas magnet (worth ₹ 599) comes free in the same parcel. Tap one to choose.</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?64:76}px,1fr));gap:8px">
         ${tile('surprise','Surprise me',html`<span style="font-family:'Instrument Serif',serif;font-size:30px">?</span>`)}
         ${opts.map(p=>tile(p.slug,p.title,html`<div style="width:100%">${photo(p,{az:230,small:true,shadow:false})}</div>`))}
@@ -530,9 +537,13 @@ class App extends React.Component {
   giftNudge(total) {
     if (!saleOn() || !(SALE.freeMagnetOver > 0)) return null;
     const left=SALE.freeMagnetOver-total;
-    return html`<div style="padding:14px 16px;background:#F0EBE3;font-size:14px;line-height:1.55;color:#4A433C">${left>0
-      ? html`Add <strong>${inr(left)}</strong> more and get a Christmas magnet free. ${this.link('/collection/gift-room','See small pieces →',`color:${INK};border-bottom:1px solid ${INK}`)}`
-      : html`<strong>A free Christmas magnet is yours.</strong> Pick it below, before you pay.`}</div>`;
+    const pct=Math.min(100,Math.round(total/SALE.freeMagnetOver*100));
+    return html`<div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;background:${SALE_BLUSH};border:1.5px solid ${SALE_RED};font-size:14px;line-height:1.55;color:#4A433C">
+      <div>${left>0
+        ? html`🎁 Add <strong style="color:${SALE_RED}">${inr(left)}</strong> more and get a hand-made Christmas magnet <strong>free</strong>. ${this.link('/collection/gift-room','See small pieces →',`color:${INK};border-bottom:1px solid ${INK};white-space:nowrap`)}`
+        : html`🎁 <strong style="color:${SALE_RED}">A free Christmas magnet is yours.</strong> Pick it below, before you pay.`}</div>
+      <div style="height:6px;background:rgba(163,48,43,.15);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${SALE_RED}"></div></div>
+    </div>`;
   }
 
   // Thin bar above the menu while the sale runs: the offer and a countdown. Links to every painting.
@@ -540,8 +551,29 @@ class App extends React.Component {
     if (!saleOn()) return null;
     // Each part stays on one line (no "₹" left at a line end); on phones the parts wrap as whole pieces.
     const NW='white-space:nowrap';
-    return this.link('/collection/all',html`<span style="font-weight:600;${NW}">${SALE.name}: ${SALE.off}% off${m?'':' everything'}</span>${SALE.freeMagnetOver>0?html` · <span style=${NW}>free magnet over ${inr(SALE.freeMagnetOver)}</span>`:''} · <span style="opacity:.75;${NW}">ends in ${saleLeft()}</span>`,
-      `display:block;background:#8E5A55;color:${PAPER};text-align:center;padding:${m?'9px 12px':'10px 16px'};font-size:${m?11:12}px;letter-spacing:.08em;line-height:1.45`);
+    return this.link('/collection/all',html`<span style="font-weight:700;letter-spacing:.12em;text-transform:uppercase;${NW}">❄ ${SALE.name} · ${SALE.off}% off${m?'':' everything'}</span>${SALE.freeMagnetOver>0?html` · <span style=${NW}>🎁 free magnet on ${inr(SALE.freeMagnetOver)}+</span>`:''} · <span style="font-weight:600;${NW}">ends in ${saleLeft()}</span>${m?'':html`<span style="margin-left:14px;display:inline-block;background:${PAPER};color:${SALE_RED};font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:5px 12px;border-radius:2px;${NW}">Shop the sale →</span>`}`,
+      `display:block;background:${SALE_RED};color:#fff;text-align:center;padding:${m?'10px 12px':'11px 16px'};font-size:${m?12:13.5}px;letter-spacing:.04em;line-height:1.5`);
+  }
+
+  // Big sale banner at the top of the home, collection, gift and cart pages: the offer, a live countdown and buttons.
+  saleBanner(m, compact) {
+    if (!saleOn()) return null;
+    const t=saleParts(), box=(n,l)=>html`<div style="display:flex;flex-direction:column;align-items:center;min-width:${m?48:58}px;padding:${m?'6px 4px':'8px 6px'};background:rgba(255,255,255,.14);border-radius:2px">
+      <span style="font-family:'Instrument Serif',serif;font-size:${m?26:32}px;line-height:1">${String(n).padStart(2,'0')}</span><span style="font-size:9px;letter-spacing:.24em;text-transform:uppercase;opacity:.85">${l}</span></div>`;
+    const btn=(to,label,solid)=>this.link(to,label,`display:inline-block;padding:${m?'12px 16px':'14px 22px'};font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap;${solid?`background:${PAPER};color:${SALE_RED}`:`border:1px solid rgba(255,255,255,.7);color:#fff`}`);
+    return html`<section data-screen-label="00 Sale" style="background:${SALE_RED};color:#fff;${SECT};padding-top:${compact?(m?22:28):(m?30:44)}px;padding-bottom:${compact?(m?22:28):(m?30:44)}px">
+      <div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${m?18:28}px">
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 380px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:.36em;text-transform:uppercase;opacity:.9">❄ ${SALE.name} · ends 3 Dec</span>
+          <span style="font-family:'Instrument Serif',serif;font-size:${compact?(m?32:40):(m?38:56)}px;line-height:1.02">${SALE.off}% off <span style="font-style:italic">everything.</span></span>
+          ${SALE.freeMagnetOver>0 && html`<span style="font-size:${m?14:15}px;line-height:1.5;opacity:.95">🎁 Plus a free hand-made Christmas magnet with every order of ${giftMin()}.</span>`}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;align-items:${m?'flex-start':'flex-end'}">
+          <div style="display:flex;gap:6px;align-items:center"><span style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.85;margin-right:6px">Ends in</span>${box(t.d,'days')}${box(t.h,'hrs')}${box(t.m,'min')}</div>
+          ${!compact && html`<div style="display:flex;gap:10px;flex-wrap:wrap">${btn('/collection/all','Shop the sale',true)}${btn('/collection/christmas-room','Christmas Room',false)}</div>`}
+        </div>
+      </div>
+    </section>`;
   }
 
   // Thank-you note after a verified payment (st.bought), on the painting page or the cart page.
@@ -558,7 +590,7 @@ class App extends React.Component {
   cartPanel(m) {
     const p=bySlug(this.state.cartPop); if (!p) return null; const n=this.state.cart.length;
     const close=()=>{ clearTimeout(this.popT); this.setState({cartPop:null}); };
-    return html`<div role="status" aria-live="polite" style="position:fixed;z-index:50;${m?'left:12px;right:12px;bottom:12px':'right:24px;top:84px;width:360px'};background:${PAPER};border:1px solid rgba(43,38,34,.18);box-shadow:0 24px 60px -20px rgba(60,40,20,.35);padding:18px;display:flex;flex-direction:column;gap:14px">
+    return html`<div role="status" aria-live="polite" style="position:fixed;z-index:50;${m?'left:12px;right:12px;bottom:12px':`right:24px;top:${saleOn()?134:84}px;width:360px`};background:${PAPER};border:1px solid rgba(43,38,34,.18);box-shadow:0 24px 60px -20px rgba(60,40,20,.35);padding:18px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;gap:14px;align-items:center">
         <div style="width:64px;flex:none">${photo(p,{az:230,small:true,shadow:false})}</div>
         <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1">
@@ -607,8 +639,8 @@ class App extends React.Component {
         <div style="display:flex;flex-direction:column;gap:14px;${m||st.vw<960?'':'position:sticky;top:90px'}">
           ${ok.length>0 && html`<div>
             ${sumLine(`${ok.length} ${ok.length>1?'paintings':'painting'}`,inr(sumFull(ok)))}
-            ${saleOn() && sumLine(`${SALE.name} · ${SALE.off}% off`,'− '+inr(sumFull(ok)-total))}
-            ${giftOn(total) && sumLine('Christmas magnet','Free')}
+            ${saleOn() && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`❄ ${SALE.name} · ${SALE.off}% off`,'− '+inr(sumFull(ok)-total))}</div>`}
+            ${giftOn(total) && html`<div style="color:${SALE_RED};font-weight:600">${sumLine('🎁 Christmas magnet','Free')}</div>`}
             ${sumLine('Delivery in India','Included')}
             ${sumLine('Total',inr(total),true)}
           </div>`}
@@ -811,7 +843,7 @@ class App extends React.Component {
     return html`
     <section data-screen-label="05 Gifts" style="${SECT};padding-top:64px;padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
       ${eyebrow(`Gifts under ${inr(GIFT_MAX)}`)}
-      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1">Small enough to give. <span style="font-style:italic">Still one of one.</span></h1>
+      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1">Small enough to give. <span style="font-style:italic">Still made by hand.</span></h1>
       <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;color:#4A433C;text-wrap:pretty">Hand-sculpted texture art${boards?' on canvas board':''}${span?`, ${span} across`:''}: a small, tactile present for a new home, a birthday or a desk that needs some colour.</p>
     </section>
     <section style="${SECT};padding-bottom:64px">
@@ -1105,7 +1137,7 @@ class App extends React.Component {
     const buyBlock=bought ? this.thanks()
       : !st.buyOpen ? html`<div style="display:flex;flex-direction:column;gap:12px">
           ${inCart ? this.link('/cart',`In your cart · View cart (${st.cart.length}) →`,`${BTN_DARK};display:block`,'hov-dark')
-            : html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style=${BTN_DARK}>Add to cart · ${priceOf(p)}</button>`}
+            : html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style=${BTN_DARK}>Add to cart · ${priceOf(p)}${saleOn()?` (${SALE.off}% off)`:''}</button>`}
           <button onClick=${()=>{ track('AddToCart', pieceParams(p), 'buy now clicked'); this.setState({buyOpen:true,buyErr:''}); }} style=${BTN_LINE}>Buy now</button>
           ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
         </div>`
@@ -1151,8 +1183,11 @@ class App extends React.Component {
             <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:#5A5149">by ${ARTIST}</div>
           </div>
           ${priceOf(p) && html`<div style="display:flex;flex-direction:column;gap:6px">
-            ${priceTag(p,"font-family:'Instrument Serif',serif;font-size:34px;line-height:1")}
-            ${saleOn() && html`<div style="font-size:13px;line-height:1.6;color:#8E5A55">${SALE.name}: ${SALE.off}% off, ends in ${saleLeft()}.${SALE.freeMagnetOver>0?(priceNow(p)>=SALE.freeMagnetOver?' Comes with a free Christmas magnet of your choice.':` Free Christmas magnet on orders over ${inr(SALE.freeMagnetOver)}.`):''}</div>`}
+            ${priceTag(p,"font-family:'Instrument Serif',serif;font-size:34px;line-height:1",true)}
+            ${saleOn() && html`<div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:${SALE_BLUSH};border-left:3px solid ${SALE_RED};font-size:14px;line-height:1.5;color:#4A433C">
+              <span><strong style="color:${SALE_RED}">❄ ${SALE.name}: you save ${inr(p.price-priceNow(p))}.</strong> Ends in ${saleLeft()}.</span>
+              ${SALE.freeMagnetOver>0 && html`<span>🎁 ${priceNow(p)>=SALE.freeMagnetOver?html`<strong>Comes with a free Christmas magnet</strong> of your choice.`:html`Free Christmas magnet on orders of ${giftMin()}: add ${inr(SALE.freeMagnetOver-priceNow(p))} more.`}</span>`}
+            </div>`}
             <div style="font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</div>
           </div>`}
           ${STATUS_LABEL[p.status] && html`<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
@@ -1312,9 +1347,8 @@ class App extends React.Component {
     else body=this.home(m);
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">
       ${h('div',{'aria-hidden':true,style:{position:'fixed',inset:0,pointerEvents:'none',zIndex:60,opacity:.32,mixBlendMode:'multiply',backgroundImage:`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`}})}
-      ${this.saleBar(m)}
-      ${this.nav(m)}
-      <main>${body}</main>
+      <div style="position:sticky;top:0;z-index:40">${this.saleBar(m)}${this.nav(m)}</div>
+      <main>${['home','collection','gifts','cart'].includes(st.screen) && this.saleBanner(m, st.screen!=='home')}${body}</main>
       ${this.footer()}
       ${st.cartPop && this.cartPanel(m)}
       ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && !(m&&st.cartPop)) && this.sayHiButton(m)}

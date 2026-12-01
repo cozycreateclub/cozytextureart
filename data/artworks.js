@@ -40,7 +40,7 @@ window.SALE = {
   off: 30,
   start: '2026-12-01T00:00:00+05:30',
   end: '2026-12-03T23:59:59+05:30',
-  freeMagnetOver: 2000
+  freeMagnetOver: 2499
 };
 
 window.ART_ROOMS = [
