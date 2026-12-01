@@ -101,7 +101,7 @@ window.SUITS = ['Living room', 'Bedroom', 'Entryway', 'Dining', 'Kitchen', 'Kids
   tags: ['arches', 'calm'],              // from TAGS; these decide which art rooms it joins
   suits: ['Bedroom', 'Entryway'],        // from SUITS
   status: 'available',                   // available | sold | reserved
-  featured: false,                       // true = shown in the home page's featured row
+  featured: false,                       // true = picked for the home page's Featured row (after pinned pieces)
   pinned: 0,                             // optional: 1, 2… puts the piece first everywhere (lowest first) and leads the featured row
   pair: '',                              // optional: slug of its partner; the piece page shows the two together
   images: {
@@ -136,7 +136,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'joyful', 'abstract', 'geometric'],
     suits: ['Living room', 'Kids room', 'Bedroom'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/sherbet-rows/front.webp', w: 1200, h: 1600, alt: 'Sherbet Rows: nine rows of rounded texture-paste dabs in bubblegum pink, lemon and aqua on white canvas' },
       room:  { src: '/images/art/sherbet-rows/room.webp',  w: 1600, h: 1200, alt: 'Sherbet Rows on a plum wall above a pale ash sideboard' }
@@ -196,7 +196,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'abstract', 'landscape', 'calm'],
     suits: ['Living room', 'Study', 'Entryway'],
     status: 'available',
-    featured: false,
+    featured: true,
     images: {
       front: { src: '/images/art/matcha-tide/front.webp', w: 1227, h: 1600, alt: 'Matcha Tide: combed matcha-green waves between cream paste, with forest-green quarter circles in two corners' },
       room:  { src: '/images/art/matcha-tide/room.webp',  w: 1600, h: 1200, alt: 'Matcha Tide on a terracotta wall above a light oak sideboard' }
@@ -558,7 +558,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'abstract', 'seascape', 'joyful'],
     suits: ['Living room', 'Dining', 'Entryway'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/sunset-scales/front.webp', w: 1274, h: 1600, alt: 'Sunset Scales: rows of raised knife-pressed scales shading from coral, red and orange to sea green and teal' },
       room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a navy wall above a light oak sideboard' }
@@ -588,7 +588,7 @@ window.ARTWORKS = [
     tags: ['abstract', 'pop-pastels', 'earthy', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Dining'],
     status: 'available',
-    featured: false,
+    featured: true,
     images: {
       front: { src: '/images/art/seafoam-scales/front.webp', w: 1600, h: 1275, alt: 'Seafoam Scales: rows of raised scales shading from bubblegum pink and gold into seafoam and teal' },
       room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a plum wall above a pale ash sideboard' }
@@ -1099,7 +1099,7 @@ window.ARTWORKS = [
     tags: ['florals', 'abstract', 'calm'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/lilac-breeze/front.webp', w: 1193, h: 1600, alt: 'Lilac Breeze: lemon, pink and lilac petals of texture paste drifting across a pink to lilac ground' },
       room:  { src: '/images/art/lilac-breeze/room.webp',  w: 1600, h: 1200, alt: 'Lilac Breeze on a cream wall above a light oak sideboard' }
@@ -1703,7 +1703,7 @@ window.ARTWORKS = [
     tags: ['seascape', 'abstract', 'calm'],
     suits: ['Living room', 'Bedroom', 'Entryway'],
     status: 'available',
-    featured: true,
+    featured: false,
     images: {
       front: { src: '/images/art/peach-shore/front.webp', w: 1275, h: 1600, alt: 'Peach Shore: wavy bands of peach and blue paste, combed into ridges and pressed into dots, deepening to cobalt' },
       room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a sage-green wall above a pale ash sideboard' }
