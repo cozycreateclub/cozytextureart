@@ -773,9 +773,9 @@ class App extends React.Component {
     const widthOf=p=>p.size?(p.size.w||p.size.d||30):30;
     const maxW=Math.max(...list.map(widthOf));
     return html`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?'140px':'240px'},1fr));gap:${m?'40px 20px':'64px 48px'};align-items:end">
-      ${list.map(p=>html`<div key=${p.slug} className="lift">${this.link('/art/'+p.slug,html`
+      ${list.map((p,i)=>html`<div key=${p.slug} className="lift">${this.link('/art/'+p.slug,html`
         <div style="display:flex;flex-direction:column;align-items:center;gap:${m?14:20}px">
-          <div style="width:${(widthOf(p)/maxW*86).toFixed(1)}%">${photo(p,{az:230,small:true})}</div>
+          <div style="width:${(widthOf(p)/maxW*86).toFixed(1)}%">${photo(p,{az:230,small:true,eager:i<4})}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
             <div style="font-size:${m?11:13}px;letter-spacing:.24em;text-transform:uppercase">${p.title}</div>
             <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:${m?16:18}px;color:#5A5149">${dims(p)}</div>
@@ -1046,18 +1046,46 @@ class App extends React.Component {
     </div>`;
     let single=null;
     if (list.length) {
-      single=html`<div style="display:flex;flex-direction:column;gap:40px;padding-top:20px">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+      single=html`<div style="display:flex;flex-direction:column;gap:${m?18:40}px;padding-top:${m?0:20}px">
+        ${m ? html`<div style="display:flex;flex-direction:column;gap:4px">
+          <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:30px;line-height:1.05">${active?'Your selection':RM.name}</h1>
+          ${!active && RM.sub && html`<div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;line-height:1.3;color:#5A5149">${RM.sub}</div>`}
+        </div>` : html`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
           ${eyebrow(active?'Your selection':RM.name)}
           ${!active && RM.sub && html`<div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:#5A5149">${RM.sub}</div>`}
           ${!active && RM.text && html`<p style="margin:0;max-width:520px;font-size:15px;line-height:1.65;color:#5A5149;text-wrap:pretty">${RM.text}</p>`}
-        </div>
+        </div>`}
         ${inRoom && roomSwitch}
         ${this.pieceGrid(list,m)}
         ${inRoom && roomPager}
       </div>`;
     }
 
+    // Phones: no big heading, and search, filters and the room count share two short rows, so paintings
+    // show on the first screen (2026-12-02: ad visitors landing on rooms barely scrolled).
+    const filterBtn=html`<button onClick=${()=>this.setState(s=>({filtersOpen:!s.filtersOpen}))} aria-expanded=${!!st.filtersOpen} aria-controls="filter-panel" style="flex:none;display:inline-flex;align-items:center;gap:${m?8:10}px;padding:${m?'8px 14px':'10px 18px'};border-radius:999px;border:1px solid ${nF||st.filtersOpen?INK:'rgba(43,38,34,.25)'};background:${nF?'#E9E1D5':'transparent'};cursor:pointer;font-family:inherit;font-size:${m?11:12}px;letter-spacing:${m?'.2em':'.28em'};text-transform:uppercase;color:${INK}">
+            Filters${nF?` · ${nF}`:''}<span aria-hidden="true" style="font-size:15px;letter-spacing:0;line-height:1">${st.filtersOpen?'−':'+'}</span>
+          </button>`;
+    const clearLink=active && html`<span onClick=${()=>{ this.setState({q:'',fFam:null,fTag:null,fShape:null,fRoom:null,sIdx:0}); if (location.search) history.replaceState(null,'',location.pathname); }} style="cursor:pointer;color:#8E5A55">Clear filters</span>`;
+    const panel=st.filtersOpen && html`<div id="filter-panel" style="display:flex;flex-direction:column;gap:18px;border-bottom:1px dotted rgba(43,38,34,.35);padding:4px 0 24px">
+        ${row('Palette',famChips)}${row('Theme',tagChips)}${row('Shape',shapeChips)}${row('Room',suitChips)}
+      </div>`;
+    const noneMsg=noResults && html`<p style="margin:40px 0;text-align:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:28px;color:#5A5149">Nothing matches yet. Try a softer search, or write in about a commission.</p>`;
+    const roomsBlock=isRooms && html`<div style="display:flex;flex-direction:column;gap:28px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">${eyebrow('Art rooms')}${this.link('/collection/all',`View all ${PIECES.length} paintings →`,TEXT_LINK)}</div>
+        ${this.roomGrid(m)}
+      </div>`;
+    if (m && PIECES.length) return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:14px;padding-bottom:100px;display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <input ref=${el=>{this.searchEl=el;}} value=${st.q||''} onChange=${e=>this.setState({q:e.target.value,sIdx:0})} placeholder="Search colour, mood, name" aria-label="Search the collection" style="flex:1;min-width:0;box-sizing:border-box;border:none;border-bottom:1.5px solid ${INK};background:transparent;padding:9px 2px;font-size:16px;outline:none;color:${INK}" />
+        ${filterBtn}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">
+        <span>${inRoom ? list.length+(list.length===1?' piece':' pieces') : countLabel}${clearLink && html` · ${clearLink}`}</span>
+        ${inRoom && this.link('/collection','← All rooms',`font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:${INK};border-bottom:1px solid ${INK};padding-bottom:2px;white-space:nowrap`)}
+      </div>
+      ${panel}${noneMsg}${roomsBlock}${single}
+    </section>`;
     return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:64px;padding-bottom:120px;display:flex;flex-direction:column;gap:40px">
       <div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
         ${eyebrow('The collection')}
@@ -1372,7 +1400,7 @@ class App extends React.Component {
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">
       ${h('div',{'aria-hidden':true,style:{position:'fixed',inset:0,pointerEvents:'none',zIndex:60,opacity:.32,mixBlendMode:'multiply',backgroundImage:`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`}})}
       <div style="position:sticky;top:0;z-index:40">${this.saleBar(m)}${this.nav(m)}</div>
-      <main>${['home','collection','gifts','cart'].includes(st.screen) && this.saleBanner(m, st.screen!=='home')}${body}</main>
+      <main>${['home','collection','gifts','cart'].includes(st.screen) && !(m && st.screen==='collection') && this.saleBanner(m, st.screen!=='home')}${body}</main>
       ${this.footer()}
       ${st.cartPop && this.cartPanel(m)}
       ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && !(m&&st.cartPop)) && this.sayHiButton(m)}
