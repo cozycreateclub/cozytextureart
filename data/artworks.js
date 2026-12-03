@@ -1744,7 +1744,7 @@ window.ARTWORKS = [
     ],
     tags: ['seascape', 'geometric', 'minimal', 'calm'],
     suits: ['Living room', 'Bedroom', 'Study'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/tangerine-tide/front.webp', w: 1415, h: 1415, alt: 'Tangerine Tide: four panels of blue and white knife-stroked paste divided by a cross of bare canvas, with a raised tangerine sun where the lines meet' },
