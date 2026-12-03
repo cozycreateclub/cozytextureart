@@ -2190,7 +2190,7 @@ window.ARTWORKS = [
     ],
     tags: ['christmas', 'botanical', 'joyful'],
     suits: ['Kitchen', 'Kids room'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/cream-wreath/front.webp', w: 1600, h: 1600, alt: 'Cream Wreath: a round cream magnet with pressed scallops and a raised wreath of green leaves and red berries' },
