@@ -772,10 +772,13 @@ class App extends React.Component {
   pieceGrid(list, m) {
     const widthOf=p=>p.size?(p.size.w||p.size.d||30):30;
     const maxW=Math.max(...list.map(widthOf));
-    return html`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?'140px':'240px'},1fr));gap:${m?'40px 20px':'64px 48px'};align-items:end">
+    // Bigger pieces still read bigger, but on a square-root scale with a floor, so small canvases don't shrink
+    // to thumbnails next to a 50 cm piece (user, 2026-12-04: paintings looked too small on phone and desktop).
+    const pct=p=>Math.max(44,Math.min(100,100*Math.sqrt(widthOf(p)/maxW)));
+    return html`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?'140px':'280px'},1fr));gap:${m?'36px 14px':'64px 44px'};align-items:end">
       ${list.map((p,i)=>html`<div key=${p.slug} className="lift">${this.link('/art/'+p.slug,html`
         <div style="display:flex;flex-direction:column;align-items:center;gap:${m?14:20}px">
-          <div style="width:${(widthOf(p)/maxW*86).toFixed(1)}%">${photo(p,{az:230,small:true,eager:i<4})}</div>
+          <div style="width:${pct(p).toFixed(1)}%">${photo(p,{az:230,small:true,eager:i<4})}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
             <div style="font-size:${m?11:13}px;letter-spacing:.24em;text-transform:uppercase">${p.title}</div>
             <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:${m?16:18}px;color:#5A5149">${dims(p)}</div>
