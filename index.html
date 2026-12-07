@@ -237,6 +237,18 @@ const CART_KEY = 'cozy-cart', CART_MAX = 10;
 const loadCart = () => { try { const a = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))].slice(0, CART_MAX) : []; } catch (e) { return []; } };
 const saveCart = c => { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} };
 const buyable = p => !!(p && p.status === 'available' && priceOf(p));
+// Wishlist (2026-12-07): slugs in this browser for everyone; merged into the account on login (see loadAuth/afterLogin).
+const WISH_KEY = 'cozy-wish';
+const loadWish = () => { try { const a = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))] : []; } catch (e) { return []; } };
+const saveWish = w => { try { localStorage.setItem(WISH_KEY, JSON.stringify(w)); } catch (e) {} };
+const ACCT0 = {step:'email', email:'', code:'', busy:false, err:'', note:''};
+// Fills blank delivery fields from the account (never overwrites what the buyer already typed).
+const fillBuyer = (b, u) => { if (!u) return b; const o = {...b}; ['name','email','phone','address','city','pincode'].forEach(k => { if (!(o[k]||'').trim() && u[k]) o[k] = u[k]; }); return o; };
+const scripts = {};
+const loadScript = src => scripts[src] || (scripts[src] = new Promise((ok, fail) => {
+  const sc = document.createElement('script'); sc.src = src; sc.async = true; sc.onload = () => ok(); sc.onerror = () => { delete scripts[src]; fail(new Error('script')); };
+  document.head.appendChild(sc);
+}));
 const sumPrice = list => list.reduce((a, p) => a + priceNow(p), 0);
 const sumFull = list => list.reduce((a, p) => a + (Number(p.price) || 0), 0);
 // Meta/PostHog params for a whole order: every painting, the item count and the total.
@@ -253,6 +265,8 @@ function parseRoute() {
   if (parts[0] === 'about') return {screen:'about'};
   if (parts[0] === 'gifts') return {screen:'gifts'};
   if (parts[0] === 'cart') return {screen:'cart'};
+  if (parts[0] === 'account') return {screen:'account'};
+  if (parts[0] === 'wishlist') return {screen:'wishlist'};
   if (parts.length === 1 && policyBySlug(parts[0])) return {screen:'policy', slug:parts[0]};
   return {screen:'notfound'};
 }
@@ -375,10 +389,12 @@ class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
     view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
     hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
+    wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
 
   componentDidMount() {
     fetch('/api/create-order').then(r=>r.ok?r.json():null).then(c=>{ if (c) this.setState({pay:c}); }).catch(()=>{});
+    this.loadAuth();
     this.tx=.5; this.ty=.45; this.last=0; this.frame=0;
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick = now => {
@@ -399,7 +415,7 @@ class App extends React.Component {
     window.addEventListener('resize',this.onResize);
     window.addEventListener('popstate',this.onPop);
     // Keep the cart in step when it changes in another tab.
-    this.onStorage=e=>{ if (e.key===CART_KEY) this.setState({cart:loadCart()}); };
+    this.onStorage=e=>{ if (e.key===CART_KEY) this.setState({cart:loadCart()}); if (e.key===WISH_KEY) this.setState({wish:loadWish()}); };
     window.addEventListener('storage',this.onStorage);
     this.syncHead();
     this.trackView(true);
@@ -416,12 +432,12 @@ class App extends React.Component {
 
   syncHead() {
     const st=this.state; const p=st.screen==='detail'&&bySlug(st.slug); const r=st.screen==='collection'&&roomOrAll(st.room);
-    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `Gifts under ${inr(GIFT_MAX)} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
+    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `Gifts under ${inr(GIFT_MAX)} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
     const m=document.querySelector('meta[name=description]'); if (m && p) m.content = p.concept || p.holds || m.content;
   }
 
   applyRoute() {
-    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', fMsg:'', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'' });
+    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', fMsg:'', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
   }
   go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0); }
   // Real links (so pieces can be opened in a new tab and shared), routed in-page on a plain click.
@@ -477,6 +493,7 @@ class App extends React.Component {
             this.setCart(this.state.cart.filter(s=>!slugs.includes(s)));
             this.setState({buying:false, buyErr:'', buyOpen:false, bought:{slugs, id:resp.razorpay_payment_id, emailed:!!v.buyerEmailed, total:o.amount/100, gift:o.gift||null}});
             track('Purchase', params);
+            this.rememberBuyer(B);
             if (!v.studioEmailed) sendEnquiry(`Order paid: ${list.length>1?`${list.length} paintings`:list[0].title}`, B.email.trim()||STUDIO_EMAIL, { name:B.name.trim(), email:B.email.trim()||'(not given)', phone:B.phone.trim(),
               address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(o.amount/100)+(o.gift?` · free magnet: ${o.gift}`:''),
               payment:resp.razorpay_payment_id, order:resp.razorpay_order_id, message:`Paid online through Razorpay${testMode?' (TEST MODE, no real money)':''}. Please mark ${list.length>1?'these paintings':'this painting'} sold.` }).catch(()=>{});
@@ -738,18 +755,29 @@ class App extends React.Component {
     const cartLabel=m
       ? html`<span aria-label=${`Cart${n?`, ${n} ${n>1?'paintings':'painting'}`:''}`} style="display:inline-flex;align-items:center;gap:4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>${badge}</span>`
       : html`<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">Cart${badge}</span>`;
+    // Wishlist and account (2026-12-07): small icons on phones, words on wider screens.
+    const nw=st.wish.length, wbadge=nw?html`<span style="display:inline-flex;align-items:center;justify-content:center;min-width:${m?16:18}px;height:${m?16:18}px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#8E5A55;color:${PAPER};font-size:${m?9:10}px;letter-spacing:0">${nw}</span>`:'';
+    const wishLabel=m
+      ? html`<span aria-label=${`Wishlist${nw?`, ${nw} saved`:''}`} style="display:inline-flex;align-items:center;gap:4px"><svg width="17" height="17" viewBox="0 0 24 24" fill=${nw?'#8E5A55':'none'} stroke=${nw?'#8E5A55':'currentColor'} stroke-width="1.6" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></span>`
+      : html`<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">Wishlist${wbadge}</span>`;
+    const acctOn=st.auth&&st.auth.enabled;
+    const acctLabel=m
+      ? html`<span aria-label=${st.me?'Your account':'Log in'} style="display:inline-flex;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg></span>`
+      : html`<span style="white-space:nowrap">${st.me?'Account':'Log in'}</span>`;
     const item=(label,to,fn)=>fn
       ? html`<span onClick=${fn} className="hov-rose" style="cursor:pointer;color:${INK}">${label}</span>`
       : this.link(to,label,`color:${INK}`,'hov-rose');
     return html`<nav style="position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,56px);background:rgba(247,244,239,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(43,38,34,.08)">
       ${this.link('/',html`<span style="display:flex;align-items:baseline;gap:${m?7:10}px">
         <span style="font-family:'Instrument Serif',serif;font-size:${m?24:28}px;font-style:italic;line-height:1">Cozy</span>
-        <span style="font-size:${m?9:10}px;letter-spacing:${m?'.16em':'.32em'};text-transform:uppercase;color:#7A7067;white-space:nowrap">Texture Art</span>
+        ${st.vw>=400 && html`<span style="font-size:${m?9:10}px;letter-spacing:${m?'.16em':'.32em'};text-transform:uppercase;color:#7A7067;white-space:nowrap">Texture Art</span>`}
       </span>`)}
       <div style="display:flex;align-items:center;white-space:nowrap;gap:${m?'clamp(9px,2.6vw,14px)':'clamp(18px,3vw,40px)'};font-size:${m?10:12}px;letter-spacing:${m?(st.vw<400?'.08em':'.16em'):'.3em'};text-transform:uppercase">
-        ${item('Collection','/collection')}
+        ${item(st.vw<360?'Shop':'Collection','/collection')}
         ${item('About','/about')}
-        ${item('Search',null,()=>{ this.go('/collection'); setTimeout(()=>this.searchEl&&this.searchEl.focus(),60); })}
+        ${item(m?html`<span aria-label="Search" style="display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>`:'Search',null,()=>{ this.go('/collection'); setTimeout(()=>this.searchEl&&this.searchEl.focus(),60); })}
+        ${item(wishLabel,'/wishlist')}
+        ${acctOn && item(acctLabel,'/account')}
         ${(this.payOn()||this.state.cart.length>0) && item(cartLabel,'/cart')}
       </div>
     </nav>`;
@@ -776,7 +804,7 @@ class App extends React.Component {
     // to thumbnails next to a 50 cm piece (user, 2026-12-04: paintings looked too small on phone and desktop).
     const pct=p=>Math.max(70,Math.min(100,100*Math.pow(widthOf(p)/maxW,0.25)));
     return html`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${m?'140px':'280px'},1fr));gap:${m?'36px 12px':'64px 40px'};align-items:end">
-      ${list.map((p,i)=>html`<div key=${p.slug} className="lift">${this.link('/art/'+p.slug,html`
+      ${list.map((p,i)=>html`<div key=${p.slug} className="lift" style="position:relative">${this.link('/art/'+p.slug,html`
         <div style="display:flex;flex-direction:column;align-items:center;gap:${m?14:20}px">
           <div style="width:${pct(p).toFixed(1)}%">${photo(p,{az:230,small:true,eager:i<4})}</div>
           <div style="display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
@@ -785,7 +813,7 @@ class App extends React.Component {
             ${priceOf(p) && priceTag(p)}
             ${STATUS_LABEL[p.status] && html`<div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
           </div>
-        </div>`)}</div>`)}
+        </div>`)}<div style="position:absolute;top:${m?6:10}px;right:calc(${((100-pct(p))/2).toFixed(1)}% + ${m?6:10}px)">${this.heart(p,true)}</div></div>`)}
     </div>`;
   }
 
@@ -1268,6 +1296,7 @@ class App extends React.Component {
           </div>`}
           ${sizeChoice}
           ${canBuy && buyBlock}
+          ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
             <button onClick=${toEnquire} className=${canBuy?'':'hov-dark'} style="padding:${canBuy?18:20}px;border:${canBuy?`1px solid ${INK}`:'none'};background:${canBuy?'transparent':INK};color:${canBuy?INK:PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>
             <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':'A hand-made original. Crated and shipped in 5–7 days. The price includes packaging and shipping within India; international orders pay extra shipping, quoted by email.'}</p>
@@ -1380,6 +1409,211 @@ class App extends React.Component {
     </section>`;
   }
 
+  // ───────── Accounts, wishlist and orders (2026-12-07) ─────────
+  // Login is an emailed 6-digit code or Google; api/auth sets an HttpOnly session cookie. The wishlist lives in this
+  // browser (localStorage) for everyone and is merged into the account on login, then kept in step with it.
+  async loadAuth() {
+    try {
+      const r=await fetch('/api/auth'); const c=r.ok?await r.json():null;
+      if (!c) return this.setState({auth:{enabled:false}});
+      this.setState({auth:c, me:c.user||null});
+      if (c.user) await this.afterLogin(c.user);
+    } catch (e) { this.setState({auth:{enabled:false}}); }
+  }
+  async afterLogin(user) {
+    this.setState(s=>({me:user, orders:null, ordersErr:'', buyer:fillBuyer(s.buyer,user)}));
+    try {
+      const r=await fetch('/api/account'); if (!r.ok) return;
+      const a=await r.json(); const server=(a.wishlist||[]).filter(s=>bySlug(s));
+      const merged=[...new Set([...server, ...this.state.wish])];
+      saveWish(merged); this.setState({wish:merged, me:a.user||user});
+      if (merged.length!==server.length) callApi('/api/account',{action:'wishlist',slugs:merged}).catch(()=>{});
+    } catch (e) {}
+  }
+  setWish(wish) {
+    saveWish(wish); this.setState({wish});
+    if (this.state.me) callApi('/api/account',{action:'wishlist',slugs:wish}).catch(()=>{});
+  }
+  toggleWish(p) {
+    const w=this.state.wish, on=w.includes(p.slug);
+    this.setWish(on?w.filter(s=>s!==p.slug):[p.slug,...w]);
+    if (on) trackPH('removed from wishlist', pieceParams(p)); else track('AddToWishlist', pieceParams(p), 'added to wishlist');
+  }
+  heart(p, small) {
+    const on=this.state.wish.includes(p.slug), sz=small?34:20;
+    const icon=html`<svg width=${small?16:18} height=${small?16:18} viewBox="0 0 24 24" aria-hidden="true" fill=${on?'#8E5A55':'none'} stroke=${on?'#8E5A55':INK} stroke-width="1.7"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg>`;
+    const click=e=>{ e.preventDefault(); e.stopPropagation(); this.toggleWish(p); };
+    if (small) return html`<button onClick=${click} aria-pressed=${on} aria-label=${on?`Remove ${p.title} from your wishlist`:`Save ${p.title} to your wishlist`} title=${on?'Saved to your wishlist':'Save to wishlist'}
+      style="width:${sz}px;height:${sz}px;border-radius:50%;border:none;background:rgba(247,244,239,.92);box-shadow:0 2px 8px rgba(43,38,34,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">${icon}</button>`;
+    return html`<button onClick=${click} aria-pressed=${on} style="${BTN_LINE};display:flex;align-items:center;justify-content:center;gap:10px;border-color:${on?'#8E5A55':'rgba(43,38,34,.3)'};color:${on?'#8E5A55':INK}">${icon}${on?'Saved to your wishlist':'Save to wishlist'}</button>`;
+  }
+
+  async sendCode(again) {
+    const st=this.state, A=st.acct, email=(A.email||'').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(email)) return this.setState({acct:{...A, err:'Please check your email address'}});
+    this.setState({acct:{...A, busy:true, err:'', note:''}});
+    try { await callApi('/api/auth',{action:'send',email}); trackPH('login code sent',{again:!!again});
+      this.setState({acct:{...this.state.acct, step:'code', code:'', busy:false, note:again?'A new code is on its way.':''}}); }
+    catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  async verifyCode() {
+    const A=this.state.acct, code=(A.code||'').replace(/\D/g,'');
+    if (code.length!==6) return this.setState({acct:{...A, err:'The code has 6 digits'}});
+    this.setState({acct:{...A, busy:true, err:''}});
+    try { const r=await callApi('/api/auth',{action:'verify',email:A.email.trim(),code}); trackPH('logged in',{method:'email'}); this.loggedIn(r.user); }
+    catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  async googleLogin(credential) {
+    this.setState({acct:{...this.state.acct, busy:true, err:''}});
+    try { const r=await callApi('/api/auth',{action:'google',credential}); trackPH('logged in',{method:'google'}); this.loggedIn(r.user); }
+    catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  loggedIn(user) { this.setState({acct:ACCT0, prof:null}); this.afterLogin(user); window.scrollTo(0,0); }
+  async logout() {
+    try { await callApi('/api/auth',{action:'logout'}); } catch (e) {}
+    // The wishlist stays in the account; clear this device's copy so the next person on a shared phone doesn't see it.
+    saveWish([]); this.setState({me:null, wish:[], orders:null, prof:null, acct:ACCT0, delAsk:false}); trackPH('logged out');
+  }
+  async deleteAccount() {
+    try { await callApi('/api/account',{action:'delete'}); saveWish([]); this.setState({me:null, wish:[], orders:null, prof:null, delAsk:false, acct:{...ACCT0, note:'Your account has been deleted.'}}); trackPH('account deleted'); }
+    catch (e) { this.setState({profMsg:e.message}); }
+  }
+  async loadOrders() {
+    if (this.ordersBusy) return; this.ordersBusy=true;
+    try { const r=await fetch('/api/account?orders'); const j=await r.json().catch(()=>({})); if (!r.ok) throw new Error(j.error||'Could not load your orders');
+      this.setState({orders:j.orders||[], ordersErr:''}); }
+    catch (e) { this.setState({orders:[], ordersErr:e.message}); }
+    this.ordersBusy=false;
+  }
+  async saveProfile() {
+    const P=this.state.prof; if (!P) return;
+    this.setState({profBusy:true, profMsg:''});
+    try { const r=await callApi('/api/account',{action:'profile',...P}); this.setState(s=>({me:r.user, prof:null, profBusy:false, profMsg:'Saved.', buyer:fillBuyer(s.buyer,r.user)})); }
+    catch (e) { this.setState({profBusy:false, profMsg:e.message}); }
+  }
+  // After a paid order, fill any blank account details from the delivery form, so the next checkout is quicker.
+  rememberBuyer(B) {
+    const me=this.state.me; if (!me) return;
+    const keys=['name','phone','address','city','pincode'], P={}; let any=false;
+    keys.forEach(k=>{ P[k]=me[k]||(B[k]||'').trim(); if (!me[k]&&P[k]) any=true; });
+    if (any) callApi('/api/account',{action:'profile',...P}).then(r=>this.setState({me:r.user})).catch(()=>{});
+  }
+  googleButton(el) {
+    const id=this.state.auth&&this.state.auth.google; if (!el||!id||el===this.gEl) return;
+    this.gEl=el;
+    loadScript('https://accounts.google.com/gsi/client').then(()=>{
+      if (!window.google||!google.accounts||this.gEl!==el) return;
+      google.accounts.id.initialize({client_id:id, callback:r=>this.googleLogin(r.credential), ux_mode:'popup'});
+      google.accounts.id.renderButton(el,{theme:'outline', size:'large', text:'continue_with', shape:'pill', width:Math.min(360, el.offsetWidth||320)});
+    }).catch(()=>{ el.textContent=''; });
+  }
+
+  loginBox(m) {
+    const st=this.state, A=st.acct, auth=st.auth;
+    const setA=(k,v)=>this.setState({acct:{...this.state.acct,[k]:v,err:''}});
+    const btn=(label,fn)=>html`<button onClick=${fn} disabled=${A.busy} className="hov-dark" style="${BTN_DARK};opacity:${A.busy?.6:1}">${A.busy?'One moment…':label}</button>`;
+    return html`<div style="width:min(440px,100%);margin:0 auto;display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">
+        ${eyebrow('Your account')}
+        <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,5vw,56px);line-height:1.02">Log in or <span style="font-style:italic">sign up.</span></h1>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A5149">See your orders, keep a wishlist on every device, and check out faster. No password: we email you a code.</p>
+      </div>
+      ${A.note && html`<p role="status" style="margin:0;padding:12px 14px;background:#EFEAE2;font-size:14px;color:#4A433C">${A.note}</p>`}
+      ${A.step==='email' ? html`<form onSubmit=${e=>{ e.preventDefault(); this.sendCode(false); }} style="display:flex;flex-direction:column;gap:16px">
+          ${field('Email',html`<input type="email" autocomplete="email" inputmode="email" value=${A.email} onInput=${e=>setA('email',e.target.value)} style=${FIELD} />`)}
+          ${btn('Email me a code',()=>{})}
+        </form>`
+      : html`<form onSubmit=${e=>{ e.preventDefault(); this.verifyCode(); }} style="display:flex;flex-direction:column;gap:16px">
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#4A433C">We sent a 6-digit code to <strong>${A.email.trim()}</strong>. It works for 10 minutes. Check your spam folder if it isn't there.</p>
+          ${field('Code',html`<input autocomplete="one-time-code" inputmode="numeric" maxlength="6" value=${A.code} onInput=${e=>setA('code',e.target.value.replace(/\D/g,'').slice(0,6))} style="${FIELD};font-size:24px;letter-spacing:.4em" />`)}
+          ${btn('Log in',()=>{})}
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px">
+            <span onClick=${()=>this.setState({acct:{...ACCT0, email:A.email}})} className="hov-ul" style="cursor:pointer;color:#5A5149">Use a different email</span>
+            <span onClick=${()=>this.sendCode(true)} className="hov-ul" style="cursor:pointer;color:#5A5149">Send a new code</span>
+          </div>
+        </form>`}
+      ${A.err && html`<p role="alert" style="margin:0;font-size:14px;color:#8E5A55">${A.err}</p>`}
+      ${auth&&auth.google && html`<div style="display:flex;flex-direction:column;gap:16px;align-items:center">
+        <div style="display:flex;align-items:center;gap:12px;width:100%;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067"><span style="flex:1;border-top:1px dotted rgba(43,38,34,.35)"></span>or<span style="flex:1;border-top:1px dotted rgba(43,38,34,.35)"></span></div>
+        <div ref=${el=>this.googleButton(el)} style="width:100%;display:flex;justify-content:center;min-height:44px"></div>
+      </div>`}
+      <p style="margin:0;font-size:12px;line-height:1.6;color:#7A7067;text-align:center">By logging in you agree to the ${this.link('/terms','terms','text-decoration:underline')} and ${this.link('/privacy','privacy policy','text-decoration:underline')}.</p>
+    </div>`;
+  }
+
+  accountPage(m) {
+    const st=this.state, auth=st.auth, me=st.me;
+    const wrap=kids=>html`<section data-screen-label="06 Account" style="${SECT};padding-top:${m?40:72}px;padding-bottom:110px">${kids}</section>`;
+    if (!auth) return wrap(html`<p style="text-align:center;color:#7A7067">Loading…</p>`);
+    if (!auth.enabled) return wrap(html`<div style="max-width:460px;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center">
+      ${eyebrow('Your account')}<p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Accounts are coming soon. Your wishlist is already saved on this device.</p>${this.link('/wishlist','View your wishlist →',TEXT_LINK)}</div>`);
+    if (!me) return wrap(this.loginBox(m));
+    if (st.orders===null && !st.ordersErr) setTimeout(()=>this.loadOrders(),0);
+    const first=(me.name||'').trim().split(' ')[0];
+    const P=st.prof||{name:me.name,phone:me.phone,address:me.address,city:me.city,pincode:me.pincode};
+    const setP=(k,v)=>this.setState({prof:{...P,[k]:v}, profMsg:''});
+    const sec=(title,kids,aside)=>html`<div style="display:flex;flex-direction:column;gap:22px;padding-top:28px;border-top:1px dotted rgba(43,38,34,.35)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:${m?30:38}px;line-height:1.05">${title}</h2>${aside||''}</div>${kids}</div>`;
+    const dfmt=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
+    const orders=st.orders===null ? html`<p style="margin:0;color:#7A7067">Loading your orders…</p>`
+      : st.ordersErr ? html`<p style="margin:0;color:#8E5A55">${st.ordersErr}</p>`
+      : !st.orders.length ? html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">No orders yet. Anything you buy with ${me.email} shows up here, including orders from before you made an account.</p>`
+      : html`<div style="display:flex;flex-direction:column;gap:14px">${st.orders.map(o=>html`<div key=${o.id} style="display:flex;flex-direction:column;gap:14px;padding:18px;background:#F0EBE3">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A7067">
+            <span>${dfmt(o.date)}${o.test?' · test':''}</span><span style="color:${o.status==='Paid'?'#4F6B4A':'#8E5A55'}">${o.status}</span></div>
+          ${o.items.map(i=>{ const p=bySlug(i.slug); return html`<div key=${i.slug} style="display:flex;align-items:center;gap:14px">
+            <div style="flex:none;width:56px">${p?this.link('/art/'+p.slug,photo(p,{az:230,small:true,shadow:false})):''}</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:21px;line-height:1.2">${p?this.link('/art/'+p.slug,i.title,'','hov-ul'):i.title}</div></div>`; })}
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#5A5149"><span>Paid ${inr(o.amount)}</span><span>Ref ${o.id}</span></div>
+        </div>`)}</div>`;
+    const wishList=st.wish.map(bySlug).filter(Boolean);
+    const profForm=html`<div style="display:flex;flex-direction:column;gap:16px;max-width:560px">
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#5A5149">Saved here, these fill in the delivery form for you at checkout. Email: <strong>${me.email}</strong></p>
+      ${field('Name',html`<input autocomplete="name" value=${P.name||''} onInput=${e=>setP('name',e.target.value)} style=${FIELD} />`)}
+      ${field('Mobile',html`<input autocomplete="tel" inputmode="tel" value=${P.phone||''} onInput=${e=>setP('phone',e.target.value)} style=${FIELD} />`)}
+      ${field('Address',html`<input autocomplete="street-address" value=${P.address||''} onInput=${e=>setP('address',e.target.value)} style=${FIELD} />`)}
+      <div style="display:flex;gap:16px">
+        <div style="flex:2;min-width:0">${field('City',html`<input autocomplete="address-level2" value=${P.city||''} onInput=${e=>setP('city',e.target.value)} style=${FIELD} />`)}</div>
+        <div style="flex:1;min-width:0">${field('PIN code',html`<input autocomplete="postal-code" inputmode="numeric" maxlength="6" value=${P.pincode||''} onInput=${e=>setP('pincode',e.target.value)} style=${FIELD} />`)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <button onClick=${()=>this.saveProfile()} disabled=${!st.prof||st.profBusy} className="hov-dark" style="${BTN_DARK};padding:16px 28px;opacity:${!st.prof||st.profBusy?.5:1}">${st.profBusy?'Saving…':'Save details'}</button>
+        ${st.profMsg && html`<span role="status" style="font-size:14px;color:${st.profMsg==='Saved.'?'#4F6B4A':'#8E5A55'}">${st.profMsg}</span>`}
+      </div>
+    </div>`;
+    return wrap(html`<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:44px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:12px">${eyebrow('Your account','align-self:flex-start')}
+          <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1">Hi${first?`, ${first}`:''}<span style="font-style:italic">.</span></h1>
+          <span style="font-size:14px;color:#5A5149">${me.email}</span></div>
+        <span onClick=${()=>this.logout()} style="${TEXT_LINK};font-size:11px">Log out</span>
+      </div>
+      ${sec('Your orders',orders)}
+      ${sec('Your wishlist', wishList.length ? this.pieceGrid(wishList.slice(0,6),m) : html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">Tap the heart on any painting to save it here.</p>`,
+        wishList.length>6 ? this.link('/wishlist',`View all ${wishList.length} →`,TEXT_LINK) : this.link('/collection/all','Browse paintings →',TEXT_LINK))}
+      ${sec('Your details',profForm)}
+      <div style="padding-top:20px;border-top:1px dotted rgba(43,38,34,.35);font-size:13px;color:#7A7067">
+        ${!st.delAsk ? html`<span onClick=${()=>this.setState({delAsk:true})} className="hov-ul" style="cursor:pointer">Delete my account</span>`
+          : html`<div style="display:flex;flex-direction:column;gap:12px;max-width:520px"><span>This deletes your saved details and wishlist. Records of past orders are kept, as the law requires.</span>
+            <div style="display:flex;gap:20px"><span onClick=${()=>this.deleteAccount()} style="cursor:pointer;color:#8E5A55;text-decoration:underline">Yes, delete my account</span><span onClick=${()=>this.setState({delAsk:false})} style="cursor:pointer;text-decoration:underline">Keep it</span></div></div>`}
+      </div>
+    </div>`);
+  }
+
+  wishlistPage(m) {
+    const st=this.state, list=st.wish.map(bySlug).filter(Boolean), canLogin=st.auth&&st.auth.enabled&&!st.me;
+    return html`<section data-screen-label="07 Wishlist" style="${SECT};padding-top:${m?36:72}px;padding-bottom:110px;display:flex;flex-direction:column;gap:${m?28:44}px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+        ${eyebrow('Your wishlist')}
+        <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1">Saved <span style="font-style:italic">for later.</span></h1>
+        ${canLogin && html`<p style="margin:0;font-size:15px;line-height:1.6;color:#5A5149">Saved on this device. ${this.link('/account','Log in','text-decoration:underline')} to keep it on every device.</p>`}
+      </div>
+      ${list.length ? this.pieceGrid(list,m) : html`<div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
+        <p style="margin:0;font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;line-height:1.3;color:#5A5149">Nothing saved yet. Tap the heart on any painting to keep it here.</p>
+        ${this.link('/collection/all','Browse paintings →',TEXT_LINK)}</div>`}
+    </section>`;
+  }
+
   notFound() {
     return html`<section style="${SECT};padding-top:120px;padding-bottom:140px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center">
       ${eyebrow('Not here')}
@@ -1398,6 +1632,8 @@ class App extends React.Component {
     else if (st.screen==='gifts') body=this.gifts(m);
     else if (st.screen==='policy') body=this.policy(m);
     else if (st.screen==='cart') body=this.cartPage(m);
+    else if (st.screen==='account') body=this.accountPage(m);
+    else if (st.screen==='wishlist') body=this.wishlistPage(m);
     else if (st.screen==='notfound') body=this.notFound();
     else body=this.home(m);
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">

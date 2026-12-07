@@ -42,21 +42,25 @@ window.POLICIES = [
       { h: 'What is collected', list: [
         'When you send an enquiry: your name, email address and message, plus the painting you asked about.',
         'When you buy: your name, phone number, email and delivery address, and the payment status. Card, UPI and bank details are handled by the payment provider and are never seen or stored by the studio.',
+        'When you make an account: your email address, the delivery details you choose to save (name, phone, address, city and PIN code) and your wishlist. If you log in with Google, the site receives your name and email from Google, nothing else.',
         'When you browse: basic visit information from the hosting service, and the pages and paintings you view, through the Meta Pixel (see below).'
       ] },
       { h: 'How it is used', list: [
         'To reply to your enquiry and send quotes.',
         'To pack, ship and support your order.',
+        'To log you in, fill in checkout for you, keep your wishlist, and show your past orders (looked up by your email in the payment provider\'s records).',
         'To understand which paintings people look at and to show relevant ads on Instagram and Facebook.'
       ], p: ['Your information is never sold.'] },
       { h: 'Services that help run the site', list: [
         'Vercel hosts the website.',
+        'Upstash (through Vercel) stores account details, wishlists and login sessions. A login cookie keeps you signed in for up to 60 days; it is used for nothing else.',
+        'Google, only if you choose "Continue with Google", confirms who you are under its own privacy policy. Login codes are sent from the studio\'s Gmail.',
         'FormSubmit and Web3Forms deliver enquiry messages to the studio\'s email.',
         'Meta (Facebook and Instagram) receives visit information through the Meta Pixel, which uses cookies. You can limit ad tracking in your Facebook or Instagram ad settings, or block cookies in your browser.',
         'A payment provider processes payments, under its own privacy policy.',
         'Courier partners receive your name, phone and address to deliver your order.'
       ] },
-      { h: 'Your choices', p: ['You can ask to see, correct or delete the information the studio holds about you by writing to cozytextureart@gmail.com. Order records may be kept as long as the law requires.'] }
+      { h: 'Your choices', p: ['You can change your saved details or delete your account at any time on the Your account page. You can also ask to see, correct or delete the information the studio holds about you by writing to cozytextureart@gmail.com. Order records may be kept as long as the law requires.'] }
     ]
   },
   {

@@ -4,6 +4,7 @@
 const crypto = require('crypto');
 const {keys, catalogue, salePrice, body, send, razorpay} = require('./_razorpay');
 const {sendMail, orderEmails} = require('./_mail');
+const store = require('./_store');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
@@ -30,5 +31,7 @@ module.exports = async (req, res) => {
   });
   const mail = orderEmails({notes, items, amount, paymentId, orderId, test: k.id.startsWith('rzp_test_'), site});
   const [buyerEmailed, studioEmailed] = await Promise.all([sendMail(mail.buyer), sendMail(mail.studio)]);
+  // The buyer's account (if any) caches its order list for 10 minutes; drop it so this order shows straight away.
+  if (notes.email && store.configured()) await store.cmd('DEL', 'orders:' + String(notes.email).trim().toLowerCase()).catch(() => {});
   return send(res, 200, {verified: true, order_id: orderId, payment_id: paymentId, amount, notes, buyerEmailed, studioEmailed});
 };
