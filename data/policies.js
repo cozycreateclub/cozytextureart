@@ -75,6 +75,7 @@ window.POLICIES = [
         'Ready-made paintings are not returnable for a change of mind, since each piece is one of one.',
         'Custom pieces cannot be returned.'
       ] },
+      { h: 'PIN code not serviceable', p: ['If your PIN code is not serviced by any of the popular courier partners, you will be told by email or message and refunded the full amount you paid, including any delivery charge.'] },
       { h: 'Damaged in transit', p: ['If your painting arrives damaged, email cozytextureart@gmail.com within 48 hours of delivery with photos of the piece and the packaging (an unboxing video helps). The studio will offer a repair, a replacement of similar value or a full refund, whichever suits you.'] },
       { h: 'How refunds are paid', p: ['Approved refunds go back to the original payment method within 5–7 working days. Your bank may take a few more days to show it.'] }
     ]
@@ -86,6 +87,7 @@ window.POLICIES = [
       { h: 'Within India', list: [
         'Delivery anywhere in India is free on orders of ₹ 999 or more. Orders below ₹ 999 pay a flat ₹ 200 delivery charge, shown in the cart before you pay.',
         'Ready-made paintings are dispatched within 5–7 days of payment.',
+        'If your PIN code is not serviced by any of the popular courier partners, the studio will let you know and refund the full amount you paid, including any delivery charge.',
         'Custom pieces ship once you have approved the photos and video of the finished piece and paid the balance.',
         'Tracking details are sent by email or message once the piece is dispatched. Delivery time after dispatch depends on your location and the courier.'
       ] },
