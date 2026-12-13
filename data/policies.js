@@ -26,9 +26,9 @@ window.POLICIES = [
       ] },
       { h: 'Custom orders', list: [
         'A custom piece is made to order in your choice of colours, design or size. The price is confirmed by email before you pay anything, and a quote is valid for 7 days.',
-        'A 50% deposit books the piece. The deposit is non-refundable once work starts. The balance is paid before dispatch.',
+        'We first discuss what you’d like and agree a plan. The full amount is then paid before work starts, and it is non-refundable once work has started.',
         'One colour and layout mock-up and one round of changes are included.',
-        'Custom pieces take about 2–3 weeks, because each layer of texture paste has to dry fully. You get photos and a short video to approve before it ships.',
+        'Custom pieces take about 2–3 weeks, because each layer of texture paste has to dry fully. You get updates and photos while it is being made, and the shipping details by email once it is dispatched.',
         'Custom pieces cannot be returned.'
       ] },
       { h: 'Copyright', p: ['All paintings, photos and text on this site belong to Cozy Texture Art. Buying a painting gives you the painting itself, not the right to copy, print or sell images of it.'] },
@@ -69,7 +69,7 @@ window.POLICIES = [
     sections: [
       { h: 'Cancelling an order', list: [
         'Ready-made paintings: you can cancel any time before the piece is dispatched, for a full refund.',
-        'Custom pieces: the 50% deposit is non-refundable once work has started. If you cancel before work starts, the deposit is refunded in full.'
+        'Custom pieces: paid in full before work starts. If you cancel before work starts, you get a full refund; once work has started, the payment is non-refundable.'
       ] },
       { h: 'Returns', list: [
         'Ready-made paintings are not returnable for a change of mind, since each piece is one of one.',
@@ -88,7 +88,7 @@ window.POLICIES = [
         'Delivery anywhere in India is free on orders of ₹ 999 or more. Orders below ₹ 999 pay a flat ₹ 200 delivery charge, shown in the cart before you pay.',
         'Ready-made paintings are dispatched within 5–7 days of payment.',
         'If your PIN code is not serviced by any of the popular courier partners, the studio will let you know and refund the full amount you paid, including any delivery charge.',
-        'Custom pieces ship once you have approved the photos and video of the finished piece and paid the balance.',
+        'Custom pieces ship as soon as they are finished and fully dry, with the shipping details sent by email.',
         'Tracking details are sent by email or message once the piece is dispatched. Delivery time after dispatch depends on your location and the courier.'
       ] },
       { h: 'Outside India', list: [

@@ -92,6 +92,7 @@ The user sends **one raw photo per piece** (a phone shot, maybe angled, with wal
 - **Google Search Console:** `google6213370509abe003.html` at the site root verifies https://www.cozytextureart.com (user, 2026-11-19). Never delete or rename it, or the property loses verification.
 - **Footer:** "Hand-built, layer by layer · © year", with no city.
 - **Portrait:** `images/artist/portrait.webp`, Priyanka in her studio holding two palette knives (user, 2026-11-01), kept as a spare. The home creator block and About both use `images/artist/portrait-about.webp` (Priyanka on a blue swing, user, 2026-11-01) via `portrait(basis,'about')`; both photos are listed in `PORTRAITS`. Strip metadata when replacing it.
+- **Custom pieces** (user, 2026-12-13): About has a "How a custom piece works" section (`CUSTOM_STEPS`): talk it through and exchange notes, plan and price by email, **100% paid before work starts**, updates and photos while it's made, shipping details by email. It replaced the old 50% deposit terms; Terms, Refund and Shipping policies match (payment non-refundable once work has started, full refund before). Button opens Say hi on 'Custom size or colours'.
 - **Voice:** the reference writes in the artist's first person ("Hi, I'm Ira."). The site currently uses a warm brand/third-person voice. The creator is now known (Priyanka Meena, see **Owner**), but switching the site copy to her first person is her call: ask before rewriting it.
 
 ---
