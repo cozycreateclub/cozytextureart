@@ -18,7 +18,7 @@ window.POLICIES = [
         'Sizes are given in centimetres, width × height, and may vary by a few millimetres.'
       ] },
       { h: 'Prices and payment', list: [
-        'Prices are in Indian rupees and include packing. Delivery anywhere in India is free on orders of ₹ 999 or more; below that, a flat ₹ 100 delivery charge is added at checkout.',
+        'Prices are in Indian rupees and include packing. Delivery anywhere in India is free on orders of ₹ 999 or more; below that, a flat ₹ 200 delivery charge is added at checkout.',
         'Orders from outside India pay extra shipping, quoted by email for the delivery address. Import duties and taxes in the buyer\'s country are paid by the buyer.',
         'A piece is yours once payment is received in full. Until then, it may be sold to someone else.',
         'Prices may change at any time, but the price you paid is the price you pay.',
@@ -84,7 +84,7 @@ window.POLICIES = [
     intro: 'Every painting is wrapped and packed by hand before it leaves the studio.',
     sections: [
       { h: 'Within India', list: [
-        'Delivery anywhere in India is free on orders of ₹ 999 or more. Orders below ₹ 999 pay a flat ₹ 100 delivery charge, shown in the cart before you pay.',
+        'Delivery anywhere in India is free on orders of ₹ 999 or more. Orders below ₹ 999 pay a flat ₹ 200 delivery charge, shown in the cart before you pay.',
         'Ready-made paintings are dispatched within 5–7 days of payment.',
         'Custom pieces ship once you have approved the photos and video of the finished piece and paid the balance.',
         'Tracking details are sent by email or message once the piece is dispatched. Delivery time after dispatch depends on your location and the courier.'

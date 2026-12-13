@@ -44,7 +44,7 @@ window.SALE = {
 };
 // Shipping within India (user, 2026-12-13): free when the order total reaches freeOver, otherwise a flat fee.
 // index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
-window.SHIPPING = { freeOver: 999, fee: 100 };
+window.SHIPPING = { freeOver: 999, fee: 200 };
 
 
 window.ART_ROOMS = [
