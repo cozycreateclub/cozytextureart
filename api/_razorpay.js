@@ -29,6 +29,23 @@ function shipFee(total) {
   return s && s.fee > 0 && total < (Number(s.freeOver) || 0) ? Number(s.fee) : 0;
 }
 
+// International orders (window.INTL; same rules as intlPrice / intlShip in index.html).
+// A piece abroad costs markup × its India price in US dollars, rounded to a tidy price, charged in rupees at usdInr.
+const roundUsd = u => u < 10 ? Math.max(1, Math.ceil(u)) : u < 100 ? Math.round((u + 1) / 5) * 5 - 1 : Math.round((u + 1) / 10) * 10 - 1;
+function intl() { return data().INTL || null; }
+function intlPrice(price, off) {
+  const I = intl(); const usd = roundUsd(Number(price) * I.markup / I.usdInr);
+  return (off ? Math.round(usd * (100 - off) / 100) : usd) * I.usdInr;
+}
+// Flat fee by the longest side of the biggest piece; ornaments and magnets on their own ship as small gifts.
+const longest = p => (p.canvas === 'magnet' || p.canvas === 'ornament') ? 0 : Math.max(Number(p.size && (p.size.w || p.size.d)) || 0, Number(p.size && (p.size.h || p.size.d)) || 0);
+function intlShip(items) {
+  const I = intl(); if (!items.length) return 0;
+  const big = Math.max(...items.map(longest));
+  const fee = big === 0 ? I.ship.gifts : big <= 30 ? I.ship.upTo30 : big <= 40 ? I.ship.upTo40 : I.ship.larger;
+  return Math.round(fee / I.usdInr) * I.usdInr;  // whole dollars, like intlShip in index.html
+}
+
 // Vercel parses JSON bodies; the local dev server passes a string or object.
 function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -52,4 +69,4 @@ async function razorpay(method, route, k, payload) {
   return {status: r.status, data: j};
 }
 
-module.exports = {keys, catalogue, sale, salePrice, shipFee, body, send, razorpay};
+module.exports = {keys, catalogue, sale, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};

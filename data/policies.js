@@ -19,7 +19,7 @@ window.POLICIES = [
       ] },
       { h: 'Prices and payment', list: [
         'Prices are in Indian rupees and include packing. Delivery anywhere in India is free on orders of ₹ 999 or more; below that, a flat ₹ 200 delivery charge is added at checkout.',
-        'Orders from outside India pay extra shipping, quoted by email for the delivery address. Import duties and taxes in the buyer\'s country are paid by the buyer.',
+        'Visitors outside India see international prices in their own currency, converted at the day\'s exchange rate. Payment is taken in Indian rupees, and the buyer\'s bank converts it. Shipping abroad is added at checkout. Import duties and taxes in the buyer\'s country are paid by the buyer.',
         'A piece is yours once payment is received in full. Until then, it may be sold to someone else.',
         'Prices may change at any time, but the price you paid is the price you pay.',
         'Payments are handled by a secure payment provider. Card and bank details go to the provider and are never seen or stored by the studio.'
@@ -92,7 +92,9 @@ window.POLICIES = [
         'Tracking details are sent by email or message once the piece is dispatched. Delivery time after dispatch depends on your location and the courier.'
       ] },
       { h: 'Outside India', list: [
-        'Shipping abroad is not included in the price. It is quoted by email for your address before you pay.',
+        'Shipping abroad is a flat charge per order, shown at checkout before you pay. It depends on the biggest piece in the order: ornaments and magnets on their own about US$ 14, paintings up to 30 cm about US$ 28, up to 40 cm about US$ 40, and larger paintings about US$ 51 (charged in Indian rupees).',
+        'International orders are confirmed by email first: you send the order from the cart, and a secure payment link follows within a day. Nothing is charged until you pay that link.',
+        'If no reliable courier delivers to your address, you get a full refund of anything paid.',
         'Import duties and taxes in your country are paid by the buyer.'
       ] },
       { h: 'Delivery problems', p: ['If your parcel is delayed or arrives damaged, write to cozytextureart@gmail.com. For damage, see the Refund & Cancellation Policy.'] }

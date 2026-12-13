@@ -36,7 +36,7 @@ function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   const named = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
   const what = many ? `${items.length} paintings` : items[0].title;
   const listText = items.map(i => `- ${i.title}${i.price ? ` · ${inr(i.price)}` : ''} (${link(i.slug)})`).join('\n');
-  const addr = [notes.address, [notes.city, notes.pincode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const addr = [notes.address, [notes.city, notes.region, notes.pincode].filter(Boolean).join(' '), notes.country].filter(Boolean).join(', ');
   const first = (notes.name || '').trim().split(' ')[0] || 'there';
   const tag = test ? ' [TEST]' : '';
   const testLine = test ? 'This was a test-mode payment: no real money moved.\n\n' : '';

@@ -109,19 +109,20 @@ const loadCheckout = () => checkoutLoading || (checkoutLoading = new Promise((ok
 // Phone: an Indian mobile, 10 digits starting 6–9 (a +91 or leading 0 is allowed). PIN: 6 digits, not starting 0.
 const mobileDigits = v => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
 function checkBuyer(b) {
-  const e = {}, t = k => String(b[k] || '').trim();
+  const e = {}, t = k => String(b[k] || '').trim(), abroad = (b.country || 'IN') !== 'IN';
   if (!t('name')) e.name = 'Please add your full name.';
-  else if (t('name').replace(/[^A-Za-z]/g, '').length < 2 || /\d/.test(t('name'))) e.name = 'Please use letters only for your name.';
+  else if (t('name').replace(/[^\p{L}]/gu, '').length < 2 || /\d/.test(t('name'))) e.name = 'Please use letters only for your name.';
   if (!t('email')) e.email = 'Please add your email for the confirmation.';
   else if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(t('email'))) e.email = 'Please check the email address, e.g. name@gmail.com.';
   if (!t('phone')) e.phone = 'Please add a mobile number for the courier.';
+  else if (abroad) { const d = t('phone').replace(/\D/g, ''); if (d.length < 7 || d.length > 15) e.phone = 'Please add the number with its country code, e.g. +1 415 555 0100.'; }
   else if (!/^[6-9]\d{9}$/.test(mobileDigits(t('phone')))) e.phone = 'Please enter a 10-digit Indian mobile number.';
   if (!t('address')) e.address = 'Please add the delivery address.';
-  else if (t('address').length < 10 || t('address').split(/\s+/).length < 2 || !/[A-Za-z]/.test(t('address'))) e.address = 'Please add the full address: house or flat number, street and area.';
+  else if (t('address').length < 10 || t('address').split(/\s+/).length < 2 || !/\p{L}/u.test(t('address'))) e.address = 'Please add the full address: house or flat number, street and area.';
   if (!t('city')) e.city = 'Please add the city.';
-  else if (!/^[A-Za-z][A-Za-z .'-]+$/.test(t('city'))) e.city = 'Please check the city name.';
-  if (!t('pincode')) e.pincode = 'Please add the PIN code.';
-  else if (!/^[1-9]\d{5}$/.test(t('pincode'))) e.pincode = 'PIN codes are 6 digits.';
+  else if (!/^\p{L}[\p{L} .'-]+$/u.test(t('city'))) e.city = 'Please check the city name.';
+  if (!t('pincode')) e.pincode = abroad ? 'Please add the postcode.' : 'Please add the PIN code.';
+  else if (abroad ? !/^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(t('pincode')) : !/^[1-9]\d{5}$/.test(t('pincode'))) e.pincode = abroad ? 'Please check the postcode.' : 'PIN codes are 6 digits.';
   return e;
 }
 
@@ -185,13 +186,59 @@ const STATUS_LABEL = {sold:'Sold · commissions welcome', reserved:'Reserved'};
 const bySlug = s => PIECES.find(p => p.slug === s);
 // Prices are in INR and include packaging; delivery in India is free from SHIPPING.freeOver, else a flat fee (user, 2026-12-13).
 const inr = n => '₹\u2009' + Number(n).toLocaleString('en-IN');
+// International visitors (window.INTL, user 2026-12-13): outside India every price is markup × the India price in US
+// dollars, rounded to a tidy price, shown in the visitor's currency at today's rate (/api/geo), and charged in rupees at
+// INTL.usdInr. REGION is the country prices are shown for: Vercel's IP lookup, a choice in the footer, or the delivery
+// country picked at checkout. Same rules as intlPrice / intlShip in api/_razorpay.js.
+const INTL = window.INTL || null;
+const COUNTRIES = [['IN','India','INR'],['US','United States','USD'],['GB','United Kingdom','GBP'],['AE','United Arab Emirates','AED'],['CA','Canada','CAD'],['AU','Australia','AUD'],
+  ['SG','Singapore','SGD'],['NZ','New Zealand','NZD'],['DE','Germany','EUR'],['FR','France','EUR'],['NL','Netherlands','EUR'],['IE','Ireland','EUR'],['IT','Italy','EUR'],['ES','Spain','EUR'],
+  ['BE','Belgium','EUR'],['AT','Austria','EUR'],['PT','Portugal','EUR'],['FI','Finland','EUR'],['CH','Switzerland','CHF'],['SE','Sweden','SEK'],['NO','Norway','NOK'],['DK','Denmark','DKK'],
+  ['SA','Saudi Arabia','SAR'],['QA','Qatar','QAR'],['KW','Kuwait','KWD'],['BH','Bahrain','BHD'],['OM','Oman','OMR'],['HK','Hong Kong','HKD'],['JP','Japan','JPY'],['MY','Malaysia','MYR'],
+  ['TH','Thailand','THB'],['ZA','South Africa','ZAR'],['NP','Nepal','NPR'],['LK','Sri Lanka','LKR'],['BD','Bangladesh','BDT']];
+const countryOf = code => COUNTRIES.find(x => x[0] === code) || null;
+const countryName = code => (countryOf(code) || [code, 'your country'])[1];
+const curFor = code => code === 'IN' ? 'INR' : ((countryOf(code) || [])[2] || 'USD');
+const REGION_KEY = 'cozy-region';
+const REGION = (() => {
+  const r = {country: 'IN', cur: 'INR', rates: {USD: 1}, chosen: false};
+  try { const s = JSON.parse(localStorage.getItem(REGION_KEY) || 'null'); if (s && s.country) Object.assign(r, s); } catch (e) {}
+  const q = new URLSearchParams(location.search).get('country');
+  if (q && /^[A-Za-z]{2}$/.test(q)) Object.assign(r, {country: q.toUpperCase(), chosen: true});
+  r.cur = curFor(r.country);
+  return r;
+})();
+const intl = () => !!INTL && REGION.country !== 'IN';
+const roundUsd = u => u < 10 ? Math.max(1, Math.ceil(u)) : u < 100 ? Math.round((u + 1) / 5) * 5 - 1 : Math.round((u + 1) / 10) * 10 - 1;
+const usdOf = inrPrice => roundUsd(Number(inrPrice) * INTL.markup / INTL.usdInr);
+// money(n): n rupees as the visitor sees them. Abroad, n is an international rupee amount (dollars × usdInr).
+const money = n => {
+  if (!intl()) return inr(n);
+  const cur = REGION.rates[REGION.cur] ? REGION.cur : 'USD';
+  const v = Number(n) / INTL.usdInr * (REGION.rates[cur] || 1);
+  try { return new Intl.NumberFormat('en-US', {style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0}).format(Math.round(v)); }
+  catch (e) { return 'US$' + Math.round(Number(n) / INTL.usdInr); }
+};
+// Shipping abroad: a flat fee by the longest side of the biggest piece; ornaments and magnets alone ship as small gifts.
+const longestSide = p => (p.canvas === 'magnet' || p.canvas === 'ornament') ? 0 : Math.max(Number(p.size && (p.size.w || p.size.d)) || 0, Number(p.size && (p.size.h || p.size.d)) || 0);
+const intlShip = list => { if (!list.length || !INTL) return 0; const big = Math.max(...list.map(longestSide)); const S = INTL.ship;
+  const fee = big === 0 ? S.gifts : big <= 30 ? S.upTo30 : big <= 40 ? S.upTo40 : S.larger;
+  return Math.round(fee / INTL.usdInr) * INTL.usdInr; };  // whole dollars, so every line converts cleanly
+// The sum of amounts as shown (each rounded in the visitor's currency first), so a total always equals its lines.
+const moneySum = (...ns) => { if (!intl()) return inr(ns.reduce((a, n) => a + n, 0));
+  const cur = REGION.rates[REGION.cur] ? REGION.cur : 'USD', r = REGION.rates[cur] || 1;
+  const v = ns.reduce((a, n) => a + Math.round(n / INTL.usdInr * r), 0);
+  try { return new Intl.NumberFormat('en-US', {style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0}).format(v); } catch (e) { return 'US$' + v; } };
 // Sale (data/artworks.js window.SALE): between start and end every price shows `off` percent less, with the full
 // price struck through. api/create-order applies the same rounding, so the site and checkout always agree.
 const SALE = window.SALE || null;
 const saleOn = () => !!(SALE && SALE.off > 0 && Date.now() >= Date.parse(SALE.start) && Date.now() < Date.parse(SALE.end));
-const priceNow = p => !p || !p.price ? 0 : saleOn() ? Math.round(p.price * (100 - SALE.off) / 100) : Number(p.price);
-const priceOf = p => p.price && p.status !== 'sold' ? inr(priceNow(p)) : '';
-const wasOf = p => saleOn() && p.price && p.status !== 'sold' ? inr(p.price) : '';
+const priceNow = p => !p || !p.price ? 0
+  : intl() ? (saleOn() ? Math.round(usdOf(p.price) * (100 - SALE.off) / 100) : usdOf(p.price)) * INTL.usdInr
+  : saleOn() ? Math.round(p.price * (100 - SALE.off) / 100) : Number(p.price);
+const fullNow = p => !p || !p.price ? 0 : intl() ? usdOf(p.price) * INTL.usdInr : Number(p.price);
+const priceOf = p => p.price && p.status !== 'sold' ? money(priceNow(p)) : '';
+const wasOf = p => saleOn() && p.price && p.status !== 'sold' ? money(fullNow(p)) : '';
 // Sale colours: a festive berry red on a soft blush, so the offer stands out from the calm site palette.
 const SALE_RED = '#A3302B', SALE_BLUSH = '#F7E4DE';
 const salePill = (txt, big) => html`<span style="display:inline-block;background:${SALE_RED};color:#fff;font-size:${big?11:9.5}px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:${big?'4px 9px':'3px 7px'};border-radius:2px;line-height:1.2;vertical-align:middle;white-space:nowrap">${txt || `${SALE.off}% off`}</span>`;
@@ -200,7 +247,7 @@ const priceTag = (p, style = PRICE_TAG, big) => html`<div style=${style}>${wasOf
 // "₹ 2,499 or more" for the free-magnet offer.
 const giftMin = () => `${inr(SALE.freeMagnetOver)} or more`;
 // Free magnet: a sale order whose total reaches SALE.freeMagnetOver gets one available Christmas magnet free.
-const giftOn = total => saleOn() && SALE.freeMagnetOver > 0 && total >= SALE.freeMagnetOver;
+const giftOn = total => !intl() && saleOn() && SALE.freeMagnetOver > 0 && total >= SALE.freeMagnetOver;
 const MAGNETS = () => PIECES.filter(p => p.canvas === 'magnet' && p.status === 'available');
 const saleParts = () => { const ms = Math.max(0, Date.parse(SALE.end) - Date.now()); return {d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60}; };
 const saleLeft = () => { const ms = Date.parse(SALE.end) - Date.now(), hrs = Math.floor(ms / 3600e3), d = Math.floor(hrs / 24);
@@ -208,10 +255,15 @@ const saleLeft = () => { const ms = Date.parse(SALE.end) - Date.now(), hrs = Mat
 // The /gifts landing page (for gift ads) and The Gift Room list available pieces priced below this. It comes
 // from the room's `maxPrice` in data/artworks.js (user: ₹ 5,000 on 2026-11-19, ₹ 2,000 from 2026-11-24 after the price drop).
 const GIFT_MAX = ((window.ART_ROOMS || []).find(r => r.maxPrice) || {maxPrice: 2000}).maxPrice;
+const giftTitle = () => intl() ? 'Small gifts' : `Gifts under ${inr(GIFT_MAX)}`;
 // Shipping within India (window.SHIPPING, user 2026-12-13): free from freeOver, else a flat fee. api/create-order charges the same.
 const SHIPPING = window.SHIPPING || {freeOver: 0, fee: 0};
 const shipFee = total => SHIPPING.fee > 0 && total < SHIPPING.freeOver ? SHIPPING.fee : 0;
-const SHIP_NOTE = SHIPPING.fee > 0 ? `Free delivery in India on orders of ${inr(SHIPPING.freeOver)} or more; ${inr(SHIPPING.fee)} below that. International orders: extra shipping charges apply.` : 'Includes packaging and shipping within India. International orders: extra shipping charges apply.';
+// The delivery charge for a list of pieces (repeats included): the India rule, or the flat fee abroad.
+const orderShip = list => intl() ? intlShip(list) : shipFee(sumPrice(list));
+const shipNote = () => intl()
+  ? `Shipping to ${countryName(REGION.country)} is calculated at checkout. Prices are shown in your currency and charged in Indian rupees; your bank converts it.`
+  : SHIPPING.fee > 0 ? `Shipping is calculated at checkout: free in India on orders of ${inr(SHIPPING.freeOver)} or more, ${inr(SHIPPING.fee)} below that.` : 'Includes packaging and shipping within India.';
 const PRICE_TAG = `font-size:12px;letter-spacing:.2em;color:#7A7067`;
 const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
 const tagLabel = t => TAGS[t] || t;
@@ -256,7 +308,7 @@ const loadScript = src => scripts[src] || (scripts[src] = new Promise((ok, fail)
   document.head.appendChild(sc);
 }));
 const sumPrice = list => list.reduce((a, p) => a + priceNow(p), 0);
-const sumFull = list => list.reduce((a, p) => a + (Number(p.price) || 0), 0);
+const sumFull = list => list.reduce((a, p) => a + fullNow(p), 0);
 // Meta/PostHog params for a whole order: every painting, the item count and the total.
 const orderParams = list => { const u = [...new Set(list)]; return ({content_name: u.map(p => p.title).join(', '), content_ids: u.map(p => p.slug), contents: u.map(p => ({id: p.slug, quantity: list.filter(x => x === p).length, item_price: priceNow(p)})),
   content_type: 'product', num_items: list.length, value: sumPrice(list), currency: 'INR'}); };
@@ -394,11 +446,24 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
     view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
-    hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:''},
+    hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:'',region:'',country:REGION.country},
     wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
 
+  // Prices follow REGION: the IP country from /api/geo (unless the visitor picked one), with today's exchange rates.
+  setRegion(code, chosen = true) {
+    const old = REGION.country;
+    Object.assign(REGION, {country: code, cur: curFor(code), chosen: REGION.chosen || chosen});
+    try { localStorage.setItem(REGION_KEY, JSON.stringify({country: REGION.country, rates: REGION.rates, chosen: REGION.chosen})); } catch (e) {}
+    this.setState(s => ({region: code + ':' + Date.now(), intlSent: null,
+      buyer: (!s.buyer.country || s.buyer.country === old) ? {...s.buyer, country: code} : s.buyer}));
+  }
   componentDidMount() {
+    if (INTL) fetch('/api/geo' + (REGION.chosen ? '?country=' + REGION.country : '')).then(r => r.ok ? r.json() : null).then(g => {
+      if (!g) return;
+      if (g.rates) REGION.rates = g.rates;
+      this.setRegion(REGION.chosen ? REGION.country : (g.country || 'IN'), false);
+    }).catch(() => {});
     fetch('/api/create-order').then(r=>r.ok?r.json():null).then(c=>{ if (c) this.setState({pay:c}); }).catch(()=>{});
     this.loadAuth();
     this.tx=.5; this.ty=.45; this.last=0; this.frame=0;
@@ -438,7 +503,7 @@ class App extends React.Component {
 
   syncHead() {
     const st=this.state; const p=st.screen==='detail'&&bySlug(st.slug); const r=st.screen==='collection'&&roomOrAll(st.room);
-    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `Gifts under ${inr(GIFT_MAX)} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
+    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='gifts' ? `${giftTitle()} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
     const m=document.querySelector('meta[name=description]'); if (m && p) m.content = p.concept || p.holds || m.content;
   }
 
@@ -480,6 +545,7 @@ class App extends React.Component {
     const st=this.state, B=st.buyer; if (st.buying || !list.length) return;
     const errs=checkBuyer(B);
     if (Object.keys(errs).length) return this.setState({buyErrs:errs, buyErr:'Please fix the highlighted details.'});
+    if (intl() && !(INTL && INTL.payOnline)) return this.sendIntlOrder(list);
     this.setState({buying:true, buyErr:'', buyErrs:{}});
     const params=orderParams(list), slugs=list.map(p=>p.slug), testMode=st.pay&&st.pay.mode==='test', what=andList(list.map(p=>p.title));
     const gift=giftOn(params.value)?(st.gift==='surprise'||(bySlug(st.gift)&&!slugs.includes(st.gift))?st.gift:'surprise'):null;
@@ -492,7 +558,7 @@ class App extends React.Component {
       const rz=new window.Razorpay({
         key:o.key_id, amount:o.amount, currency:o.currency, order_id:o.order_id,
         name:ARTIST, description:o.title+(o.sale_off?` · ${SALE?SALE.name:'Sale'} ${o.sale_off}% off`:'')+(o.gift?' + free magnet':''), notes:{slug:slugs.join(',')},
-        prefill:{name:B.name.trim(), email:B.email.trim(), contact:'+91'+mobileDigits(B.phone)},
+        prefill:{name:B.name.trim(), email:B.email.trim(), contact:intl()?'+'+B.phone.replace(/\D/g,''):'+91'+mobileDigits(B.phone)},
         theme:{color:INK},
         modal:{ondismiss:()=>{ if (this.state.bought) return; trackPH('checkout cancelled', {...params, after_failed_payment: failed}); this.setState({buying:false, buyErr:failed?this.state.buyErr:`Payment was cancelled. ${list.length>1?'The paintings are':'The painting is'} still here whenever you are ready.`}); }},
         handler:async resp=>{
@@ -504,7 +570,7 @@ class App extends React.Component {
             track('Purchase', params);
             this.rememberBuyer(B);
             if (!v.studioEmailed) sendEnquiry(`Order paid: ${list.length>1?`${list.length} paintings`:list[0].title}`, B.email.trim()||STUDIO_EMAIL, { name:B.name.trim(), email:B.email.trim()||'(not given)', phone:B.phone.trim(),
-              address:`${B.address.trim()}, ${B.city.trim()} ${B.pincode.trim()}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(o.amount/100)+(o.gift?` · free magnet: ${o.gift}`:''),
+              address:`${B.address.trim()}, ${B.city.trim()} ${(B.region||'').trim()} ${B.pincode.trim()}${intl()?`, ${countryName(B.country)}`:''}`, piece:list.map(p=>`${p.title} · ${priceOf(p)} · ${location.origin}/art/${p.slug}`).join('\n'), price:inr(o.amount/100)+(o.gift?` · free magnet: ${o.gift}`:''),
               payment:resp.razorpay_payment_id, order:resp.razorpay_order_id, message:`Paid online through Razorpay${testMode?' (TEST MODE, no real money)':''}. Please mark ${list.length>1?'these paintings':'this painting'} sold.` }).catch(()=>{});
           } catch (e) {
             this.setState({buying:false, buyErr:`The payment went through but could not be confirmed here. Please write to ${STUDIO_EMAIL} with reference ${resp.razorpay_payment_id}.`});
@@ -517,30 +583,66 @@ class App extends React.Component {
     } catch (e) { this.setState({buying:false, buyErr:e.message}); }
   }
 
+  // International order request (until INTL.payOnline): emails the studio the pieces, prices, shipping and address,
+  // and tells the buyer a payment link will follow. Nothing is charged here.
+  async sendIntlOrder(list) {
+    const B=this.state.buyer, ship=intlShip(list), total=sumPrice(list), u=[...new Set(list)], qty=p=>list.filter(x=>x===p).length;
+    this.setState({buying:true, buyErr:'', buyErrs:{}});
+    try {
+      await sendEnquiry(`International order request: ${list.length>1?`${list.length} pieces`:list[0].title} → ${countryName(B.country)}`, B.email.trim(), {
+        name:B.name.trim(), email:B.email.trim(), phone:B.phone.trim(),
+        address:`${B.address.trim()}, ${B.city.trim()} ${(B.region||'').trim()} ${B.pincode.trim()}, ${countryName(B.country)}`.replace(/\s+,/g,','),
+        piece:u.map(p=>`${qty(p)>1?qty(p)+' × ':''}${p.title} · ${money(priceNow(p))} (${inr(priceNow(p))}) · ${location.origin}/art/${p.slug}`).join('\n'),
+        price:`${moneySum(total,ship)} = ${inr(total+ship)} (pieces ${inr(total)} + shipping ${inr(ship)}), shown to the buyer in ${REGION.cur}`,
+        message:'International order request from the cart. Nothing has been charged: reply with a payment link or payment details.' });
+      track('Lead', orderParams(list)); trackPH('intl order requested', {...orderParams(list), country:B.country});
+      this.rememberBuyer(B);
+      this.setState({buying:false, intlSent:{n:list.length, email:B.email.trim()}});
+    } catch (e) { this.setState({buying:false, buyErr:`That didn't send. Please email ${STUDIO_EMAIL} with your order and address.`}); }
+  }
+
   // The delivery form and Pay button, shared by Buy now (one painting) and the cart page.
   deliveryForm(m, list, onCancel) {
     const st=this.state, B=st.buyer, BE=st.buyErrs||{}, testMode=st.pay&&st.pay.mode==='test';
     const setB=(k,v)=>this.setState(s=>{ const errs={...(s.buyErrs||{})}; delete errs[k]; return {buyer:{...s.buyer,[k]:v}, buyErrs:errs}; });
     const bfield=(k,label,input)=>html`<div style="display:flex;flex-direction:column;gap:6px;min-width:0">${field(label,input)}${BE[k] && html`<span role="alert" style="font-size:12px;line-height:1.4;color:#8E5A55">${BE[k]}</span>`}</div>`;
     const BF=k=>FIELD+(BE[k]?';border-bottom-color:#8E5A55;border-bottom-width:2px':'');
+    const abroad=intl(), ship=orderShip(list), sum=sumPrice(list), request=abroad&&!(INTL&&INTL.payOnline);
+    if (st.intlSent) return html`<div role="status" style="display:flex;flex-direction:column;gap:12px;padding:22px;background:#F0EBE3">
+      <div style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.05">Thank you, ${B.name.trim().split(' ')[0]||'friend'}.</div>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">Your order request is with me. I’ll check the courier to ${countryName(B.country)} and email ${st.intlSent.email} within a day with a secure payment link. Nothing has been charged yet.</p>
+    </div>`;
+    const sel=`${FIELD};appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;border-radius:0`;
     return html`<div style="display:flex;flex-direction:column;gap:16px;padding:22px 0 4px;border-top:1px dotted rgba(43,38,34,.35)">
       <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Deliver to${testMode?' · test mode':''}</div>
+      ${INTL && bfield('country','Country',html`<select value=${B.country||REGION.country} onChange=${e=>{ setB('country',e.target.value); this.setRegion(e.target.value); }} autoComplete="country" style=${sel}>
+        ${COUNTRIES.map(([k,n])=>html`<option key=${k} value=${k}>${n}</option>`)}
+        ${!countryOf(B.country||REGION.country) && html`<option value=${B.country||REGION.country}>${countryName(B.country||REGION.country)}</option>`}
+      </select>`)}
       ${bfield('name','Full name',html`<input value=${B.name} onChange=${e=>setB('name',e.target.value)} autoComplete="name" aria-invalid=${!!BE.name} style=${BF('name')} />`)}
       <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">
-        ${bfield('phone','Mobile number',html`<input type="tel" inputMode="tel" maxLength="14" value=${B.phone} onChange=${e=>setB('phone',e.target.value.replace(/[^0-9+ ]/g,''))} autoComplete="tel" placeholder="10-digit mobile" aria-invalid=${!!BE.phone} style=${BF('phone')} />`)}
+        ${bfield('phone',abroad?'Phone, with country code':'Mobile number',html`<input type="tel" inputMode="tel" maxLength=${abroad?20:14} value=${B.phone} onChange=${e=>setB('phone',e.target.value.replace(/[^0-9+ ]/g,''))} autoComplete="tel" placeholder=${abroad?'+1 415 555 0100':'10-digit mobile'} aria-invalid=${!!BE.phone} style=${BF('phone')} />`)}
         ${bfield('email','Email (for your confirmation)',html`<input type="email" value=${B.email} onChange=${e=>setB('email',e.target.value)} autoComplete="email" aria-invalid=${!!BE.email} style=${BF('email')} />`)}
       </div>
       ${bfield('address','Address',html`<input value=${B.address} onChange=${e=>setB('address',e.target.value)} autoComplete="street-address" placeholder="House / flat no., street, area" aria-invalid=${!!BE.address} style=${BF('address')} />`)}
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+      <div style="display:grid;grid-template-columns:${abroad&&!m?'2fr 1.4fr 1fr':'2fr 1fr'};gap:16px">
         ${bfield('city','City',html`<input value=${B.city} onChange=${e=>setB('city',e.target.value)} autoComplete="address-level2" aria-invalid=${!!BE.city} style=${BF('city')} />`)}
-        ${bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
+        ${abroad && !m && bfield('region','State / region',html`<input value=${B.region||''} onChange=${e=>setB('region',e.target.value)} autoComplete="address-level1" style=${BF('region')} />`)}
+        ${abroad ? bfield('pincode','Postcode',html`<input maxLength="10" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^A-Za-z0-9 -]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)
+          : bfield('pincode','PIN code',html`<input inputMode="numeric" maxLength="6" value=${B.pincode} onChange=${e=>setB('pincode',e.target.value.replace(/[^0-9]/g,''))} autoComplete="postal-code" aria-invalid=${!!BE.pincode} style=${BF('pincode')} />`)}
       </div>
+      ${abroad && m && bfield('region','State / region',html`<input value=${B.region||''} onChange=${e=>setB('region',e.target.value)} autoComplete="address-level1" style=${BF('region')} />`)}
+      ${abroad && html`<div style="display:flex;flex-direction:column;border-top:1px dotted rgba(43,38,34,.35)">
+        ${[['Pieces',money(sum)],[`Shipping to ${countryName(B.country||REGION.country)}`,money(ship)],['Total',moneySum(sum,ship)]].map(([k,v],i)=>html`<div key=${k} style="display:flex;justify-content:space-between;gap:16px;padding:8px 0;${i===2?`border-top:1px solid ${INK};padding-top:12px`:''}"><span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:${i===2?INK:'#7A7067'}">${k}</span><span style=${i===2?"font-family:'Instrument Serif',serif;font-size:26px":'font-size:14px'}>${v}</span></div>`)}
+      </div>`}
       ${this.giftPicker(m, list)}
-      ${saleOn() && sumFull(list)>sumPrice(list) && html`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:${SALE_BLUSH};color:${SALE_RED};font-size:14px;font-weight:600"><span>❄ ${SALE.name} price</span><span>You save ${inr(sumFull(list)-sumPrice(list))}</span></div>`}
-      <button onClick=${()=>this.checkout(list)} disabled=${st.buying} className="hov-dark" style="${BTN_DARK};margin-top:6px;cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1}">${st.buying?'Opening payment…':`Pay ${inr(sumPrice(list)+shipFee(sumPrice(list)))}`}</button>
+      ${saleOn() && sumFull(list)>sumPrice(list) && html`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:${SALE_BLUSH};color:${SALE_RED};font-size:14px;font-weight:600"><span>❄ ${SALE.name} price</span><span>You save ${money(sumFull(list)-sumPrice(list))}</span></div>`}
+      <button onClick=${()=>this.checkout(list)} disabled=${st.buying} className="hov-dark" style="${BTN_DARK};margin-top:6px;cursor:${st.buying?'wait':'pointer'};opacity:${st.buying?.6:1}">${st.buying?(request?'Sending…':'Opening payment…'):request?`Send order request · ${moneySum(sum,ship)}`:`Pay ${moneySum(sum,ship)}`}</button>
       ${st.buyErr && html`<p role="alert" style="margin:0;font-size:14px;line-height:1.6;color:#8E5A55">${st.buyErr}</p>`}
-      <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Secure payment by Razorpay: UPI, cards, netbanking or wallets. ${shipFee(sumPrice(list))?`Includes ${inr(shipFee(sumPrice(list)))} delivery in India (free on orders of ${inr(SHIPPING.freeOver)} or more).`:'Delivery anywhere in India is free.'} If your PIN code isn’t served by popular courier partners, you get a full refund. Orders from abroad: please enquire for a shipping quote.${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>
-      ${onCancel && html`<span onClick=${onCancel} style="align-self:flex-start;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:3px">Cancel</span>`}
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">${request
+        ? `Nothing is charged now. I’ll confirm the courier to ${countryName(B.country||REGION.country)} and email you a secure payment link within a day. Prices are shown in your currency; the payment is taken in Indian rupees (${inr(sum+ship)}), and your bank converts it.`
+        : abroad ? `Secure card payment by Razorpay, taken in Indian rupees (${inr(sum+ship)}); your bank converts it. Includes ${money(ship)} shipping to ${countryName(B.country||REGION.country)}.`
+        : html`Secure payment by Razorpay: UPI, cards, netbanking or wallets. ${ship?`Includes ${inr(ship)} delivery in India (free on orders of ${inr(SHIPPING.freeOver)} or more).`:'Delivery anywhere in India is free.'} If your PIN code isn’t served by popular courier partners, you get a full refund.`}${testMode?' Test mode: use Razorpay test cards or UPI success@razorpay; no real money moves.':''}</p>      ${onCancel && html`<span onClick=${onCancel} style="align-self:flex-start;cursor:pointer;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A7067;border-bottom:1px solid rgba(43,38,34,.3);padding-bottom:3px">Cancel</span>`}
     </div>`;
   }
 
@@ -641,7 +743,7 @@ class App extends React.Component {
   cartPage(m) {
     // items: every piece in the cart, repeats included (stock > 1); ok/gone: one row per piece.
     const st=this.state, items=st.cart.map(bySlug).filter(Boolean), list=[...new Set(items)], ok=list.filter(buyable), gone=list.filter(p=>!buyable(p));
-    const okItems=items.filter(buyable), total=sumPrice(okItems), ship=shipFee(total), nItems=okItems.length, qty=p=>countIn(st.cart,p.slug);
+    const okItems=items.filter(buyable), total=sumPrice(okItems), ship=intl()?0:shipFee(total), nItems=okItems.length, qty=p=>countIn(st.cart,p.slug);
     const head=(t,i)=>html`<div style="display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">${eyebrow('Your cart')}<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1">${t} <span style="font-style:italic">${i}</span></h1></div>`;
     const wrap=kids=>html`<section style="${SECT};padding-top:${m?48:80}px;padding-bottom:120px;display:flex;flex-direction:column;align-items:center;gap:${m?36:56}px">${kids}</section>`;
     if (st.bought && !ok.length) return wrap(html`${head('A new home,','for your art.')}<div style="width:min(620px,100%);display:flex;flex-direction:column;gap:24px;align-items:center">${this.thanks()}${this.link('/collection','Back to the collection →',TEXT_LINK)}</div>`);
@@ -665,7 +767,7 @@ class App extends React.Component {
     </div>`;
     const sumLine=(k,v,big)=>html`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:${big?'14px 0 0':'8px 0'};${big?`border-top:1px solid ${INK};margin-top:6px`:''}">
       <span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:${big?INK:'#7A7067'}">${k}</span><span style=${big?"font-family:'Instrument Serif',serif;font-size:30px":'font-size:14px'}>${v}</span></div>`;
-    const enquireAll=mailto(`Buying ${nItems} pieces`, `Hi, I'd like to buy:\n${ok.map(p=>`- ${qty(p)>1?qty(p)+' × ':''}${p.title} (${priceOf(p)}) ${location.origin}/art/${p.slug}`).join('\n')}\n\nTotal: ${inr(total+ship)}`);
+    const enquireAll=mailto(`Buying ${nItems} pieces`, `Hi, I'd like to buy:\n${ok.map(p=>`- ${qty(p)>1?qty(p)+' × ':''}${p.title} (${priceOf(p)}) ${location.origin}/art/${p.slug}`).join('\n')}\n\nTotal: ${money(total+ship)}${intl()?` + shipping to ${countryName(REGION.country)}`:''}`);
     return wrap(html`${head(nItems>1?`${nItems} pieces,`:'One piece,','one delivery.')}
       <div style="width:min(1120px,100%);display:grid;grid-template-columns:${m||st.vw<960?'1fr':'1.25fr 1fr'};gap:${m?40:64}px;align-items:start">
         <div style="display:flex;flex-direction:column">
@@ -675,17 +777,17 @@ class App extends React.Component {
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;${m||st.vw<960?'':'position:sticky;top:90px'}">
           ${ok.length>0 && html`<div>
-            ${sumLine(`${nItems} ${nItems>1?'pieces':'piece'}`,inr(sumFull(okItems)))}
-            ${saleOn() && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`❄ ${SALE.name} · ${SALE.off}% off`,'− '+inr(sumFull(okItems)-total))}</div>`}
+            ${sumLine(`${nItems} ${nItems>1?'pieces':'piece'}`,money(sumFull(okItems)))}
+            ${saleOn() && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`❄ ${SALE.name} · ${SALE.off}% off`,'− '+money(sumFull(okItems)-total))}</div>`}
             ${giftOn(total) && html`<div style="color:${SALE_RED};font-weight:600">${sumLine('🎁 Christmas magnet','Free')}</div>`}
-            ${sumLine('Delivery in India',ship?inr(ship):'Free')}
-            ${sumLine('Total',inr(total+ship),true)}
+            ${intl() ? sumLine(`Shipping to ${countryName(REGION.country)}`,'At checkout') : sumLine('Delivery in India',ship?inr(ship):'Free')}
+            ${sumLine(intl()?'Subtotal':'Total',money(intl()?total:total+ship),true)}
           </div>`}
-          ${ok.length>0 && ship>0 && html`<p style="margin:0;font-size:13px;line-height:1.6;color:#5A5149">Add ${inr(SHIPPING.freeOver-total)} more for free delivery. ${this.link('/collection/christmas-room','Ornaments and magnets from ₹ 299 →','color:#8E5A55')}</p>`}
+          ${ok.length>0 && ship>0 && !intl() && html`<p style="margin:0;font-size:13px;line-height:1.6;color:#5A5149">Add ${inr(SHIPPING.freeOver-total)} more for free delivery. ${this.link('/collection/christmas-room','Ornaments and magnets from ₹ 299 →','color:#8E5A55')}</p>`}
           ${ok.length>0 && this.giftNudge(total)}
           ${!ok.length ? html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">These paintings have found homes. Remove them, or ask about a commission in a similar style.</p>`
             : this.payOn() ? this.deliveryForm(m, okItems)
-            : html`<div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><a href=${enquireAll} className="plain hov-dark" style="${BTN_DARK};display:block">Email to buy these</a><p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</p></div>`}
+            : html`<div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><a href=${enquireAll} className="plain hov-dark" style="${BTN_DARK};display:block">Email to buy these</a><p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">${shipNote()}</p></div>`}
           ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
         </div>
       </div>`);
@@ -807,6 +909,11 @@ class App extends React.Component {
         <a href=${mailto('Hello from the website')}>Email</a>
       </div>
       <span style="font-size:12px;color:#7A7067">Hand-built, layer by layer · © 2026</span>
+      ${INTL && html`<label style="display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">Prices for
+        <select value=${REGION.country} onChange=${e=>this.setRegion(e.target.value)} aria-label="Show prices for country" style="border:none;border-bottom:1px solid ${INK};background:transparent;padding:4px 2px;font:inherit;letter-spacing:.08em;text-transform:none;font-size:13px;color:${INK};cursor:pointer;border-radius:0">
+          ${COUNTRIES.map(([k,n,cur])=>html`<option key=${k} value=${k}>${n} (${cur})</option>`)}
+          ${!countryOf(REGION.country) && html`<option value=${REGION.country}>${countryName(REGION.country)} (USD)</option>`}
+        </select></label>`}
       ${POLICIES.length>0 && html`<nav aria-label="Policies" style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:18px;border-top:1px dotted rgba(43,38,34,.35);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">
         ${POLICIES.map(p=>html`<span key=${p.slug}>${this.link('/'+p.slug,p.name,'','hov-ul')}</span>`)}
       </nav>`}
@@ -894,7 +1001,7 @@ class App extends React.Component {
       ['Easy to place',boards?'On canvas board: lean it on a shelf, prop it on a small stand, or slip it into a frame.':'Small enough for a desk, a shelf or a narrow wall.']];
     return html`
     <section data-screen-label="05 Gifts" style="${SECT};padding-top:64px;padding-bottom:56px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
-      ${eyebrow(`Gifts under ${inr(GIFT_MAX)}`)}
+      ${eyebrow(giftTitle())}
       <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1">Small enough to give. <span style="font-style:italic">Still made by hand.</span></h1>
       <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;color:#4A433C;text-wrap:pretty">Hand-sculpted texture art${boards?' on canvas board':''}${span?`, ${span} across`:''}: a small, tactile present for a new home, a birthday or a desk that needs some colour.</p>
     </section>
@@ -907,7 +1014,7 @@ class App extends React.Component {
       </div>
     </section>
     <section style="${SECT};padding-bottom:100px;display:flex;flex-direction:column;gap:40px">
-      <div style="font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#7A7067;text-align:center">${list.length+(list.length===1?' piece':' pieces')} under ${inr(GIFT_MAX)}</div>
+      <div style="font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#7A7067;text-align:center">${list.length+(list.length===1?' piece':' pieces')} ${intl()?'for gifting':`under ${inr(GIFT_MAX)}`}</div>
       ${list.length ? this.pieceGrid(list,m) : html`<p style="margin:20px auto;max-width:520px;text-align:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;line-height:1.3;color:#5A5149">The small pieces have all found homes for now. Write in about a gift made to order.</p>`}
     </section>
     <section style="${SECT};background:#F0EBE3;padding-top:90px;padding-bottom:90px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
@@ -1296,10 +1403,10 @@ class App extends React.Component {
           ${priceOf(p) && html`<div style="display:flex;flex-direction:column;gap:6px">
             ${priceTag(p,"font-family:'Instrument Serif',serif;font-size:34px;line-height:1",true)}
             ${saleOn() && html`<div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:${SALE_BLUSH};border-left:3px solid ${SALE_RED};font-size:14px;line-height:1.5;color:#4A433C">
-              <span><strong style="color:${SALE_RED}">❄ ${SALE.name}: you save ${inr(p.price-priceNow(p))}.</strong> Ends in ${saleLeft()}.</span>
+              <span><strong style="color:${SALE_RED}">❄ ${SALE.name}: you save ${money(fullNow(p)-priceNow(p))}.</strong> Ends in ${saleLeft()}.</span>
               ${SALE.freeMagnetOver>0 && html`<span>🎁 ${priceNow(p)>=SALE.freeMagnetOver?html`<strong>Comes with a free Christmas magnet</strong> of your choice.`:html`Free Christmas magnet on orders of ${giftMin()}: add ${inr(SALE.freeMagnetOver-priceNow(p))} more.`}</span>`}
             </div>`}
-            <div style="font-size:13px;line-height:1.6;color:#7A7067">${SHIP_NOTE}</div>
+            <div style="font-size:13px;line-height:1.6;color:#7A7067">${shipNote()}</div>
           </div>`}
           ${STATUS_LABEL[p.status] && html`<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
           ${p.concept && html`<p style="margin:0;font-size:16px;line-height:1.7;color:#4A433C;max-width:560px;text-wrap:pretty">${p.concept}</p>`}
@@ -1328,7 +1435,7 @@ class App extends React.Component {
           ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
             ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>`}
-            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and shipped in 5–7 days. ${SHIP_NOTE}`}</p>
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and shipped in 5–7 days. ${shipNote()}`}</p>
             <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
         </div>

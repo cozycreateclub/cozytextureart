@@ -6,7 +6,7 @@
 // The buyer's delivery details ride along as order notes, so they show in the Razorpay dashboard next to the payment.
 // GET returns { enabled, mode } so the site knows whether to show Buy now (test keys stay hidden from visitors);
 // GET ?mailcheck also reports whether the order-email Gmail sign-in works.
-const {keys, catalogue, sale, salePrice, shipFee, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, sale, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay} = require('./_razorpay');
 const {mailStatus} = require('./_mail');
 
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -24,6 +24,10 @@ module.exports = async (req, res) => {
   if (!k) return send(res, 500, {error: 'Payments are not set up yet'});
 
   const {slug, slugs, gift, buyer = {}} = body(req);
+  // Delivery outside India uses the international prices and shipping (window.INTL), and only once she has
+  // switched on international card payments (INTL.payOnline); until then those buyers send an order request.
+  const country = String(buyer.country || 'IN').toUpperCase().slice(0, 2), abroad = country !== 'IN';
+  if (abroad && !(intl() && intl().payOnline)) return send(res, 400, {error: 'International orders are taken by email for now'});
   // A slug may repeat up to the piece's `stock` (ornaments come 2 of each); everything else is one of one.
   const list = (Array.isArray(slugs) ? slugs : [slug]).map(s => String(s || '')).filter(Boolean);
   if (!list.length) return send(res, 400, {error: 'Your cart is empty'});
@@ -43,13 +47,13 @@ module.exports = async (req, res) => {
     sold: sold.map(p => p.slug)
   });
   const s = sale(), off = s ? s.off : 0;
-  const cents = items.map(p => Math.round(salePrice(p.price, off) * 100));
+  const cents = items.map(p => Math.round((abroad ? intlPrice(p.price, off) : salePrice(p.price, off)) * 100));
   if (cents.some(c => !Number.isInteger(c) || c < 100)) return send(res, 400, {error: 'One of these paintings has no price yet'});
   const itemsCents = cents.reduce((a, c) => a + c, 0), total = itemsCents / 100;
-  const ship = shipFee(total), amount = itemsCents + ship * 100;
+  const ship = abroad ? intlShip(items) : shipFee(total), amount = itemsCents + ship * 100;
   // Free magnet: only when the sale total qualifies. A magnet that isn't available (or is in the order) becomes a surprise.
   let giftName = '';
-  if (s && s.freeMagnetOver > 0 && total >= s.freeMagnetOver) {
+  if (!abroad && s && s.freeMagnetOver > 0 && total >= s.freeMagnetOver) {
     const g = all.find(a => a.slug === String(gift || '') && a.canvas === 'magnet' && a.status === 'available' && !a.hidden && !want.includes(a.slug));
     giftName = g ? g.title : 'Surprise me';
   }
@@ -58,14 +62,20 @@ module.exports = async (req, res) => {
   // Same delivery checks as the Buy form, so a bad address or number can't reach an order.
   const t = f => clip(buyer[f], 255);
   let phone = t('phone').replace(/\D/g, '');
-  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2); else if (phone.length === 11 && phone.startsWith('0')) phone = phone.slice(1);
-  if (t('name').replace(/[^A-Za-z]/g, '').length < 2 || /\d/.test(t('name'))) return send(res, 400, {error: 'Please check your name'});
+  if (t('name').replace(/[^\p{L}]/gu, '').length < 2 || /\d/.test(t('name'))) return send(res, 400, {error: 'Please check your name'});
   if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(t('email'))) return send(res, 400, {error: 'Please check your email address'});
-  if (!/^[6-9]\d{9}$/.test(phone)) return send(res, 400, {error: 'Please enter a 10-digit Indian mobile number'});
-  if (t('address').length < 10 || t('address').split(' ').length < 2 || !/[A-Za-z]/.test(t('address'))) return send(res, 400, {error: 'Please add the full delivery address'});
-  if (!/^[A-Za-z][A-Za-z .'-]+$/.test(t('city'))) return send(res, 400, {error: 'Please check the city name'});
-  if (!/^[1-9]\d{5}$/.test(t('pincode'))) return send(res, 400, {error: 'PIN codes are 6 digits'});
-  buyer.phone = '+91 ' + phone;
+  if (t('address').length < 10 || t('address').split(' ').length < 2 || !/\p{L}/u.test(t('address'))) return send(res, 400, {error: 'Please add the full delivery address'});
+  if (!/^\p{L}[\p{L} .'-]+$/u.test(t('city'))) return send(res, 400, {error: 'Please check the city name'});
+  if (abroad) {
+    if (phone.length < 7 || phone.length > 15) return send(res, 400, {error: 'Please add a phone number with its country code'});
+    if (!/^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(t('pincode'))) return send(res, 400, {error: 'Please check the postcode'});
+    buyer.phone = '+' + phone;
+  } else {
+    if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2); else if (phone.length === 11 && phone.startsWith('0')) phone = phone.slice(1);
+    if (!/^[6-9]\d{9}$/.test(phone)) return send(res, 400, {error: 'Please enter a 10-digit Indian mobile number'});
+    if (!/^[1-9]\d{5}$/.test(t('pincode'))) return send(res, 400, {error: 'PIN codes are 6 digits'});
+    buyer.phone = '+91 ' + phone;
+  }
 
   const {status, data} = await razorpay('POST', '/orders', k, {
     amount, currency: 'INR', receipt: clip(`${items.length > 1 ? 'cart' + items.length : items[0].slug}-${Date.now()}`, 40),
@@ -74,7 +84,8 @@ module.exports = async (req, res) => {
       painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total + ship), items: String(items.length), shipping_inr: String(ship),
       ...(off ? {sale_off: String(off)} : {}), ...(giftName ? {gift: giftName} : {}),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),
-      address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20)
+      address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20),
+      ...(abroad ? {country, region: clip(buyer.region, 60)} : {})
     }
   });
   if (status === 401) return send(res, 401, {error: 'Payment keys were rejected'});

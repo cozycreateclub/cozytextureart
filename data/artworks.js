@@ -46,6 +46,20 @@ window.SALE = {
 // index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
 window.SHIPPING = { freeOver: 999, fee: 200 };
 
+// International orders (user, 2026-12-13). Visitors outside India see prices in their own currency:
+// each piece costs `markup` × its India price, turned into US dollars at `usdInr` and rounded to a tidy price
+// ($9, $24, $59, $99, $159, $289…), then converted from dollars for other currencies at today's rate.
+// The card is charged that dollar price × usdInr, in rupees. Shipping abroad is a flat fee in rupees,
+// set by the longest side of the biggest piece in the order (ornaments and magnets alone: `gifts`).
+// payOnline stays false until International Payments is switched on in her Razorpay account;
+// until then international buyers send an order request by email instead of paying.
+window.INTL = {
+  markup: 2.5,
+  usdInr: 88,
+  ship: { gifts: 1200, upTo30: 2500, upTo40: 3500, larger: 4500 },
+  payOnline: false
+};
+
 
 window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
