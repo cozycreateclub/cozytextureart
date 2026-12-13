@@ -51,13 +51,13 @@ window.SHIPPING = { freeOver: 999, fee: 200 };
 // ($9, $24, $59, $99, $159, $289…), then converted from dollars for other currencies at today's rate.
 // The card is charged that dollar price × usdInr, in rupees. Shipping abroad is a flat fee in rupees,
 // set by the longest side of the biggest piece in the order (ornaments and magnets alone: `gifts`).
-// payOnline stays false until International Payments is switched on in her Razorpay account;
-// until then international buyers send an order request by email instead of paying.
+// payOnline: international buyers pay by card through Razorpay (International Payments switched on by her, 2026-12-13).
+// Set it to false to go back to order requests by email.
 window.INTL = {
   markup: 2.5,
   usdInr: 88,
   ship: { gifts: 1200, upTo30: 2500, upTo40: 3500, larger: 4500 },
-  payOnline: false
+  payOnline: true
 };
 
 

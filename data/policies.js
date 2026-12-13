@@ -93,7 +93,7 @@ window.POLICIES = [
       ] },
       { h: 'Outside India', list: [
         'Shipping abroad is a flat charge per order, shown at checkout before you pay. It depends on the biggest piece in the order: ornaments and magnets on their own about US$ 14, paintings up to 30 cm about US$ 28, up to 40 cm about US$ 40, and larger paintings about US$ 51 (charged in Indian rupees).',
-        'International orders are confirmed by email first: you send the order from the cart, and a secure payment link follows within a day. Nothing is charged until you pay that link.',
+        'International orders are paid by card at checkout, through Razorpay, in Indian rupees.',
         'If no reliable courier delivers to your address, you get a full refund of anything paid.',
         'Import duties and taxes in your country are paid by the buyer.'
       ] },
