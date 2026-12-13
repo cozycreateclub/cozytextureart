@@ -1204,7 +1204,6 @@ class App extends React.Component {
       : !st.buyOpen ? html`<div style="display:flex;flex-direction:column;gap:12px">
           ${inCart ? this.link('/cart',`In your cart · View cart (${st.cart.length}) →`,`${BTN_DARK};display:block`,'hov-dark')
             : html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style=${BTN_DARK}>Add to cart · ${priceOf(p)}${saleOn()?` (${SALE.off}% off)`:''}</button>`}
-          <button onClick=${()=>{ track('AddToCart', pieceParams(p), 'buy now clicked'); this.setState({buyOpen:true,buyErr:''}); }} style=${BTN_LINE}>Buy now</button>
           ${st.cartNote && html`<p style="margin:0;font-size:13px;color:#8E5A55">${st.cartNote}</p>`}
         </div>`
       : this.deliveryForm(m, [p], ()=>this.setState({buyOpen:false,buyErr:''}));
@@ -1298,7 +1297,7 @@ class App extends React.Component {
           ${canBuy && buyBlock}
           ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
-            <button onClick=${toEnquire} className=${canBuy?'':'hov-dark'} style="padding:${canBuy?18:20}px;border:${canBuy?`1px solid ${INK}`:'none'};background:${canBuy?'transparent':INK};color:${canBuy?INK:PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>
+            ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>`}
             <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':'A hand-made original. Crated and shipped in 5–7 days. The price includes packaging and shipping within India; international orders pay extra shipping, quoted by email.'}</p>
             <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
