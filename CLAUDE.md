@@ -33,7 +33,7 @@ Single-page portfolio for **Cozy Texture Art**, built from the "Ira Mehra Textur
 | Path | Screen |
 |---|---|
 | `/` | Home |
-| `/collection` (`?tag=<tag>`, `?q=`) | Filters + art rooms row; with a filter, a grid of matching pieces |
+| `/collection` (`?tag=<tag>`, `?q=`) | Filters + art rooms, then every painting in one grid ("All paintings", user 2026-12-13); with a filter, a grid of matching pieces |
 | `/collection/<room-slug>` | Art grid of one room: every piece, widths at true relative canvas size, each linking to its page. A pill row of every room (plus All paintings) sits above the grid and Previous/Next room links below it, so visitors move between rooms without going back (user, 2026-11-24) |
 | `/collection/all` | All paintings in one grid (`ALL_ROOM`), linked as "View all N paintings →" beside the Art rooms heading and last in the room switcher |
 | `/art/<slug>` | Piece page (the template) |

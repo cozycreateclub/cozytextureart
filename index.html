@@ -1123,6 +1123,17 @@ class App extends React.Component {
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">${eyebrow('Art rooms')}${this.link('/collection/all',`View all ${PIECES.length} paintings →`,TEXT_LINK)}</div>
         ${this.roomGrid(m)}
       </div>`;
+    // Under the art rooms, every painting in one grid (user, 2026-12-13), so browsing doesn't stop at the room covers.
+    const allBlock=isRooms && html`<div style="display:flex;flex-direction:column;gap:${m?18:40}px;padding-top:${m?28:48}px;border-top:1px dotted rgba(43,38,34,.35);margin-top:${m?12:24}px">
+        ${m ? html`<div style="display:flex;flex-direction:column;gap:4px">
+          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:30px;line-height:1.05">All paintings</h2>
+          <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:17px;line-height:1.3;color:#5A5149">${PIECES.length} pieces, newest first</div>
+        </div>` : html`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+          ${eyebrow('All paintings')}
+          <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:#5A5149">${PIECES.length} pieces, newest first</div>
+        </div>`}
+        ${this.pieceGrid(PIECES,m)}
+      </div>`;
     if (m && PIECES.length) return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:14px;padding-bottom:100px;display:flex;flex-direction:column;gap:16px">
       <div style="display:flex;align-items:center;gap:10px">
         <input ref=${el=>{this.searchEl=el;}} value=${st.q||''} onChange=${e=>this.setState({q:e.target.value,sIdx:0})} placeholder="Search colour, mood, name" aria-label="Search the collection" style="flex:1;min-width:0;box-sizing:border-box;border:none;border-bottom:1.5px solid ${INK};background:transparent;padding:9px 2px;font-size:16px;outline:none;color:${INK}" />
@@ -1132,7 +1143,7 @@ class App extends React.Component {
         <span>${inRoom ? list.length+(list.length===1?' piece':' pieces') : countLabel}${clearLink && html` · ${clearLink}`}</span>
         ${inRoom && this.link('/collection','← All rooms',`font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:${INK};border-bottom:1px solid ${INK};padding-bottom:2px;white-space:nowrap`)}
       </div>
-      ${panel}${noneMsg}${roomsBlock}${single}
+      ${panel}${noneMsg}${roomsBlock}${allBlock}${single}
     </section>`;
     return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:64px;padding-bottom:120px;display:flex;flex-direction:column;gap:40px">
       <div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
@@ -1159,6 +1170,7 @@ class App extends React.Component {
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">${eyebrow('Art rooms')}${this.link('/collection/all',`View all ${PIECES.length} paintings →`,TEXT_LINK)}</div>
         ${this.roomGrid(m)}
       </div>`}
+      ${allBlock}
       ${single}`}
     </section>`;
   }
