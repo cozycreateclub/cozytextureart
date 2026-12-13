@@ -30,9 +30,10 @@ for (const a of ARTWORKS) {
   if (!STATUS.includes(a.status)) err(s, `unknown status "${a.status}"`);
   if (!a.size || !(a.size.d || (a.size.w && a.size.h))) err(s, 'size needs {w,h} or {d}');
   if (a.status !== 'sold' && !(Number.isInteger(a.price) && a.price > 0)) err(s, 'price must be a whole number of rupees');
-  const MEDIUM_END = {stretched: 'on stretched canvas', board: 'on canvas board', magnet: 'on a round fridge magnet'};
-  if (!(a.canvas in MEDIUM_END)) err(s, 'canvas must be "stretched", "board" or "magnet"');
+  const MEDIUM_END = {stretched: 'on stretched canvas', board: 'on canvas board', magnet: 'on a round fridge magnet', ornament: 'on a hanging bauble ornament'};
+  if (!(a.canvas in MEDIUM_END)) err(s, 'canvas must be "stretched", "board", "magnet" or "ornament"');
   else if (!(a.medium || '').endsWith(MEDIUM_END[a.canvas])) err(s, 'medium does not match canvas');
+  if ('stock' in a && !(Number.isInteger(a.stock) && a.stock >= 1 && a.stock <= 10)) err(s, 'stock must be a whole number from 1 to 10');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(a.added || '')) err(s, 'added must be a YYYY-MM-DD date');
   if (!a.concept || !a.holds) err(s, 'concept and holds are required');
   if (!a.palette || a.palette.length < 3 || a.palette.length > 4) err(s, 'palette needs 3–4 swatches');

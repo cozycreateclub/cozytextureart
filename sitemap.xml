@@ -373,6 +373,18 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.cozytextureart.com/art/blush-over-sage</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/blush-over-sage/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/sage-steps</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/sage-steps/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.cozytextureart.com/art/winter-berries</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/winter-berries/front.webp</image:loc>
@@ -448,6 +460,54 @@
     <loc>https://www.cozytextureart.com/art/frosted-wreath</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/frosted-wreath/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/lemon-hibiscus-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/lemon-hibiscus-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/tulip-row-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/tulip-row-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/lilac-blossom-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/lilac-blossom-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/mint-star-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/mint-star-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/aqua-bloom-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/aqua-bloom-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/peach-dahlia-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/peach-dahlia-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/coral-poinsettia-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/coral-poinsettia-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/butter-knit-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/butter-knit-bauble/front.webp</image:loc>
     </image:image>
   </url>
 </urlset>

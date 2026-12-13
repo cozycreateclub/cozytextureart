@@ -23,6 +23,11 @@ function sale(now = Date.now()) {
   return s && s.off > 0 && now >= Date.parse(s.start) && now < Date.parse(s.end) ? s : null;
 }
 const salePrice = (price, off) => off ? Math.round(Number(price) * (100 - off) / 100) : Number(price);
+// Shipping fee for an order whose items come to `total` rupees (window.SHIPPING; same rule as shipFee in index.html).
+function shipFee(total) {
+  const s = data().SHIPPING;
+  return s && s.fee > 0 && total < (Number(s.freeOver) || 0) ? Number(s.fee) : 0;
+}
 
 // Vercel parses JSON bodies; the local dev server passes a string or object.
 function body(req) {
@@ -47,4 +52,4 @@ async function razorpay(method, route, k, payload) {
   return {status: r.status, data: j};
 }
 
-module.exports = {keys, catalogue, sale, salePrice, body, send, razorpay};
+module.exports = {keys, catalogue, sale, salePrice, shipFee, body, send, razorpay};

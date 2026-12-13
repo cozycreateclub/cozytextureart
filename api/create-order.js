@@ -6,7 +6,7 @@
 // The buyer's delivery details ride along as order notes, so they show in the Razorpay dashboard next to the payment.
 // GET returns { enabled, mode } so the site knows whether to show Buy now (test keys stay hidden from visitors);
 // GET ?mailcheck also reports whether the order-email Gmail sign-in works.
-const {keys, catalogue, sale, salePrice, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, sale, salePrice, shipFee, body, send, razorpay} = require('./_razorpay');
 const {mailStatus} = require('./_mail');
 
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -24,14 +24,19 @@ module.exports = async (req, res) => {
   if (!k) return send(res, 500, {error: 'Payments are not set up yet'});
 
   const {slug, slugs, gift, buyer = {}} = body(req);
-  const want = [...new Set((Array.isArray(slugs) ? slugs : [slug]).map(s => String(s || '')).filter(Boolean))];
-  if (!want.length) return send(res, 400, {error: 'Your cart is empty'});
-  if (want.length > MAX_ITEMS) return send(res, 400, {error: `Up to ${MAX_ITEMS} paintings per order, please`});
+  // A slug may repeat up to the piece's `stock` (ornaments come 2 of each); everything else is one of one.
+  const list = (Array.isArray(slugs) ? slugs : [slug]).map(s => String(s || '')).filter(Boolean);
+  if (!list.length) return send(res, 400, {error: 'Your cart is empty'});
+  if (list.length > MAX_ITEMS) return send(res, 400, {error: `Up to ${MAX_ITEMS} pieces per order, please`});
+  const want = [...new Set(list)], count = s => list.filter(x => x === s).length;
   const all = catalogue(), items = [], sold = [];
   for (const s of want) {
     const piece = all.find(a => a.slug === s);
     if (!piece || piece.hidden) return send(res, 404, {error: 'One of these paintings is no longer on the site', sold: [s]});
-    if (piece.status !== 'available') sold.push(piece); else items.push(piece);
+    if (piece.status !== 'available') { sold.push(piece); continue; }
+    const stock = piece.stock > 0 ? piece.stock : 1;
+    if (count(s) > stock) return send(res, 409, {error: `Only ${stock} of ${piece.title} ${stock > 1 ? 'are' : 'is'} available.`, sold: []});
+    for (let n = 0; n < count(s); n++) items.push(piece);
   }
   if (sold.length) return send(res, 409, {
     error: `${sold.map(p => p.title).join(' and ')} ${sold.length > 1 ? 'have' : 'has'} just found a home, so it's been taken out of your order.`,
@@ -40,7 +45,8 @@ module.exports = async (req, res) => {
   const s = sale(), off = s ? s.off : 0;
   const cents = items.map(p => Math.round(salePrice(p.price, off) * 100));
   if (cents.some(c => !Number.isInteger(c) || c < 100)) return send(res, 400, {error: 'One of these paintings has no price yet'});
-  const amount = cents.reduce((a, c) => a + c, 0), total = amount / 100;
+  const itemsCents = cents.reduce((a, c) => a + c, 0), total = itemsCents / 100;
+  const ship = shipFee(total), amount = itemsCents + ship * 100;
   // Free magnet: only when the sale total qualifies. A magnet that isn't available (or is in the order) becomes a surprise.
   let giftName = '';
   if (s && s.freeMagnetOver > 0 && total >= s.freeMagnetOver) {
@@ -65,7 +71,7 @@ module.exports = async (req, res) => {
     amount, currency: 'INR', receipt: clip(`${items.length > 1 ? 'cart' + items.length : items[0].slug}-${Date.now()}`, 40),
     notes: {
       // slug holds every painting, comma-separated; verify-payment reads it back to list them in the emails.
-      painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total), items: String(items.length),
+      painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total + ship), items: String(items.length), shipping_inr: String(ship),
       ...(off ? {sale_off: String(off)} : {}), ...(giftName ? {gift: giftName} : {}),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),
       address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20)
@@ -73,5 +79,5 @@ module.exports = async (req, res) => {
   });
   if (status === 401) return send(res, 401, {error: 'Payment keys were rejected'});
   if (status >= 300 || !data.id) return send(res, 500, {error: (data.error && data.error.description) || 'Could not start the payment'});
-  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: items.length > 1 ? `${items.length} paintings` : items[0].title, gift: giftName || null, sale_off: off});
+  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: items.length > 1 ? `${items.length} pieces` : items[0].title, gift: giftName || null, sale_off: off, shipping: ship});
 };

@@ -44,18 +44,20 @@ function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   const off = Number(notes.sale_off) || 0, gift = notes.gift || '';
   const giftText = gift ? (gift === 'Surprise me' ? 'a surprise Christmas magnet' : `the ${gift} magnet`) : '';
   const saleLine = off ? `Sale: ${off}% off, already taken off the prices above\n` : '';
+  // notes.shipping_inr: the shipping fee charged (0 when the order reached the free-delivery amount).
+  const ship = Number(notes.shipping_inr) || 0, shipLine = ship ? `Shipping: ${inr(ship)}\n` : '';
   const buyerText = `Hi ${first},
 
 Thank you. ${named} ${many ? 'are' : 'is'} yours.
 
 ${testLine}${many ? 'Paintings' : 'Painting'}:
 ${listText}
-${gift ? `Free gift: ${giftText}\n` : ''}${saleLine}Paid: ${price}
+${gift ? `Free gift: ${giftText}\n` : ''}${saleLine}${shipLine}Paid: ${price}
 Payment reference: ${paymentId}
 Delivering to: ${notes.name}, ${addr}
 Phone: ${notes.phone}
 
-Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}. Delivery anywhere in India is included.
+Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.
 
 If anything needs changing, just reply to this email.
 
@@ -69,8 +71,8 @@ ${p(`Thank you. ${items.map(i => `<a href="${esc(link(i.slug))}" style="color:#8
 ${many ? p(items.map(i => `${esc(i.title)}${i.price ? ` · ${esc(inr(i.price))}` : ''}`).join('<br>')) : ''}
 ${gift ? p(`And free with your order: ${esc(giftText)}, in the same parcel.`) : ''}
 ${test ? p('<em>This was a test-mode payment: no real money moved.</em>') : ''}
-${p(`<strong>Paid:</strong> ${esc(price)}<br><strong>Payment reference:</strong> ${esc(paymentId)}<br><strong>Delivering to:</strong> ${esc(notes.name)}, ${esc(addr)}<br><strong>Phone:</strong> ${esc(notes.phone)}`)}
-${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}. Delivery anywhere in India is included.`)}
+${p(`${ship ? `<strong>Shipping:</strong> ${esc(inr(ship))}<br>` : ''}<strong>Paid:</strong> ${esc(price)}<br><strong>Payment reference:</strong> ${esc(paymentId)}<br><strong>Delivering to:</strong> ${esc(notes.name)}, ${esc(addr)}<br><strong>Phone:</strong> ${esc(notes.phone)}`)}
+${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.`)}
 ${p('If anything needs changing, just reply to this email.')}
 ${p(`Warmly,<br>Priyanka<br><a href="${esc(site)}" style="color:#8E5A55">Cozy Texture Art</a>`)}
 </div>`;
@@ -78,7 +80,7 @@ ${p(`Warmly,<br>Priyanka<br><a href="${esc(site)}" style="color:#8E5A55">Cozy Te
 
 ${many ? `Paintings (${items.length})` : 'Painting'}:
 ${listText}
-${gift ? `FREE MAGNET TO PACK: ${gift === 'Surprise me' ? 'buyer chose Surprise me, pick any' : gift}\n` : ''}${saleLine}Paid: ${price}
+${gift ? `FREE MAGNET TO PACK: ${gift === 'Surprise me' ? 'buyer chose Surprise me, pick any' : gift}\n` : ''}${saleLine}${shipLine}Paid: ${price}
 Payment: ${paymentId}
 Order: ${orderId}
 
@@ -87,7 +89,7 @@ Email: ${notes.email || '(not given)'}
 Phone: ${notes.phone}
 Address: ${addr}
 
-Remember to mark ${many ? 'these paintings' : 'this painting'}${gift ? ' and the free magnet' : ''} sold on the website.`;
+Remember to mark ${many ? 'these paintings' : 'this painting'}${gift ? ' and the free magnet' : ''} sold on the website (ornaments: lower their stock).`;
   return {
     buyer: {to: notes.email, subject: `${tag ? '[TEST] ' : ''}Your Cozy Texture Art order: ${what}`, text: buyerText, html: buyerHtml},
     studio: {to: process.env.GMAIL_USER && process.env.GMAIL_USER.trim(), subject: `Order paid${tag}: ${what}${gift ? ' + free magnet' : ''} · ${price}`, text: studioText, replyTo: notes.email || undefined}

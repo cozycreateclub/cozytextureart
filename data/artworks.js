@@ -42,13 +42,17 @@ window.SALE = {
   end: '2026-12-04T23:59:59+05:30',
   freeMagnetOver: 2499
 };
+// Shipping within India (user, 2026-12-13): free when the order total reaches freeOver, otherwise a flat fee.
+// index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
+window.SHIPPING = { freeOver: 999, fee: 100 };
+
 
 window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
     text: 'Small pieces, sculpted by hand. Easy to wrap, and delivery anywhere in India is included.',
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
-  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with texture magnets from ₹ 599',
-    text: 'Round fridge magnets sculpted in texture paste: snowflakes, wreaths, berries and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
+  { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with ornaments and magnets from ₹ 299',
+    text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
     tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
@@ -81,7 +85,9 @@ window.STYLES = {
   checks: 'Checks and tiles',
   whimsy: 'Whimsy',
   festive: 'Christmas paintings',
-  christmas: 'Christmas magnets'
+  christmas: 'Christmas magnets',
+  ornaments: 'Christmas ornaments',
+  blocks: 'Colour blocks and bands'
 };
 // Palette families for the collection filter.
 window.FAMILIES = {
@@ -1841,13 +1847,72 @@ window.ARTWORKS = [
       room:  { src: '/images/art/sunset-swell/room.webp',  w: 1600, h: 1200, alt: 'Sunset Swell on a lilac wall above a light oak sideboard' }
     }
   },
+  {
+    slug: 'blush-over-sage',
+    title: 'Blush Over Sage',
+    year: 2026,
+    added: '2026-12-13',
+    price: 9999,
+    concept: 'The canvas is split into a blush top half and a sage bottom half. On each sits a raised panel of paste in its own colour, pulled sideways with the knife into long, fine ridges like wind on water.',
+    holds: 'Two quiet colours, one calm horizon to rest your eyes on.',
+    size: { w: 40, h: 50 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'green',
+    style: 'blocks',
+    palette: [
+      { name: 'blush', hex: '#D9C3B6' },
+      { name: 'sage', hex: '#7E9B6E' },
+      { name: 'mint', hex: '#A9C79C' }
+    ],
+    tags: ['landscape', 'minimal', 'abstract', 'calm'],
+    suits: ['Living room', 'Bedroom', 'Study'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/blush-over-sage/front.webp', w: 1280, h: 1600, alt: 'Blush Over Sage: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
+      room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Blush Over Sage on a deep green wall above a walnut sideboard' }
+    }
+  },
+  {
+    slug: 'sage-steps',
+    title: 'Sage Steps',
+    year: 2026,
+    added: '2026-12-13',
+    price: 9999,
+    concept: 'Seven bands of crinkled green paste on a blush ground, each wider and deeper than the one above: from a pale pistachio sliver at the top to a full leaf-green field at the bottom.',
+    holds: 'Growth, one layer at a time.',
+    size: { w: 40, h: 50 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'green',
+    style: 'blocks',
+    palette: [
+      { name: 'blush', hex: '#DCC6BB' },
+      { name: 'pistachio', hex: '#B9D4A3' },
+      { name: 'sage', hex: '#7FA563' },
+      { name: 'leaf', hex: '#5E8A45' }
+    ],
+    tags: ['landscape', 'minimal', 'abstract', 'calm'],
+    suits: ['Living room', 'Dining', 'Study'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/sage-steps/front.webp', w: 1280, h: 1600, alt: 'Sage Steps: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
+      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Sage Steps on a warm cream wall above a light oak sideboard, in soft window light' }
+    }
+  },
   // ── The Christmas Room (texture magnets) ──
   {
     slug: 'winter-berries',
     title: 'Winter Berries',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A cream magnet combed into fine ridges, scattered with tiny sprigs: pistachio leaves pressed in single dabs and clusters of raised cherry-red berries.',
     holds: 'A little sprig of the season for the fridge door.',
     size: { d: 7.5 },
@@ -1876,7 +1941,7 @@ window.ARTWORKS = [
     title: 'Snow Swirl',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'Sky blue and cream swirled together in loose circles, with raised white snowflakes piped over the top and tiny dots of falling snow.',
     holds: 'A snowy sky in the palm of your hand.',
     size: { d: 7.5 },
@@ -1905,7 +1970,7 @@ window.ARTWORKS = [
     title: 'Lilac Snowfall',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A soft lilac ground brushed smooth, with raised white snowflakes of every size and small dots of snow drifting between them.',
     holds: 'A quiet winter evening, wrapped in lilac.',
     size: { d: 7.5 },
@@ -1934,7 +1999,7 @@ window.ARTWORKS = [
     title: 'Blush Wreath',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A blush-pink ground holding a ring of pressed pistachio leaves over darker painted pine, with tiny clusters of raised red berries around the wreath.',
     holds: 'A wreath for the smallest door in the house.',
     size: { d: 7.5 },
@@ -1964,7 +2029,7 @@ window.ARTWORKS = [
     title: 'Snowfield Tree',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A bright sky-blue magnet with a pressed-leaf Christmas tree, red and silver baubles, a star on top, a cinnamon trunk and a drift of white snow along the bottom.',
     holds: 'The tree you drew as a child, finally in 3D.',
     size: { d: 7.5 },
@@ -1994,7 +2059,7 @@ window.ARTWORKS = [
     title: 'Little Fir',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A pale sky-blue magnet with a soft green fir made of pressed strokes, dotted with red and silver baubles, under a cream star and gentle falling snow.',
     holds: 'A small tree for a cosy kitchen.',
     size: { d: 7.5 },
@@ -2024,7 +2089,7 @@ window.ARTWORKS = [
     title: 'Blush Pine',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A shimmering blush ground with a tall pine of layered leaf strokes, feathered with darker green, dotted with red and white baubles and a silver star.',
     holds: 'Christmas in your favourite shade of pink.',
     size: { d: 7.5 },
@@ -2054,7 +2119,7 @@ window.ARTWORKS = [
     title: 'Frost Tree',
     year: 2026,
     added: '2026-11-25',
-    price: 599,
+    price: 299,
     concept: 'A sky-blue magnet spread in rough, crackled paste, with a white tree built from thick pressed strokes and dotted with raised red baubles.',
     holds: 'The first frost of December, caught in paste.',
     size: { d: 7.5 },
@@ -2172,7 +2237,7 @@ window.ARTWORKS = [
     title: 'Cream Wreath',
     year: 2026,
     added: '2026-11-26',
-    price: 599,
+    price: 299,
     concept: 'A cream magnet pressed into rows of soft scallops, ringed by a wreath of pistachio leaves, dark pine sprigs and tiny raised berries in cherry red and cream.',
     holds: 'A wreath for the fridge door, ready for the holidays.',
     size: { d: 7.5 },
@@ -2202,7 +2267,7 @@ window.ARTWORKS = [
     title: 'Frosted Wreath',
     year: 2026,
     added: '2026-11-26',
-    price: 599,
+    price: 299,
     concept: 'A sky-blue and white magnet spread in crackled paste, ringed by a wreath of pressed pistachio leaves, dark pine sprigs and raised cherry-red berries.',
     holds: 'A frosty little wreath to hold up a Christmas list.',
     size: { d: 7.5 },
@@ -2225,6 +2290,254 @@ window.ARTWORKS = [
     images: {
       front: { src: '/images/art/frosted-wreath/front.webp', w: 1600, h: 1600, alt: 'Frosted Wreath: a round frosty-blue magnet with a raised wreath of green leaves and red berries' },
       room:  { src: '/images/art/frosted-wreath/room.webp',  w: 1600, h: 1200, label: 'In hand', alt: 'Frosted Wreath magnet held in a hand, with small festive trees and baubles behind' }
+    }
+  },
+  // ── The Christmas Room (ornaments, 2 of each) ──
+  {
+    slug: 'lemon-hibiscus-bauble',
+    title: 'Lemon Hibiscus Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'A lemon-yellow bauble with two big pink hibiscus blooms, each petal knifed flat with piped white stamens, between little sage clovers and white blossoms.',
+    holds: 'A slice of summer to hang among the pine.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'lemon', hex: '#F3E27A' },
+      { name: 'bubblegum', hex: '#F2A9C8' },
+      { name: 'sage', hex: '#AFC59B' },
+      { name: 'cream', hex: '#F6F1E6' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/lemon-hibiscus-bauble/front.webp', w: 1300, h: 1300, tight: false, alt: 'Lemon Hibiscus Bauble: a yellow bauble ornament with raised pink hibiscus flowers, sage clovers and white blossoms' },
+      room:  { src: '/images/art/lemon-hibiscus-bauble/room.webp',  w: 1200, h: 1600, label: 'On the tree', alt: 'Lemon Hibiscus Bauble hanging on a Christmas tree on a yellow ribbon' }
+    }
+  },
+  {
+    slug: 'tulip-row-bauble',
+    title: 'Tulip Row Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Four tulips in butter and peach paste stand in a row across a bright lime bauble, each cup pressed from two strokes, on fine stems with soft green leaves.',
+    holds: 'A little spring garden, blooming in December.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'lime', hex: '#D9E35A' },
+      { name: 'butter', hex: '#F6E3A0' },
+      { name: 'peach', hex: '#F6B597' },
+      { name: 'sage', hex: '#93BE7C' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/tulip-row-bauble/front.webp', w: 1260, h: 1260, tight: false, alt: 'Tulip Row Bauble: a lime bauble ornament with four raised butter and peach tulips on green stems' },
+      room:  { src: '/images/art/tulip-row-bauble/room.webp',  w: 1200, h: 1600, label: 'On the tree', alt: 'Tulip Row Bauble hanging on a Christmas tree on a twine loop' }
+    }
+  },
+  {
+    slug: 'lilac-blossom-bauble',
+    title: 'Lilac Blossom Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Two pink blossoms on a lilac bauble, each built in two layers of petals, a pale outer ring and a deeper pink inner one, with dotted cream centres and pressed green leaves.',
+    holds: 'Soft colour for a tree that likes pastels.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'lilac', hex: '#B9A8D6' },
+      { name: 'blush', hex: '#F6B3B5' },
+      { name: 'rose', hex: '#F18FA6' },
+      { name: 'pistachio', hex: '#A9CB6E' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/lilac-blossom-bauble/front.webp', w: 1340, h: 1340, tight: false, alt: 'Lilac Blossom Bauble: a lilac bauble ornament with two layered pink blossoms and green leaves' },
+      room:  { src: '/images/art/lilac-blossom-bauble/room.webp',  w: 1200, h: 1600, label: 'On the tree', alt: 'Lilac Blossom Bauble hanging on a Christmas tree on a yellow ribbon' }
+    }
+  },
+  {
+    slug: 'mint-star-bauble',
+    title: 'Mint Star Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'A six-petal mint flower opens like a star across a white bauble, ringed by aqua leaves in two shades and small pressed rings of grey paste.',
+    holds: 'A snowy, starry bloom for a winter tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'cream', hex: '#F3EEE8' },
+      { name: 'mint', hex: '#CBE9DE' },
+      { name: 'aqua', hex: '#7FD8C6' },
+      { name: 'mist', hex: '#CFCCCC' }
+    ],
+    tags: ['christmas', 'florals', 'calm'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/mint-star-bauble/front.webp', w: 1340, h: 1340, tight: false, alt: 'Mint Star Bauble: a white bauble ornament with a raised mint star-shaped flower and aqua leaves' },
+      room:  { src: '/images/art/mint-star-bauble/room.webp',  w: 1200, h: 1600, label: 'On the tree', alt: 'Mint Star Bauble hanging on a Christmas tree on a yellow ribbon' }
+    }
+  },
+  {
+    slug: 'aqua-bloom-bauble',
+    title: 'Aqua Bloom Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Two pink five-petal flowers with lemon centres on an aqua bauble, the petals knifed into soft hollows, between pairs of lime-green leaves.',
+    holds: 'Sea-glass colours with a pop of pink.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'green',
+    style: 'ornaments',
+    palette: [
+      { name: 'aqua', hex: '#9FD6C4' },
+      { name: 'bubblegum', hex: '#F5A3BC' },
+      { name: 'lime', hex: '#C9DE8E' },
+      { name: 'lemon', hex: '#F1E07F' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/aqua-bloom-bauble/front.webp', w: 1240, h: 1240, tight: false, alt: 'Aqua Bloom Bauble: an aqua bauble ornament with two raised pink flowers with yellow centres and lime leaves' },
+      room:  { src: '/images/art/aqua-bloom-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Aqua Bloom Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'peach-dahlia-bauble',
+    title: 'Peach Dahlia Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Two layered aqua dahlias, each petal pressed with the knife tip, bloom on a peach bauble, with two small white daisies between them.',
+    holds: 'Warm and cool together, like a festive sunset.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'peach', hex: '#F2A08E' },
+      { name: 'aqua', hex: '#8BDCCB' },
+      { name: 'turquoise', hex: '#5FCDB9' },
+      { name: 'cream', hex: '#F7F1EA' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/peach-dahlia-bauble/front.webp', w: 1300, h: 1300, tight: false, alt: 'Peach Dahlia Bauble: a peach bauble ornament with two raised aqua dahlias and small white daisies' },
+      room:  { src: '/images/art/peach-dahlia-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Peach Dahlia Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'coral-poinsettia-bauble',
+    title: 'Coral Poinsettia Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Coral poinsettia petals in long, single knife strokes on a white bauble, with a scatter of lime and pistachio leaves.',
+    holds: 'The classic Christmas flower, in a softer coral.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'cream', hex: '#F1EEE7' },
+      { name: 'coral', hex: '#EE6B74' },
+      { name: 'pistachio', hex: '#B6D27F' },
+      { name: 'lime', hex: '#94C46A' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/coral-poinsettia-bauble/front.webp', w: 1140, h: 1140, tight: false, alt: 'Coral Poinsettia Bauble: a white bauble ornament with raised coral poinsettia petals and green leaves' },
+      room:  { src: '/images/art/coral-poinsettia-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Coral Poinsettia Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'butter-knit-bauble',
+    title: 'Butter Knit Bauble',
+    year: 2026,
+    added: '2026-12-13',
+    price: 299,
+    stock: 2,
+    concept: 'Rows of small curved strokes, pressed one after another like knitted stitches, in bands of white and butter-yellow across the whole bauble.',
+    holds: 'A cosy jumper for your tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'cream', hex: '#EDEBE6' },
+      { name: 'butter', hex: '#EFC46F' },
+      { name: 'mist', hex: '#D6D6D4' }
+    ],
+    tags: ['christmas', 'geometric', 'calm'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/butter-knit-bauble/front.webp', w: 1200, h: 1200, tight: false, alt: 'Butter Knit Bauble: a bauble ornament covered in knit-like rows of raised strokes in white and butter-yellow bands' },
+      room:  { src: '/images/art/butter-knit-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Butter Knit Bauble held in a hand in front of a Christmas tree' }
     }
   }
 ];
