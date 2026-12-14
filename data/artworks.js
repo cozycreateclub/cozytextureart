@@ -207,7 +207,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sherbet-rows/front.webp', w: 1200, h: 1600, alt: 'Sherbet Rows: nine rows of rounded texture-paste dabs in bubblegum pink, lemon and aqua on white canvas' },
-      room:  { src: '/images/art/sherbet-rows/room.webp',  w: 1600, h: 1200, alt: 'Sherbet Rows on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/sherbet-rows/room.webp',  w: 1600, h: 1200, alt: 'Sherbet Rows on a white wall above a mustard armchair beside a brass floor lamp' }
     }
   },
   {
@@ -237,7 +237,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-dahlia-no-1/front.webp', w: 1600, h: 1600, alt: 'Lilac Dahlia No. 1: a round bloom of overlapping texture-paste petals fading from orchid at the edge to white at the centre' },
-      room:  { src: '/images/art/lilac-dahlia-no-1/room.webp',  w: 1600, h: 1200, alt: 'Lilac Dahlia No. 1 on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/lilac-dahlia-no-1/room.webp',  w: 1600, h: 1200, alt: 'Lilac Dahlia No. 1 standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -267,7 +267,7 @@ window.ARTWORKS = [
     featured: true,
     images: {
       front: { src: '/images/art/matcha-tide/front.webp', w: 1227, h: 1600, alt: 'Matcha Tide: combed matcha-green waves between cream paste, with forest-green quarter circles in two corners' },
-      room:  { src: '/images/art/matcha-tide/room.webp',  w: 1600, h: 1200, alt: 'Matcha Tide on a white wall above a low oak console' }
+      room:  { src: '/images/art/matcha-tide/room.webp',  w: 1600, h: 1200, alt: 'Matcha Tide standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -297,7 +297,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/strawberry-swatches/front.webp', w: 1600, h: 1600, alt: 'Strawberry Swatches: twelve textured bars stepping from white to deep pink on a mint background' },
-      room:  { src: '/images/art/strawberry-swatches/room.webp',  w: 1600, h: 1200, alt: 'Strawberry Swatches on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/strawberry-swatches/room.webp',  w: 1600, h: 1200, alt: 'Strawberry Swatches standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -327,7 +327,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/marigold-scales/front.webp', w: 1333, h: 1600, alt: 'Marigold Scales: fans of raised scallop outlines in butter, marigold, celery and pine green' },
-      room:  { src: '/images/art/marigold-scales/room.webp',  w: 1600, h: 1200, alt: 'Marigold Scales on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/marigold-scales/room.webp',  w: 1600, h: 1200, alt: 'Marigold Scales standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -357,7 +357,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sorbet-shells/front.webp', w: 1333, h: 1600, alt: 'Sorbet Shells: diagonal rows of ribbed shell shapes in lemon, peach, sage and lilac' },
-      room:  { src: '/images/art/sorbet-shells/room.webp',  w: 1600, h: 1200, alt: 'Sorbet Shells on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/sorbet-shells/room.webp',  w: 1600, h: 1200, alt: 'Sorbet Shells standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -386,7 +386,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-dahlia-no-2/front.webp', w: 1600, h: 1600, alt: 'Lilac Dahlia No. 2: two half-blooms of layered petals reaching in from opposite corners' },
-      room:  { src: '/images/art/lilac-dahlia-no-2/room.webp',  w: 1600, h: 1200, alt: 'Lilac Dahlia No. 2 on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/lilac-dahlia-no-2/room.webp',  w: 1600, h: 1200, alt: 'Lilac Dahlia No. 2 standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -416,7 +416,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/guava-blossoms/front.webp', w: 1280, h: 1600, alt: 'Guava Blossoms: white and orange textured blossoms drifting across a hot pink to coral ground' },
-      room:  { src: '/images/art/guava-blossoms/room.webp',  w: 1600, h: 1200, alt: 'Guava Blossoms on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/guava-blossoms/room.webp',  w: 1600, h: 1200, alt: 'Guava Blossoms standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -446,7 +446,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/candy-whirl/front.webp', w: 1600, h: 1600, alt: 'Candy Whirl: a spiral of thick pink, lemon, mint and white knife strokes over sky blue' },
-      room:  { src: '/images/art/candy-whirl/room.webp',  w: 1600, h: 1200, alt: 'Candy Whirl on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/candy-whirl/room.webp',  w: 1600, h: 1200, alt: 'Candy Whirl standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -477,7 +477,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/bubblegum-dahlia/front.webp', w: 1600, h: 1600, alt: 'Bubblegum Dahlia: one large pink textured dahlia with a lemon centre inside a border of lemon dots' },
-      room:  { src: '/images/art/bubblegum-dahlia/room.webp',  w: 1600, h: 1200, alt: 'Bubblegum Dahlia on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/bubblegum-dahlia/room.webp',  w: 1600, h: 1200, alt: 'Bubblegum Dahlia standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -507,7 +507,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lemonade-checks/front.webp', w: 1600, h: 1600, alt: 'Lemonade Checks: sixteen piped flowers on an aqua and lemon checkerboard' },
-      room:  { src: '/images/art/lemonade-checks/room.webp',  w: 1600, h: 1200, alt: 'Lemonade Checks on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/lemonade-checks/room.webp',  w: 1600, h: 1200, alt: 'Lemonade Checks standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -538,7 +538,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/iris-scales/front.webp', w: 1600, h: 1600, alt: 'Iris Scales: rows of raised scallops shading from white to deep violet on a lilac ground' },
-      room:  { src: '/images/art/iris-scales/room.webp',  w: 1600, h: 1200, alt: 'Iris Scales on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/iris-scales/room.webp',  w: 1600, h: 1200, alt: 'Iris Scales standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -569,7 +569,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/melon-checks/front.webp', w: 1600, h: 1600, alt: 'Melon Checks: twenty-five piped pastel flowers on a melon and mint checkerboard' },
-      room:  { src: '/images/art/melon-checks/room.webp',  w: 1600, h: 1200, alt: 'Melon Checks on a white wall above a low oak console' }
+      room:  { src: '/images/art/melon-checks/room.webp',  w: 1600, h: 1200, alt: 'Melon Checks standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -599,7 +599,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/dawn-garden/front.webp', w: 1200, h: 1600, alt: 'Dawn Garden: outlined blush flowers and cream petals over a lilac to pink to lemon ground' },
-      room:  { src: '/images/art/dawn-garden/room.webp',  w: 1600, h: 1200, alt: 'Dawn Garden on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/dawn-garden/room.webp',  w: 1600, h: 1200, alt: 'Dawn Garden standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -629,7 +629,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sunset-scales/front.webp', w: 1274, h: 1600, alt: 'Sunset Scales: rows of raised knife-pressed scales shading from coral, red and orange to sea green and teal' },
-      room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a pale grey wall above a blue armchair beside a brass floor lamp' }
     }
   },
   {
@@ -659,7 +659,7 @@ window.ARTWORKS = [
     featured: true,
     images: {
       front: { src: '/images/art/seafoam-scales/front.webp', w: 1600, h: 1275, alt: 'Seafoam Scales: rows of raised scales shading from bubblegum pink and gold into seafoam and teal' },
-      room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a sunlit beige wall above a small side table and a cream armchair' }
     }
   },
   // ── The Bloom Room ──
@@ -690,7 +690,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/butter-daisies/front.webp', w: 1600, h: 1227, alt: 'Butter Daisies: yellow textured daisies with plum centres and teal leaves on a sage ground' },
-      room:  { src: '/images/art/butter-daisies/room.webp',  w: 1600, h: 1200, alt: 'Butter Daisies on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/butter-daisies/room.webp',  w: 1600, h: 1200, alt: 'Butter Daisies standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -720,7 +720,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/mint-stripe-posy/front.webp', w: 1333, h: 1600, alt: 'Mint Stripe Posy: a textured bouquet in a ribbed white vase against mint and white stripes' },
-      room:  { src: '/images/art/mint-stripe-posy/room.webp',  w: 1600, h: 1200, alt: 'Mint Stripe Posy on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/mint-stripe-posy/room.webp',  w: 1600, h: 1200, alt: 'Mint Stripe Posy standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -750,7 +750,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/honey-blooms/front.webp', w: 1600, h: 1600, alt: 'Honey Blooms: cornflower-blue daisies and pink blossoms packed onto a honey-yellow ground' },
-      room:  { src: '/images/art/honey-blooms/room.webp',  w: 1600, h: 1200, alt: 'Honey Blooms on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/honey-blooms/room.webp',  w: 1600, h: 1200, alt: 'Honey Blooms standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -780,7 +780,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/forget-me-nots/front.webp', w: 1600, h: 1600, alt: 'Forget-Me-Nots: white blossoms and blue forget-me-nots on a blush square framed by textured grey paste' },
-      room:  { src: '/images/art/forget-me-nots/room.webp',  w: 1600, h: 1200, alt: 'Forget-Me-Nots on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/forget-me-nots/room.webp',  w: 1600, h: 1200, alt: 'Forget-Me-Nots standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -810,7 +810,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/raspberry-lilies/front.webp', w: 1600, h: 1200, tight: false, alt: 'Raspberry Lilies: raspberry and blush lilies with small pink blossoms and lime leaves on a teal ground' },
-      room:  { src: '/images/art/raspberry-lilies/room.webp',  w: 1600, h: 1200, alt: 'Raspberry Lilies on a white wall above a low oak console' }
+      room:  { src: '/images/art/raspberry-lilies/room.webp',  w: 1600, h: 1200, alt: 'Raspberry Lilies standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -840,7 +840,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/blossom-checks/front.webp', w: 1600, h: 1600, alt: 'Blossom Checks: sixteen textured flowers in violet, lilac and blush on a lemon and pink checkerboard' },
-      room:  { src: '/images/art/blossom-checks/room.webp',  w: 1600, h: 1200, alt: 'Blossom Checks on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/blossom-checks/room.webp',  w: 1600, h: 1200, alt: 'Blossom Checks standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -870,7 +870,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/gingham-garden/front.webp', w: 1320, h: 1320, alt: 'Gingham Garden: raised pink, yellow and white blossoms with sage leaves on a blush and cream gingham canvas' },
-      room:  { src: '/images/art/gingham-garden/room.webp',  w: 1600, h: 1200, alt: 'Gingham Garden on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/gingham-garden/room.webp',  w: 1600, h: 1200, alt: 'Gingham Garden standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -900,7 +900,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lemon-and-lilac/front.webp', w: 1600, h: 1600, alt: 'Lemon and Lilac: large textured lemon and lilac blossoms with white vein lines on a soft oat ground' },
-      room:  { src: '/images/art/lemon-and-lilac/room.webp',  w: 1600, h: 1200, alt: 'Lemon and Lilac on a white wall above a low oak console' }
+      room:  { src: '/images/art/lemon-and-lilac/room.webp',  w: 1600, h: 1200, alt: 'Lemon and Lilac standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -930,7 +930,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/meadow-morning/front.webp', w: 1600, h: 1600, alt: 'Meadow Morning: textured wildflowers in blue, lilac and apricot on dark stems against a painted blue and green sky' },
-      room:  { src: '/images/art/meadow-morning/room.webp',  w: 1600, h: 1200, alt: 'Meadow Morning on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/meadow-morning/room.webp',  w: 1600, h: 1200, alt: 'Meadow Morning standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -960,7 +960,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/blossom-dusk/front.webp', w: 1600, h: 1600, alt: 'Blossom Dusk: a textured blossom branch with falling petals over a painted peach and lavender sky' },
-      room:  { src: '/images/art/blossom-dusk/room.webp',  w: 1600, h: 1200, alt: 'Blossom Dusk on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/blossom-dusk/room.webp',  w: 1600, h: 1200, alt: 'Blossom Dusk standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -990,7 +990,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/mauve-posy/front.webp', w: 1600, h: 1600, alt: 'Mauve Posy: white daisies, peach blossoms and lime flowers with teal leaves on a mauve ground' },
-      room:  { src: '/images/art/mauve-posy/room.webp',  w: 1600, h: 1200, alt: 'Mauve Posy on a white wall above a low oak console' }
+      room:  { src: '/images/art/mauve-posy/room.webp',  w: 1600, h: 1200, alt: 'Mauve Posy standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1020,7 +1020,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/latte-hearts/front.webp', w: 1600, h: 1600, alt: 'Latte Hearts: cream textured blossoms and hearts alternating on a latte and oat checkerboard' },
-      room:  { src: '/images/art/latte-hearts/room.webp',  w: 1600, h: 1200, alt: 'Latte Hearts on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/latte-hearts/room.webp',  w: 1600, h: 1200, alt: 'Latte Hearts standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1050,7 +1050,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/raspberry-and-lime/front.webp', w: 1600, h: 1600, alt: 'Raspberry and Lime: glossy raspberry and pink blossoms with lime leaves on a pearl ground' },
-      room:  { src: '/images/art/raspberry-and-lime/room.webp',  w: 1600, h: 1200, alt: 'Raspberry and Lime on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/raspberry-and-lime/room.webp',  w: 1600, h: 1200, alt: 'Raspberry and Lime standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1080,7 +1080,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sage-lace/front.webp', w: 1280, h: 1600, alt: 'Sage Lace: blush-white flowers and leaves outlined in raised paste on a sage-green ground' },
-      room:  { src: '/images/art/sage-lace/room.webp',  w: 1600, h: 1200, alt: 'Sage Lace on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/sage-lace/room.webp',  w: 1600, h: 1200, alt: 'Sage Lace standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1110,7 +1110,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-stripe-posy/front.webp', w: 1280, h: 1600, alt: 'Lilac Stripe Posy: a bouquet of pink, lemon and blue textured flowers in a white-lined vase on lilac and cream stripes' },
-      room:  { src: '/images/art/lilac-stripe-posy/room.webp',  w: 1600, h: 1200, alt: 'Lilac Stripe Posy on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/lilac-stripe-posy/room.webp',  w: 1600, h: 1200, alt: 'Lilac Stripe Posy standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1140,7 +1140,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/butter-lilies/front.webp', w: 1600, h: 1600, alt: 'Butter Lilies: white and butter-yellow lilies among small piped flowers on a lilac ground' },
-      room:  { src: '/images/art/butter-lilies/room.webp',  w: 1600, h: 1200, alt: 'Butter Lilies on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/butter-lilies/room.webp',  w: 1600, h: 1200, alt: 'Butter Lilies standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1170,7 +1170,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/rosewater-stars/front.webp', w: 1600, h: 1600, alt: 'Rosewater Stars: three orchid-pink star flowers and small pastel blooms on a blush ground' },
-      room:  { src: '/images/art/rosewater-stars/room.webp',  w: 1600, h: 1200, alt: 'Rosewater Stars on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/rosewater-stars/room.webp',  w: 1600, h: 1200, alt: 'Rosewater Stars standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1200,7 +1200,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-breeze/front.webp', w: 1193, h: 1600, alt: 'Lilac Breeze: lemon, pink and lilac petals of texture paste drifting across a pink to lilac ground' },
-      room:  { src: '/images/art/lilac-breeze/room.webp',  w: 1600, h: 1200, alt: 'Lilac Breeze on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/lilac-breeze/room.webp',  w: 1600, h: 1200, alt: 'Lilac Breeze on a white wall above a mustard armchair beside a brass floor lamp' }
     }
   },
   {
@@ -1230,7 +1230,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/mint-garden/front.webp', w: 1600, h: 1600, alt: 'Mint Garden: a round mint canvas with raised pink daisies, lilac lavender sprigs and yellow and mint leaves rising from the lower edge' },
-      room:  { src: '/images/art/mint-garden/room.webp',  w: 1600, h: 1200, alt: 'Mint Garden on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/mint-garden/room.webp',  w: 1600, h: 1200, alt: 'Mint Garden standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1260,7 +1260,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/blush-bouquet/front.webp', w: 1600, h: 1600, alt: 'Blush Bouquet: a pink square on white canvas holding a vase of combed white ridges and raised pink, blue and yellow flowers' },
-      room:  { src: '/images/art/blush-bouquet/room.webp',  w: 1600, h: 1200, alt: 'Blush Bouquet on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/blush-bouquet/room.webp',  w: 1600, h: 1200, alt: 'Blush Bouquet standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1290,7 +1290,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/tulip-moon/front.webp', w: 1600, h: 1600, alt: 'Tulip Moon: a round lavender canvas with raised violet and lemon tulips on fine mint stems and sprays of white dots' },
-      room:  { src: '/images/art/tulip-moon/room.webp',  w: 1600, h: 1200, alt: 'Tulip Moon on a white wall above a low oak console' }
+      room:  { src: '/images/art/tulip-moon/room.webp',  w: 1600, h: 1200, alt: 'Tulip Moon standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1320,7 +1320,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/pistachio-blooms/front.webp', w: 1328, h: 1600, alt: 'Pistachio Blooms: four large pistachio-green flowers with violet centres, raised in paste on a hot-pink ground' },
-      room:  { src: '/images/art/pistachio-blooms/room.webp',  w: 1600, h: 1200, alt: 'Pistachio Blooms on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/pistachio-blooms/room.webp',  w: 1600, h: 1200, alt: 'Pistachio Blooms standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1350,7 +1350,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-spiral/front.webp', w: 1330, h: 1600, alt: 'Lilac Spiral: a trail of mint, lilac and powder-blue leaf strokes curling into a spiral over an aqua-to-lilac gradient' },
-      room:  { src: '/images/art/lilac-spiral/room.webp',  w: 1600, h: 1200, alt: 'Lilac Spiral on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/lilac-spiral/room.webp',  w: 1600, h: 1200, alt: 'Lilac Spiral standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1380,7 +1380,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sunrise-sprigs/front.webp', w: 1222, h: 1600, alt: 'Sunrise Sprigs: blue and yellow sprigs of raised leaves crossing a tangerine-to-blue gradient, with a small coiled sun' },
-      room:  { src: '/images/art/sunrise-sprigs/room.webp',  w: 1600, h: 1200, alt: 'Sunrise Sprigs on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/sunrise-sprigs/room.webp',  w: 1600, h: 1200, alt: 'Sunrise Sprigs standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   // ── The Clay Room ──
@@ -1410,7 +1410,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/latte-brickwork/front.webp', w: 1333, h: 1600, alt: 'Latte Brickwork: rows of rough latte-coloured texture bricks with mint diagonal strokes on white canvas' },
-      room:  { src: '/images/art/latte-brickwork/room.webp',  w: 1600, h: 1200, alt: 'Latte Brickwork on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/latte-brickwork/room.webp',  w: 1600, h: 1200, alt: 'Latte Brickwork standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1440,7 +1440,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/cobalt-shore/front.webp', w: 1600, h: 1227, alt: 'Cobalt Shore: sand-textured paste meeting overlapping scallops in white, seafoam and cobalt blue' },
-      room:  { src: '/images/art/cobalt-shore/room.webp',  w: 1600, h: 1200, alt: 'Cobalt Shore on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/cobalt-shore/room.webp',  w: 1600, h: 1200, alt: 'Cobalt Shore standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1470,7 +1470,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sage-scales/front.webp', w: 1600, h: 1275, alt: 'Sage Scales: rows of raised scales in sage, olive, mustard and teal covering the canvas' },
-      room:  { src: '/images/art/sage-scales/room.webp',  w: 1600, h: 1200, alt: 'Sage Scales on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/sage-scales/room.webp',  w: 1600, h: 1200, alt: 'Sage Scales on a pale grey wall above a blue armchair beside a brass floor lamp' }
     }
   },
   {
@@ -1499,7 +1499,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/forest-glow/front.webp', w: 1600, h: 1328, alt: 'Forest Glow: moss green and cocoa brown paste blended around a warm amber centre, with raised strands in loose arcs' },
-      room:  { src: '/images/art/forest-glow/room.webp',  w: 1600, h: 1200, alt: 'Forest Glow on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/forest-glow/room.webp',  w: 1600, h: 1200, alt: 'Forest Glow standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   // ── The Grove ──
@@ -1532,7 +1532,7 @@ window.ARTWORKS = [
     pair: 'ocean-waves-no-2',
     images: {
       front: { src: '/images/art/ocean-waves-no-1/front.webp', w: 1146, h: 1537, alt: 'Ocean Waves No. 1: a teal wave curling around a soft peach centre, with raised white and seafoam knife strokes' },
-      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and its pair hanging side by side on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and its pair, Ocean Waves No. 2, hanging side by side on a pale grey wall above a blue armchair beside a brass floor lamp' }
     }
   },
   {
@@ -1564,7 +1564,7 @@ window.ARTWORKS = [
     pair: 'ocean-waves-no-1',
     images: {
       front: { src: '/images/art/ocean-waves-no-2/front.webp', w: 1193, h: 1600, alt: 'Ocean Waves No. 2: a sandy shore seen from above with three teal waves edged in thick white textured foam' },
-      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 2 and its pair hanging side by side on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 2 and its pair, Ocean Waves No. 1, hanging side by side on a pale grey wall above a blue armchair beside a brass floor lamp' }
     }
   },
   {
@@ -1594,7 +1594,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sunset-ridges/front.webp', w: 1227, h: 1600, alt: 'Sunset Ridges: wavy combed bands of apricot, tangerine, coral and orchid texture paste' },
-      room:  { src: '/images/art/sunset-ridges/room.webp',  w: 1600, h: 1200, alt: 'Sunset Ridges on a white wall above a low oak console' }
+      room:  { src: '/images/art/sunset-ridges/room.webp',  w: 1600, h: 1200, alt: 'Sunset Ridges standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1624,7 +1624,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/peach-wave/front.webp', w: 1280, h: 1600, alt: 'Peach Wave: a sculpted cornflower-blue wave with white foam over a painted cobalt-to-peach sky and a pink sun' },
-      room:  { src: '/images/art/peach-wave/room.webp',  w: 1600, h: 1200, alt: 'Peach Wave on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/peach-wave/room.webp',  w: 1600, h: 1200, alt: 'Peach Wave standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1654,7 +1654,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/twilight-fern/front.webp', w: 1280, h: 1600, alt: 'Twilight Fern: a textured fern frond in mint, lemon and lilac across a painted indigo-to-lime sky' },
-      room:  { src: '/images/art/twilight-fern/room.webp',  w: 1600, h: 1200, alt: 'Twilight Fern on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/twilight-fern/room.webp',  w: 1600, h: 1200, alt: 'Twilight Fern standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1684,7 +1684,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/cloud-rainbow/front.webp', w: 1600, h: 1280, alt: 'Cloud Rainbow: a raised pastel rainbow ending in two sculpted pink clouds on a mint ground' },
-      room:  { src: '/images/art/cloud-rainbow/room.webp',  w: 1600, h: 1200, alt: 'Cloud Rainbow on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/cloud-rainbow/room.webp',  w: 1600, h: 1200, alt: 'Cloud Rainbow standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1714,7 +1714,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lavender-drift/front.webp', w: 1600, h: 1600, alt: 'Lavender Drift: lemon and rose petal strokes drifting across a cloudy lavender and blush ground' },
-      room:  { src: '/images/art/lavender-drift/room.webp',  w: 1600, h: 1200, alt: 'Lavender Drift on a white wall above a low oak console' }
+      room:  { src: '/images/art/lavender-drift/room.webp',  w: 1600, h: 1200, alt: 'Lavender Drift standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1744,7 +1744,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/rain-garden/front.webp', w: 1280, h: 1600, alt: 'Rain Garden: falling cornflower strokes over teal, gathering into a bowl of white and green dabs with pink flowers' },
-      room:  { src: '/images/art/rain-garden/room.webp',  w: 1600, h: 1200, alt: 'Rain Garden on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/rain-garden/room.webp',  w: 1600, h: 1200, alt: 'Rain Garden standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1774,7 +1774,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-meadow/front.webp', w: 1600, h: 1600, alt: 'Lilac Meadow: pink textured flowers on tall green stems against a lilac sky and sage ground' },
-      room:  { src: '/images/art/lilac-meadow/room.webp',  w: 1600, h: 1200, alt: 'Lilac Meadow on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/lilac-meadow/room.webp',  w: 1600, h: 1200, alt: 'Lilac Meadow standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1804,7 +1804,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/peach-shore/front.webp', w: 1275, h: 1600, alt: 'Peach Shore: wavy bands of peach and blue paste, combed into ridges and pressed into dots, deepening to cobalt' },
-      room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a sunlit beige wall above a small side table and a cream armchair' }
     }
   },
   {
@@ -1834,7 +1834,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/tangerine-tide/front.webp', w: 1415, h: 1415, alt: 'Tangerine Tide: four panels of blue and white knife-stroked paste divided by a cross of bare canvas, with a raised tangerine sun where the lines meet' },
-      room:  { src: '/images/art/tangerine-tide/room.webp',  w: 1600, h: 1200, alt: 'Tangerine Tide on a warm ochre wall above a corduroy sofa' }
+      room:  { src: '/images/art/tangerine-tide/room.webp',  w: 1600, h: 1200, alt: 'Tangerine Tide standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1864,7 +1864,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lotus-pond/front.webp', w: 1600, h: 1329, alt: 'Lotus Pond: orange koi and white lotus flowers raised in paste over swirling green and aqua water' },
-      room:  { src: '/images/art/lotus-pond/room.webp',  w: 1600, h: 1200, alt: 'Lotus Pond on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/lotus-pond/room.webp',  w: 1600, h: 1200, alt: 'Lotus Pond standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1894,7 +1894,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/shoal-swirl/front.webp', w: 1222, h: 1600, alt: 'Shoal Swirl: a circle of pastel fish, each a single stroke of paste, turning around a pale glow in a cobalt sea' },
-      room:  { src: '/images/art/shoal-swirl/room.webp',  w: 1600, h: 1200, alt: 'Shoal Swirl on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/shoal-swirl/room.webp',  w: 1600, h: 1200, alt: 'Shoal Swirl standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -1924,7 +1924,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sunset-swell/front.webp', w: 1600, h: 1600, alt: 'Sunset Swell: diagonal combed bands of cobalt, violet, pink and tangerine paste rising to a butter-yellow sun' },
-      room:  { src: '/images/art/sunset-swell/room.webp',  w: 1600, h: 1200, alt: 'Sunset Swell on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/sunset-swell/room.webp',  w: 1600, h: 1200, alt: 'Sunset Swell standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -1953,7 +1953,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/blush-over-sage/front.webp', w: 1280, h: 1600, alt: 'Blush Over Sage: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
-      room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Blush Over Sage on a white wall above a light grey sofa' }
+      room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Blush Over Sage on a white wall above a mustard armchair beside a brass floor lamp' }
     }
   },
   {
@@ -1983,7 +1983,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sage-steps/front.webp', w: 1280, h: 1600, alt: 'Sage Steps: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
-      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Sage Steps on a navy blue wall above a grey sofa' }
+      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Sage Steps on a sunlit beige wall above a small side table and a cream armchair' }
     }
   },
   // ── The Christmas Room (texture magnets) ──
@@ -2250,7 +2250,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/lilac-wreath/front.webp', w: 1600, h: 1600, alt: 'Lilac Wreath: a round wreath of raised green leaves and red berries over lilac and cream stripes' },
-      room:  { src: '/images/art/lilac-wreath/room.webp',  w: 1600, h: 1200, alt: 'Lilac Wreath on a white wall above a low oak console' }
+      room:  { src: '/images/art/lilac-wreath/room.webp',  w: 1600, h: 1200, alt: 'Lilac Wreath standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
@@ -2280,7 +2280,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/butter-fir/front.webp', w: 1600, h: 1600, alt: 'Butter Fir: a raised sage-green fir tree on butter yellow inside a piped dark-green border with yellow corner bows' },
-      room:  { src: '/images/art/butter-fir/room.webp',  w: 1600, h: 1200, alt: 'Butter Fir on a white wall above a pale blue armchair' }
+      room:  { src: '/images/art/butter-fir/room.webp',  w: 1600, h: 1200, alt: 'Butter Fir standing on a light oak console table beside a fern and a stack of books' }
     }
   },
   {
@@ -2309,7 +2309,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/frost-blossoms/front.webp', w: 1600, h: 1219, alt: 'Frost Blossoms: raised cream blossoms and scattered petals on a pale blue-grey ground' },
-      room:  { src: '/images/art/frost-blossoms/room.webp',  w: 1600, h: 1200, alt: 'Frost Blossoms on a pale grey wall above a black sofa, beside a tall potted plant' }
+      room:  { src: '/images/art/frost-blossoms/room.webp',  w: 1600, h: 1200, alt: 'Frost Blossoms standing on a dark wooden dresser between a speaker and potted plants' }
     }
   },
   {
