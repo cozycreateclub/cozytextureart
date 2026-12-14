@@ -320,10 +320,10 @@ const orderTotal = list => sumPrice(list) - offerOf(list).off;
 const ORNAMENTS = () => PIECES.filter(p => isOrnament(p) && p.status === 'available' && p.price);
 // One line on what the offers mean for this piece (painting page, buy bar, ornament cards); '' when off.
 const offerLine = p => !offersOn() || !p || p.status !== 'available' ? ''
-  : isOrnament(p) ? (!intl() && OFFERS.bundle ? `Any ${OFFERS.bundle.size} ornaments for ${inr(OFFERS.bundle.price)}` : (OFFERS.freeWithPainting ? 'Free with any painting' : ''))
-  : OFFERS.freeWithPainting ? 'Free ornament with this painting' : '';
+  : isOrnament(p) ? (!intl() && OFFERS.bundle ? `Any ${OFFERS.bundle.size} ornaments for ${inr(OFFERS.bundle.price)}` : (OFFERS.freeWithPainting ? 'Free with any painting, while stocks last' : ''))
+  : OFFERS.freeWithPainting ? 'Free ornament with this painting, while stocks last' : '';
 // The banner on /ornaments and in the room: both offers in one line.
-const offerBanner = () => [!intl() && OFFERS.bundle && `Any ${OFFERS.bundle.size} ornaments for ${inr(OFFERS.bundle.price)} + free delivery`, OFFERS.freeWithPainting && 'Free ornament with every painting'].filter(Boolean).join(' · ');
+const offerBanner = () => [!intl() && OFFERS.bundle && `Any ${OFFERS.bundle.size} ornaments for ${inr(OFFERS.bundle.price)} + free delivery`, OFFERS.freeWithPainting && 'Free ornament with every painting, while stocks last'].filter(Boolean).join(' · ');
 // Meta/PostHog params for a whole order: every painting, the item count and the total.
 const orderParams = list => { const u = [...new Set(list)]; return ({content_name: u.map(p => p.title).join(', '), content_ids: u.map(p => p.slug), contents: u.map(p => ({id: p.slug, quantity: list.filter(x => x === p).length, item_price: priceNow(p)})),
   content_type: 'product', num_items: list.length, value: orderTotal(list), currency: 'INR'}); };
@@ -741,7 +741,7 @@ class App extends React.Component {
     if (!offersOn()) return null;
     const paintings=items.filter(p=>!isOrnament(p)).length, orn=items.filter(isOrnament).length;
     const left=orn-deal.freeN, B=OFFERS.bundle, need=B&&!intl()&&left%B.size?B.size-left%B.size:0;
-    const msg = paintings>deal.freeN ? html`🎁 <strong>Add any ornament: it’s free with your painting.</strong>`
+    const msg = paintings>deal.freeN ? html`🎁 <strong>Add any ornament: it’s free with your painting</strong>, while stocks last.`
       : need>0 && left>0 ? html`Add ${need} more ${need>1?'ornaments':'ornament'}: <strong>any ${B.size} for ${inr(B.price)}</strong>, with free delivery.`
       : null;
     if (!msg) return null;
@@ -864,7 +864,7 @@ class App extends React.Component {
             ${sumLine(`${nItems} ${nItems>1?'pieces':'piece'}`,money(sumFull(okItems)))}
             ${saleOn() && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`❄ ${SALE.name} · ${SALE.off}% off`,'− '+money(sumFull(okItems)-total))}</div>`}
             ${giftOn(total) && html`<div style="color:${SALE_RED};font-weight:600">${sumLine('🎁 Christmas magnet','Free')}</div>`}
-            ${deal.freeN>0 && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(deal.freeN>1?`${deal.freeN} free ornaments`:'Free ornament','− '+money(deal.freeOff))}</div>`}
+            ${deal.freeN>0 && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(deal.freeN>1?`${deal.freeN} free ornaments`:'Free ornament','− '+money(deal.freeOff))}<div style="font-size:12px;margin-top:-4px">One with each painting, while stocks last</div>${''}</div>`}
             ${deal.bundleN>0 && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`Ornament bundle${deal.bundleN>1?` × ${deal.bundleN}`:''}`,'− '+money(deal.bundleOff))}</div>`}
             ${intl() ? sumLine(`Shipping to ${countryName(REGION.country)}`,'At checkout') : sumLine('Delivery in India',ship?inr(ship):'Free')}
             ${sumLine(intl()?'Subtotal':'Total',money(intl()?total:total+ship),true)}
