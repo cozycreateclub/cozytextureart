@@ -163,6 +163,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.cozytextureart.com/art/gingham-garden</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/gingham-garden/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.cozytextureart.com/art/lemon-and-lilac</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/lemon-and-lilac/front.webp</image:loc>

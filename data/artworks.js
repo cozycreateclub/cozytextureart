@@ -808,6 +808,36 @@ window.ARTWORKS = [
     }
   },
   {
+    slug: 'gingham-garden',
+    title: 'Gingham Garden',
+    year: 2026,
+    added: '2026-12-14',
+    price: 3599,
+    concept: 'Blossoms in bubblegum pink, butter, marigold and white are scattered over a blush and cream gingham ground, with sage leaves and lilac petals tucked between them. Each petal was pressed with the flat of the knife, and the centres are finished in tiny raised dots and fine yellow stamens.',
+    holds: 'A picnic cloth on the first warm day of spring, covered in flowers. It is about the easy joy of a garden in full bloom.',
+    size: { w: 25, h: 25 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'square',
+    family: 'warm',
+    style: 'checks',
+    palette: [
+      { name: 'blush', hex: '#EFCBC2' },
+      { name: 'bubblegum', hex: '#F28DB4' },
+      { name: 'butter', hex: '#F1DA7E' },
+      { name: 'sage', hex: '#B9D3A8' }
+    ],
+    tags: ['florals', 'joyful', 'christmas'],
+    suits: ['Living room', 'Bedroom', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/gingham-garden/front.webp', w: 1320, h: 1320, alt: 'Gingham Garden: raised pink, yellow and white blossoms with sage leaves on a blush and cream gingham canvas' },
+      room:  { src: '/images/art/gingham-garden/room.webp',  w: 1600, h: 1200, alt: 'Gingham Garden on a deep green wall above a walnut sideboard' }
+    }
+  },
+  {
     slug: 'lemon-and-lilac',
     title: 'Lemon and Lilac',
     year: 2026,
