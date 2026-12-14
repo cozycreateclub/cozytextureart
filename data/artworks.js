@@ -2583,5 +2583,67 @@ window.ARTWORKS = [
       front: { src: '/images/art/butter-knit-bauble/front.webp', w: 1200, h: 1200, tight: false, alt: 'Butter Knit Bauble: a bauble ornament covered in knit-like rows of raised strokes in white and butter-yellow bands' },
       room:  { src: '/images/art/butter-knit-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Butter Knit Bauble held in a hand in front of a Christmas tree' }
     }
+  },
+  {
+    slug: 'shoreline-bauble',
+    title: 'Shoreline Bauble',
+    year: 2026,
+    added: '2026-12-14',
+    price: 299,
+    stock: 2,
+    concept: 'A sandy beach seen from above on a bauble ornament: crinkled peach paste for the sand, and three cornflower-blue waves edged in thick, knife-swept cream foam rolling in from the lower edge.',
+    holds: 'A little piece of the beach to hang on the tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'sand', hex: '#EBC9AE' },
+      { name: 'cornflower', hex: '#9CB8EC' },
+      { name: 'cream', hex: '#F4EEDB' },
+      { name: 'powder', hex: '#C6D8E8' }
+    ],
+    tags: ['christmas', 'seascape', 'calm'],
+    suits: ['Living room', 'Kids room'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/shoreline-bauble/front.webp', w: 1130, h: 1130, tight: false, alt: 'Shoreline Bauble: a bauble ornament with textured peach sand and blue waves edged in raised cream foam' },
+      room:  { src: '/images/art/shoreline-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Shoreline Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'peach-petal-bauble',
+    title: 'Peach Petal Bauble',
+    year: 2026,
+    added: '2026-12-14',
+    price: 299,
+    stock: 2,
+    concept: 'Three soft peach flowers on a cream bauble ornament, each petal laid down with the flat of the knife so they overlap in smooth layers, finished with clusters of raised white dots at the centres.',
+    holds: 'Quiet, creamy blooms for a gentle, calm tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'cream', hex: '#F3EEE3' },
+      { name: 'peach', hex: '#F2C3A6' },
+      { name: 'apricot', hex: '#EDB592' },
+      { name: 'oat', hex: '#EDE3D2' }
+    ],
+    tags: ['christmas', 'florals', 'calm'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/peach-petal-bauble/front.webp', w: 1180, h: 1180, tight: false, alt: 'Peach Petal Bauble: a cream bauble ornament with three raised peach flowers and white dotted centres' },
+      room:  { src: '/images/art/peach-petal-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Peach Petal Bauble held in a hand in front of a Christmas tree' }
+    }
   }
 ];

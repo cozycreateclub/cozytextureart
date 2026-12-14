@@ -516,4 +516,16 @@
       <image:loc>https://www.cozytextureart.com/images/art/butter-knit-bauble/front.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/shoreline-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/shoreline-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/peach-petal-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/peach-petal-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
