@@ -1,0 +1,19 @@
+{
+ "wall": [
+  0,
+  0,
+  1600,
+  620
+ ],
+ "hang_x": 690,
+ "furniture_top": 627,
+ "px_per_cm": 6.5,
+ "light": "left",
+ "floor_y": 1000,
+ "wall_rgb": [
+  236,
+  234,
+  232
+ ],
+ "source": "photo"
+}

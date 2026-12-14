@@ -262,9 +262,9 @@ def pick_scene(art, scenes, avoid):
 
 # ── compositing ──────────────────────────────────────────────────
 
-def zoom_for(size_cm, side, target=380):
+def zoom_for(size_cm, side, target=300):
     """Small canvases look lost on a full sideboard: frame closer so the art spans about `target` px."""
-    return max(1.0, min(2.6, target / (max(size_cm) * side['px_per_cm'])))
+    return max(1.0, min(2.2, target / (max(size_cm) * side['px_per_cm'])))
 
 
 def zoomed(scene_img, side, size_cm, z):
