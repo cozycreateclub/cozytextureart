@@ -46,6 +46,38 @@ window.SALE = {
 // index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
 window.SHIPPING = { freeOver: 999, fee: 200 };
 
+// Ornament offers (user, 2026-12-14, for the ornaments ad). Ornaments = hanging baubles and magnets (`canvas`
+// 'ornament' or 'magnet'). Between now and `end` (India time), while `on` is true:
+//   - freeWithPainting: one ornament free for every painting in the order (the cheapest ornaments go free).
+//   - bundle: in India, the ornaments left after that are charged in groups of `size` for `price` (any 4 for ₹ 999);
+//     any left over pay their own price. Abroad the bundle doesn't apply (the free ornament still does).
+// Free delivery (SHIPPING.freeOver) is checked against the total after these savings, so a 4-ornament bundle ships free.
+// window.offerSplit is the one place the maths lives: index.html (cart, Pay button) and api/create-order (the charge)
+// both call it, so the site and the charge always agree. Set `on: false` to switch the offers off.
+window.OFFERS = {
+  on: true,
+  end: '2026-12-31T23:59:59+05:30',
+  freeWithPainting: true,
+  bundle: { size: 4, price: 999 }
+};
+// items: one entry per piece in the order (repeats included); priceOf(item) gives what it costs before offers.
+// Returns { freeN, freeOff, bundleN, bundleOff, off } in rupees, where off = freeOff + bundleOff.
+window.offerSplit = function (items, priceOf, abroad, now) {
+  var O = window.OFFERS, none = {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
+  if (!O || !O.on || (now || Date.now()) >= Date.parse(O.end)) return none;
+  var small = function (p) { return p.canvas === 'ornament' || p.canvas === 'magnet'; };
+  var paintings = items.filter(function (p) { return !small(p); }).length;
+  var orn = items.filter(small).map(priceOf).sort(function (a, b) { return a - b; });
+  var freeN = O.freeWithPainting ? Math.min(paintings, orn.length) : 0;
+  var freeOff = orn.slice(0, freeN).reduce(function (a, n) { return a + n; }, 0);
+  var rest = orn.slice(freeN).sort(function (a, b) { return b - a; }), B = O.bundle, bundleN = 0, bundleOff = 0;
+  if (!abroad && B && B.size > 1 && B.price > 0) for (var i = 0; i + B.size <= rest.length; i += B.size) {
+    var g = rest.slice(i, i + B.size).reduce(function (a, n) { return a + n; }, 0);
+    if (g > B.price) { bundleN++; bundleOff += g - B.price; }
+  }
+  return {freeN: freeN, freeOff: freeOff, bundleN: bundleN, bundleOff: bundleOff, off: freeOff + bundleOff};
+};
+
 // International orders (user, 2026-12-13). Visitors outside India see prices in their own currency:
 // each piece costs `markup` × its India price, turned into US dollars at `usdInr` and rounded to a tidy price
 // ($9, $24, $59, $99, $159, $289…), then converted from dollars for other currencies at today's rate.
@@ -69,6 +101,10 @@ window.ART_ROOMS = [
     text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
     tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
+  // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
+  { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
+    text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Two of each design.',
+    tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
     tags: ['florals', 'botanical'], cover: 'mint-garden' },

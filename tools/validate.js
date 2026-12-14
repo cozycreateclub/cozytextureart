@@ -61,6 +61,7 @@ console.log(`${ARTWORKS.length} pieces (${ARTWORKS.filter(a => a.hidden).length}
 for (const r of ART_ROOMS) {
   const shown = ARTWORKS.filter(a => !a.hidden);
   const n = r.maxPrice ? shown.filter(a => a.status !== 'sold' && a.price < r.maxPrice).length
+    : r.canvas ? shown.filter(a => r.canvas.includes(a.canvas) && a.status !== 'sold').length
     : shown.filter(a => a.tags.some(t => r.tags.includes(t))).length;
   console.log(`  ${r.name.padEnd(24)} ${String(n).padStart(3)}${n ? '' : '  (hidden: no pieces)'}`);
 }

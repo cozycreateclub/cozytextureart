@@ -69,4 +69,9 @@ async function razorpay(method, route, k, payload) {
   return {status: r.status, data: j};
 }
 
-module.exports = {keys, catalogue, sale, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};
+// Ornament offers (window.OFFERS / window.offerSplit in data/artworks.js, the same function the site uses).
+function offers(items, priceOf, abroad) {
+  const d = data(); return d.offerSplit ? d.offerSplit(items, priceOf, abroad) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
+}
+
+module.exports = {keys, catalogue, sale, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};
