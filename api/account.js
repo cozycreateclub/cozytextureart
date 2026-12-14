@@ -71,6 +71,8 @@ module.exports = async (req, res) => {
       const u = (await A.getUser(email)) || await A.ensureUser(email);
       Object.assign(u, p, {updated: new Date().toISOString()});
       await setJSON('user:' + email, u);
+      // Phone login then offers this account for this number (it isn't proven until an SMS code is used).
+      if (p.phone) await cmd('SET', 'phint:' + p.phone, email);
       return send(res, 200, {user: A.publicUser(u)});
     }
     if (b.action === 'wishlist') {
@@ -80,7 +82,9 @@ module.exports = async (req, res) => {
       return send(res, 200, {wishlist: slugs});
     }
     if (b.action === 'delete') {
-      await cmd('DEL', 'user:' + email, 'wish:' + email, 'orders:' + email);
+      const u = await A.getUser(email), ph = u && A.normPhone(u.phone), gone = ['user:' + email, 'wish:' + email, 'orders:' + email];
+      if (ph) for (const k of ['phone:' + ph, 'phint:' + ph]) if ((await cmd('GET', k)) === email) gone.push(k);
+      await cmd('DEL', ...gone);
       await A.endSession(req, res);
       return send(res, 200, {ok: true});
     }

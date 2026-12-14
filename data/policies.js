@@ -54,6 +54,7 @@ window.POLICIES = [
       { h: 'Services that help run the site', list: [
         'Vercel hosts the website.',
         'Upstash (through Vercel) stores account details, wishlists and login sessions. A login cookie keeps you signed in for up to 60 days; it is used for nothing else.',
+        'If you log in with your mobile number, 2Factor (an Indian SMS service) receives the number only to text you the login code. Your number is then linked to your account, so it can be used to log in next time.',
         'Google, only if you choose "Continue with Google", confirms who you are under its own privacy policy. Login codes are sent from the studio\'s Gmail.',
         'FormSubmit and Web3Forms deliver enquiry messages to the studio\'s email.',
         'Meta (Facebook and Instagram) receives visit information through the Meta Pixel, which uses cookies. You can limit ad tracking in your Facebook or Instagram ad settings, or block cookies in your browser.',

@@ -4,6 +4,10 @@
 //   wish:<email>        ["slug", ...]                                                   the wishlist
 //   sess:<sha256(tok)>  "<email>", expires after SESSION_DAYS                           the cookie holds tok only
 //   code:<email>        {h: sha256(email|code), tries}, expires after 10 minutes        email login codes
+//   pcode:<phone>       {h: sha256(phone|code), tries}, expires after 10 minutes        SMS login codes (phone = 10 digits)
+//   phone:<phone>       "<email>"   a number proven by an SMS code, linked to that account (phone login goes straight in)
+//   phint:<phone>       "<email>"   a number typed into account details (not proven): phone login offers that account
+//   pticket:<sha(t)>    {phone, cand}, 15 minutes: a proven number waiting to be linked to an email
 //   rl:<what>:<who>     counters for rate limits
 //   orders:<email>      cached order list from Razorpay, 10 minutes
 const crypto = require('crypto');
@@ -12,6 +16,14 @@ const {cmd, getJSON, setJSON, isLocal} = require('./_store');
 const COOKIE = 'cozy_sess', SESSION_DAYS = 60;
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const normEmail = e => String(e || '').trim().toLowerCase();
+// A 10-digit Indian mobile (6-9 first), from +91 / 0 / spaced forms; '' if it isn't one.
+function normPhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : '';
+}
+// pr•••@gmail.com: enough for someone to recognise their own email, not enough to learn a stranger's.
+const maskEmail = e => { const [u, d] = String(e).split('@'); return (u.length <= 2 ? u[0] : u.slice(0, 2)) + '•••@' + d; };
 const okEmail = e => /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(e) && e.length <= 254;
 
 function cookies(req) {
@@ -67,4 +79,4 @@ async function underLimit(what, who, max, windowSec) {
 const jsonPost = req => /application\/json/i.test(req.headers['content-type'] || '');
 const clientIp = req => String(req.headers['x-forwarded-for'] || req.socket && req.socket.remoteAddress || '').split(',')[0].trim() || 'unknown';
 
-module.exports = {sha, normEmail, okEmail, startSession, endSession, sessionEmail, getUser, ensureUser, publicUser, PROFILE, underLimit, jsonPost, clientIp};
+module.exports = {sha, normEmail, normPhone, maskEmail, okEmail, startSession, endSession, sessionEmail, getUser, ensureUser, publicUser, PROFILE, underLimit, jsonPost, clientIp};

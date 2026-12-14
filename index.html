@@ -300,7 +300,7 @@ const buyable = p => !!(p && p.status === 'available' && priceOf(p));
 const WISH_KEY = 'cozy-wish';
 const loadWish = () => { try { const a = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))] : []; } catch (e) { return []; } };
 const saveWish = w => { try { localStorage.setItem(WISH_KEY, JSON.stringify(w)); } catch (e) {} };
-const ACCT0 = {step:'email', email:'', code:'', busy:false, err:'', note:''};
+const ACCT0 = {step:'email', mode:'', email:'', phone:'', code:'', ticket:'', match:'', busy:false, err:'', note:''};
 // Fills blank delivery fields from the account (never overwrites what the buyer already typed).
 const fillBuyer = (b, u) => { if (!u) return b; const o = {...b}; ['name','email','phone','address','city','pincode'].forEach(k => { if (!(o[k]||'').trim() && u[k]) o[k] = u[k]; }); return o; };
 const scripts = {};
@@ -1689,8 +1689,31 @@ class App extends React.Component {
     const A=this.state.acct, code=(A.code||'').replace(/\D/g,'');
     if (code.length!==6) return this.setState({acct:{...A, err:'The code has 6 digits'}});
     this.setState({acct:{...A, busy:true, err:''}});
-    try { const r=await callApi('/api/auth',{action:'verify',email:A.email.trim(),code}); trackPH('logged in',{method:'email'}); this.loggedIn(r.user); }
+    try { const r=await callApi('/api/auth',{action:'verify',email:A.email.trim(),code,ticket:A.ticket||undefined}); trackPH('logged in',{method:A.ticket?'phone':'email', linked:!!r.linked}); this.loggedIn(r.user); }
     catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  async sendPhoneCode(again) {
+    const A=this.state.acct, d=(A.phone||'').replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,'');
+    if (!/^[6-9]\d{9}$/.test(d)) return this.setState({acct:{...A, err:'Please enter a 10-digit mobile number'}});
+    this.setState({acct:{...A, busy:true, err:'', note:''}});
+    try { await callApi('/api/auth',{action:'phone-send',phone:d}); trackPH('phone code sent',{again:!!again});
+      this.setState({acct:{...this.state.acct, phone:d, step:'pcode', code:'', busy:false, note:again?'A new code is on its way.':''}}); }
+    catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  async verifyPhoneCode() {
+    const A=this.state.acct, code=(A.code||'').replace(/\D/g,'');
+    if (code.length!==6) return this.setState({acct:{...A, err:'The code has 6 digits'}});
+    this.setState({acct:{...A, busy:true, err:''}});
+    try { const r=await callApi('/api/auth',{action:'phone-verify',phone:A.phone,code});
+      if (r.user) { trackPH('logged in',{method:'phone'}); return this.loggedIn(r.user); }
+      this.setState({acct:{...ACCT0, mode:'phone', phone:A.phone, ticket:r.ticket, match:r.match||'', step:r.match?'match':'email',
+        note:r.match?'':'Your number is confirmed. Add your email once, so your orders, wishlist and order emails stay in one account.'}}); }
+    catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
+  }
+  async confirmPhoneMatch() {
+    const A=this.state.acct; this.setState({acct:{...A, busy:true, err:''}});
+    try { const r=await callApi('/api/auth',{action:'phone-confirm',ticket:A.ticket}); trackPH('logged in',{method:'phone', linked:true}); this.loggedIn(r.user); }
+    catch (e) { this.setState({acct:{...ACCT0, mode:'phone', phone:A.phone, step:'phone', err:e.message}}); }
   }
   async googleLogin(credential) {
     this.setState({acct:{...this.state.acct, busy:true, err:''}});
@@ -1738,17 +1761,41 @@ class App extends React.Component {
   }
 
   loginBox(m) {
-    const st=this.state, A=st.acct, auth=st.auth;
+    const st=this.state, auth=st.auth;
+    let A=st.acct; const mode=A.mode||(auth&&auth.phone?'phone':'email');
+    if (!A.mode && !A.ticket && A.step==='email' && mode==='phone') A={...A, mode, step:'phone'};
     const setA=(k,v)=>this.setState({acct:{...this.state.acct,[k]:v,err:''}});
     const btn=(label,fn)=>html`<button onClick=${fn} disabled=${A.busy} className="hov-dark" style="${BTN_DARK};opacity:${A.busy?.6:1}">${A.busy?'One moment…':label}</button>`;
     return html`<div style="width:min(440px,100%);margin:0 auto;display:flex;flex-direction:column;gap:22px">
       <div style="display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center">
         ${eyebrow('Your account')}
         <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,5vw,56px);line-height:1.02">Log in or <span style="font-style:italic">sign up.</span></h1>
-        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A5149">See your orders, keep a wishlist on every device, and check out faster. No password: we email you a code.</p>
+        <p style="margin:0;font-size:15px;line-height:1.65;color:#5A5149">See your orders, keep a wishlist on every device, and check out faster. No password: ${auth&&auth.phone?'we text or email you a code':'we email you a code'}.</p>
       </div>
       ${A.note && html`<p role="status" style="margin:0;padding:12px 14px;background:#EFEAE2;font-size:14px;color:#4A433C">${A.note}</p>`}
-      ${A.step==='email' ? html`<form onSubmit=${e=>{ e.preventDefault(); this.sendCode(false); }} style="display:flex;flex-direction:column;gap:16px">
+      ${!A.ticket && (A.step==='email'||A.step==='phone') && auth&&auth.phone && html`<div role="tablist" style="display:flex;gap:8px;justify-content:center">
+        ${[['phone','Mobile number'],['email','Email']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${mode===k} onClick=${()=>this.setState({acct:{...ACCT0, mode:k, step:k, email:A.email, phone:A.phone}})}
+          style="padding:9px 18px;border-radius:999px;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:${INK};background:${mode===k?'#E9E1D5':'transparent'};border:1px solid ${mode===k?INK:'rgba(43,38,34,.25)'}">${l}</button>`)}
+      </div>`}
+      ${A.step==='phone' ? html`<form onSubmit=${e=>{ e.preventDefault(); this.sendPhoneCode(false); }} style="display:flex;flex-direction:column;gap:16px">
+          ${field('Mobile number',html`<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:17px;color:#5A5149">+91</span><input type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="14" value=${A.phone} onInput=${e=>setA('phone',e.target.value)} style="${FIELD};flex:1" /></div>`)}
+          ${btn('Text me a code',()=>{})}
+        </form>`
+      : A.step==='pcode' ? html`<form onSubmit=${e=>{ e.preventDefault(); this.verifyPhoneCode(); }} style="display:flex;flex-direction:column;gap:16px">
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#4A433C">We texted a 6-digit code to <strong>+91 ${A.phone}</strong>. It works for 10 minutes.</p>
+          ${field('Code',html`<input autocomplete="one-time-code" inputmode="numeric" maxlength="6" value=${A.code} onInput=${e=>setA('code',e.target.value.replace(/\D/g,'').slice(0,6))} style="${FIELD};font-size:24px;letter-spacing:.4em" />`)}
+          ${btn('Log in',()=>{})}
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px">
+            <span onClick=${()=>this.setState({acct:{...ACCT0, mode:'phone', step:'phone', phone:A.phone}})} className="hov-ul" style="cursor:pointer;color:#5A5149">Use a different number</span>
+            <span onClick=${()=>this.sendPhoneCode(true)} className="hov-ul" style="cursor:pointer;color:#5A5149">Send a new code</span>
+          </div>
+        </form>`
+      : A.step==='match' ? html`<div style="display:flex;flex-direction:column;gap:16px">
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#4A433C">Your number is confirmed. It's saved on an account with the email <strong>${A.match}</strong>. Is that you?</p>
+          ${btn("Yes, that's me",()=>this.confirmPhoneMatch())}
+          <button onClick=${()=>this.setState({acct:{...this.state.acct, step:'email', match:'', note:'Add your email once, so your orders, wishlist and order emails stay in one account.'}})} style="${BTN_LINE}">No, use another email</button>
+        </div>`
+      : A.step==='email' ? html`<form onSubmit=${e=>{ e.preventDefault(); this.sendCode(false); }} style="display:flex;flex-direction:column;gap:16px">
           ${field('Email',html`<input type="email" autocomplete="email" inputmode="email" value=${A.email} onInput=${e=>setA('email',e.target.value)} style=${FIELD} />`)}
           ${btn('Email me a code',()=>{})}
         </form>`
@@ -1757,7 +1804,7 @@ class App extends React.Component {
           ${field('Code',html`<input autocomplete="one-time-code" inputmode="numeric" maxlength="6" value=${A.code} onInput=${e=>setA('code',e.target.value.replace(/\D/g,'').slice(0,6))} style="${FIELD};font-size:24px;letter-spacing:.4em" />`)}
           ${btn('Log in',()=>{})}
           <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px">
-            <span onClick=${()=>this.setState({acct:{...ACCT0, email:A.email}})} className="hov-ul" style="cursor:pointer;color:#5A5149">Use a different email</span>
+            <span onClick=${()=>this.setState({acct:{...this.state.acct, step:'email', code:'', err:'', note:''}})} className="hov-ul" style="cursor:pointer;color:#5A5149">Use a different email</span>
             <span onClick=${()=>this.sendCode(true)} className="hov-ul" style="cursor:pointer;color:#5A5149">Send a new code</span>
           </div>
         </form>`}
