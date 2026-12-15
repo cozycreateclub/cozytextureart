@@ -320,6 +320,8 @@ const isOrnament = p => !!p && (p.canvas === 'ornament' || p.canvas === 'magnet'
 const offerOf = list => window.offerSplit ? window.offerSplit(list, priceNow, intl()) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
 // What the pieces cost after the sale and the ornament offers (before shipping).
 const orderTotal = list => sumPrice(list) - offerOf(list).off;
+// Newest first, baubles before magnets on the same day: the /ornaments page and the home row.
+const ORNAMENTS_NEW = () => ORNAMENTS().slice().sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')) || (a.canvas==='ornament'?-1:1)-(b.canvas==='ornament'?-1:1));
 const ORNAMENTS = () => PIECES.filter(p => isOrnament(p) && p.status === 'available' && p.price);
 // One line on what the offers mean for this piece (painting page, buy bar, ornament cards); '' when off.
 const offerLine = p => !offersOn() || !p || p.status !== 'available' ? ''
@@ -710,10 +712,10 @@ class App extends React.Component {
   // /ornaments (user, 2026-12-14): landing page for the ornaments ad. Every available bauble and magnet, newest first,
   // each with its price, stock and a quick Add to cart; the offers sit in a band at the top. New ornaments in
   // data/artworks.js appear here on their own. Query strings (utm_*) stay in the URL for Meta and PostHog.
-  ornamentsPage(m) {
-    const st=this.state, list=ORNAMENTS().slice().sort((a,b)=>String(b.added||'').localeCompare(String(a.added||'')) || (a.canvas==='ornament'?-1:1)-(b.canvas==='ornament'?-1:1));
-    const card=p=>{ const nIn=countIn(st.cart,p.slug), left=stockOf(p)-nIn, can=this.payOn()&&buyable(p);
-      return html`<div key=${p.slug} style="display:flex;flex-direction:column;gap:8px;min-width:0">
+  // One ornament card (photo, heart, name, price, stock, Add to cart): the /ornaments page and the home ornaments row.
+  ornCard(p, m) {
+    const st=this.state, nIn=countIn(st.cart,p.slug), left=stockOf(p)-nIn, can=this.payOn()&&buyable(p);
+    return html`<div key=${p.slug} style="display:flex;flex-direction:column;gap:8px;min-width:0">
         <div style="position:relative">
           ${this.link('/art/'+p.slug,html`<div style="aspect-ratio:1/1;overflow:hidden;background:#EFEAE2">${photo(p,{az:230,small:true,shadow:false,eager:true})}</div>`)}
           <div style="position:absolute;top:6px;right:6px">${this.heart(p,true)}</div>
@@ -723,7 +725,11 @@ class App extends React.Component {
         ${can && (left>0
           ? html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style="${BTN_DARK};padding:11px 6px;font-size:10.5px;letter-spacing:.18em">Add to cart</button>`
           : this.link('/cart','View cart',`${BTN_LINE};padding:10px 6px;font-size:10.5px;letter-spacing:.18em;display:block;text-align:center`))}
-      </div>`; };
+      </div>`;
+  }
+
+  ornamentsPage(m) {
+    const st=this.state, list=ORNAMENTS_NEW(), card=p=>this.ornCard(p,m);
     const band=offersOn() && offerBanner();
     return html`<section data-screen-label="05b Ornaments" style="${SECT};padding-top:${m?14:36}px;padding-bottom:90px;display:flex;flex-direction:column;gap:${m?14:24}px">
       ${band && html`<div style="background:${SALE_RED};color:#fff;text-align:center;padding:${m?'10px 12px':'12px 16px'};font-size:${m?12.5:14}px;font-weight:600;letter-spacing:.04em;line-height:1.45">🎁 ${band}</div>`}
@@ -1219,6 +1225,19 @@ class App extends React.Component {
         </div>`)}
       </div>
     </section>`}
+
+    ${(()=>{ const orn=ORNAMENTS_NEW(); if (!orn.length) return null;
+      const show=orn.slice(0, m?4:(st.vw<1000?3:4)), band=offersOn() && offerBanner();
+      return html`<section data-screen-label="01b Ornaments" style="${SECT};background:#F0EBE3;padding-top:${m?64:96}px;padding-bottom:${m?64:96}px;display:flex;flex-direction:column;align-items:center;gap:${m?26:40}px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+          ${eyebrow('Christmas ornaments')}
+          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,5vw,64px);line-height:1">Small enough to gift. <span style="font-style:italic">Made to hang.</span></h2>
+          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles sculpted by hand in texture paste, 7.5 cm across. Two of each design.</p>
+          ${band && html`<p style="margin:0;font-size:14px;font-weight:600;line-height:1.5;color:${SALE_RED}">🎁 ${band}</p>`}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(${show.length<4&&!m?show.length:m?2:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};width:100%;max-width:${m?'100%':'1080px'}">${show.map(p=>this.ornCard(p,m))}</div>
+        ${this.link('/ornaments',`See all ${orn.length} ornaments →`,TEXT_LINK)}
+      </section>`; })()}
 
     ${featuredRow.length>0 && html`<section data-screen-label="01c Featured" style="${SECT};padding-top:${SHOW_COMPARE?60:110}px;padding-bottom:110px;display:flex;flex-direction:column;align-items:center;gap:64px">
       ${eyebrow('Featured pieces')}
