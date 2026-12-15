@@ -6,7 +6,7 @@
 // The buyer's delivery details ride along as order notes, so they show in the Razorpay dashboard next to the payment.
 // GET returns { enabled, mode } so the site knows whether to show Buy now (test keys stay hidden from visitors);
 // GET ?mailcheck also reports whether the order-email Gmail sign-in works.
-const {keys, catalogue, sale, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, sale, saleOff, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay} = require('./_razorpay');
 const {mailStatus} = require('./_mail');
 
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -47,10 +47,11 @@ module.exports = async (req, res) => {
     sold: sold.map(p => p.slug)
   });
   const s = sale(), off = s ? s.off : 0;
-  const cents = items.map(p => Math.round((abroad ? intlPrice(p.price, off) : salePrice(p.price, off)) * 100));
+  const unit = p => abroad ? intlPrice(p.price, saleOff(p, s)) : salePrice(p.price, saleOff(p, s));
+  const cents = items.map(p => Math.round(unit(p) * 100));
+  const saleUsed = items.some(p => saleOff(p, s)) ? off : 0;   // ornament-only orders get no sale note
   if (cents.some(c => !Number.isInteger(c) || c < 100)) return send(res, 400, {error: 'One of these paintings has no price yet'});
   // Ornament offers (free ornament with a painting; any 4 ornaments for ₹ 999 in India) come off before shipping.
-  const unit = p => abroad ? intlPrice(p.price, off) : salePrice(p.price, off);
   const deal = offers(items, unit, abroad);
   const itemsCents = cents.reduce((a, c) => a + c, 0) - Math.round(deal.off * 100), total = itemsCents / 100;
   if (itemsCents < 100) return send(res, 400, {error: 'Please add a piece to pay for'});
@@ -86,7 +87,7 @@ module.exports = async (req, res) => {
     notes: {
       // slug holds every painting, comma-separated; verify-payment reads it back to list them in the emails.
       painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total + ship), items: String(items.length), shipping_inr: String(ship),
-      ...(off ? {sale_off: String(off)} : {}),
+      ...(saleUsed ? {sale_off: String(saleUsed)} : {}),
       ...(deal.off ? {offer: clip([deal.freeN ? `${deal.freeN} free ornament${deal.freeN > 1 ? 's' : ''} -${deal.freeOff}` : '', deal.bundleN ? `${deal.bundleN} × any-4 bundle -${deal.bundleOff}` : ''].filter(Boolean).join(', '), 255), offer_inr: String(deal.off)} : {}), ...(giftName ? {gift: giftName} : {}),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),
       address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20),
@@ -95,5 +96,5 @@ module.exports = async (req, res) => {
   });
   if (status === 401) return send(res, 401, {error: 'Payment keys were rejected'});
   if (status >= 300 || !data.id) return send(res, 500, {error: (data.error && data.error.description) || 'Could not start the payment'});
-  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: items.length > 1 ? `${items.length} pieces` : items[0].title, gift: giftName || null, sale_off: off, shipping: ship, offer_off: deal.off});
+  return send(res, 200, {order_id: data.id, amount: data.amount, currency: data.currency, key_id: k.id, title: items.length > 1 ? `${items.length} pieces` : items[0].title, gift: giftName || null, sale_off: saleUsed, shipping: ship, offer_off: deal.off});
 };

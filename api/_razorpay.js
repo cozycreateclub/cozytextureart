@@ -15,6 +15,8 @@ function data() {
   return win;
 }
 function catalogue() { return data().ARTWORKS || []; }
+// Canvases the sale leaves at full price (SALE.exclude), whether or not a sale is running now.
+const saleExclude = () => (data().SALE || {}).exclude || [];
 
 // The sale running right now (window.SALE in data/artworks.js, between its start and end), or null.
 // salePrice rounds the same way as priceNow in index.html, so the site and the charge always match.
@@ -22,6 +24,8 @@ function sale(now = Date.now()) {
   const s = data().SALE;
   return s && s.off > 0 && now >= Date.parse(s.start) && now < Date.parse(s.end) ? s : null;
 }
+// The sale percent for one piece: 0 when there's no sale or its canvas is excluded (SALE.exclude).
+const saleOff = (p, s) => s && !(s.exclude || []).includes(p.canvas) ? s.off : 0;
 const salePrice = (price, off) => off ? Math.round(Number(price) * (100 - off) / 100) : Number(price);
 // Shipping fee for an order whose items come to `total` rupees (window.SHIPPING; same rule as shipFee in index.html).
 function shipFee(total) {
@@ -74,4 +78,4 @@ function offers(items, priceOf, abroad) {
   const d = data(); return d.offerSplit ? d.offerSplit(items, priceOf, abroad) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
 }
 
-module.exports = {keys, catalogue, sale, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};
+module.exports = {keys, catalogue, saleExclude, sale, saleOff, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};

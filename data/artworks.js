@@ -35,12 +35,17 @@ window.TAGS = {
 // site and at checkout (api/create-order reads this same object, so the server charges the sale price). Orders whose
 // sale total reaches `freeMagnetOver` get one Christmas magnet free: the buyer picks it at checkout, or "Surprise me".
 // Outside the dates the site shows normal prices again on its own. Set `off: 0` to switch the sale off early.
+// Christmas sale 2 (user, 2026-12-15: "Yes, 20% till 24 Dec"): paintings only. `exclude` lists canvases that keep
+// their normal price (ornaments and magnets keep ₹ 299 and the "any 4 for ₹ 999" offer). `what` names what's on sale
+// in the bar and banner. freeMagnetOver is 0: the free ornament with every painting (OFFERS) is the one gift rule.
 window.SALE = {
   name: 'Christmas sale',
-  off: 30,
-  start: '2026-12-01T00:00:00+05:30',
-  end: '2026-12-04T23:59:59+05:30',
-  freeMagnetOver: 2499
+  off: 20,
+  start: '2026-12-15T00:00:00+05:30',
+  end: '2026-12-24T23:59:59+05:30',
+  exclude: ['ornament', 'magnet'],
+  what: 'every painting',
+  freeMagnetOver: 0
 };
 // Shipping within India (user, 2026-12-13): free when the order total reaches freeOver, otherwise a flat fee.
 // index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
@@ -99,7 +104,7 @@ window.ART_ROOMS = [
     tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with ornaments and magnets from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
-    tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, 30% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
+    tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
   { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
