@@ -531,4 +531,40 @@
       <image:loc>https://www.cozytextureart.com/images/art/peach-petal-bauble/front.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/holly-sprig-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/holly-sprig-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/rose-blossom-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/rose-blossom-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/holly-scales-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/holly-scales-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/pearl-ridge-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/pearl-ridge-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/lemon-lagoon-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/lemon-lagoon-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/rosy-meadow-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/rosy-meadow-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
