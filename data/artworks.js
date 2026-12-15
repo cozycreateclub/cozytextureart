@@ -2681,5 +2681,191 @@ window.ARTWORKS = [
       front: { src: '/images/art/peach-petal-bauble/front.webp', w: 1180, h: 1180, tight: false, alt: 'Peach Petal Bauble: a cream bauble ornament with three raised peach flowers and white dotted centres' },
       room:  { src: '/images/art/peach-petal-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Peach Petal Bauble held in a hand in front of a Christmas tree' }
     }
+  },
+  {
+    slug: 'holly-sprig-bauble',
+    title: 'Holly Sprig Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'Little sprigs scattered over a white bauble ornament: each leaf pressed in green with the tip of the knife so it holds a raised rim, with tiny coral berries dotted on by hand.',
+    holds: 'A sprinkle of holly and berries, the most Christmassy of the lot.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'cream', hex: '#F3EEE6' },
+      { name: 'pistachio', hex: '#B9DA8E' },
+      { name: 'coral', hex: '#F28473' },
+      { name: 'sage', hex: '#C9D8C1' }
+    ],
+    tags: ['christmas', 'florals', 'calm'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/holly-sprig-bauble/front.webp', w: 1180, h: 1180, tight: false, alt: 'Holly Sprig Bauble: a white bauble ornament scattered with raised green leaf sprigs and coral berries' },
+      room:  { src: '/images/art/holly-sprig-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Holly Sprig Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'rose-blossom-bauble',
+    title: 'Rose Blossom Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'One big five-petal flower on a pink bauble ornament: thick white petals pulled in with the knife so each keeps its ridges, a raised butter-yellow centre and pistachio leaves around the top.',
+    holds: 'A single bold bloom, bright and happy.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'bubblegum', hex: '#F4A7BC' },
+      { name: 'cream', hex: '#F6EFE3' },
+      { name: 'pistachio', hex: '#C3DE97' },
+      { name: 'lemon', hex: '#F5E69B' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/rose-blossom-bauble/front.webp', w: 1460, h: 1460, tight: false, alt: 'Rose Blossom Bauble: a pink bauble ornament with one raised white five-petal flower and green leaves' },
+      room:  { src: '/images/art/rose-blossom-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Rose Blossom Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'holly-scales-bauble',
+    title: 'Holly Scales Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'Rows of rounded scales pressed in with the knife, in three soft greens, with a few coral scales tucked in between so they read like berries on a tree.',
+    holds: 'Fresh greens with a flush of coral, for a cheerful tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'pistachio', hex: '#D2E5A6' },
+      { name: 'mint', hex: '#BFE3B0' },
+      { name: 'coral', hex: '#F28779' },
+      { name: 'sage', hex: '#C9D8C1' }
+    ],
+    tags: ['christmas', 'geometric', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/holly-scales-bauble/front.webp', w: 1260, h: 1260, tight: false, alt: 'Holly Scales Bauble: a bauble ornament covered in raised green and coral scales' },
+      room:  { src: '/images/art/holly-scales-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Holly Scales Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'pearl-ridge-bauble',
+    title: 'Pearl Ridge Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'White texture paste with a soft pearl sheen: the top left loose and knife-marked, the bottom combed into even raised ridges that catch the light.',
+    holds: 'Quiet and shimmery, for a white and silver tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'neutral',
+    style: 'ornaments',
+    palette: [
+      { name: 'pearl', hex: '#ECE8E1' },
+      { name: 'oat', hex: '#EDE3D2' },
+      { name: 'mist', hex: '#DDE7EC' },
+      { name: 'taupe', hex: '#D7CBBB' }
+    ],
+    tags: ['christmas', 'calm'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/pearl-ridge-bauble/front.webp', w: 1180, h: 1180, tight: false, alt: 'Pearl Ridge Bauble: a pearly white bauble ornament with combed raised ridges across the bottom' },
+      room:  { src: '/images/art/pearl-ridge-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Pearl Ridge Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'lemon-lagoon-bauble',
+    title: 'Lemon Lagoon Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'Rows of rounded scales pressed in with the knife, alternating lemon yellow with three shades of aqua, so the bauble looks like sunlight on water.',
+    holds: 'Sunny and bright, a little holiday by the sea.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'lemon', hex: '#F7DA4C' },
+      { name: 'aqua', hex: '#AFE1DB' },
+      { name: 'seafoam', hex: '#7FD3C6' },
+      { name: 'cream', hex: '#F6EFE3' }
+    ],
+    tags: ['christmas', 'seascape', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/lemon-lagoon-bauble/front.webp', w: 1300, h: 1300, tight: false, alt: 'Lemon Lagoon Bauble: a bauble ornament covered in raised lemon yellow and aqua scales' },
+      room:  { src: '/images/art/lemon-lagoon-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Lemon Lagoon Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'rosy-meadow-bauble',
+    title: 'Rosy Meadow Bauble',
+    year: 2026,
+    added: '2026-12-15',
+    price: 299,
+    stock: 2,
+    concept: 'Tall meadow stems on a pink bauble ornament: fine green stalks with knife-pressed blush petals and spires of tiny raised white dots.',
+    holds: 'A soft little meadow, sweet on any tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'bubblegum', hex: '#F4A9BE' },
+      { name: 'blush', hex: '#EFC6C6' },
+      { name: 'cream', hex: '#F6EFE3' },
+      { name: 'pistachio', hex: '#C9E3A3' }
+    ],
+    tags: ['christmas', 'florals', 'calm'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/rosy-meadow-bauble/front.webp', w: 1230, h: 1230, tight: false, alt: 'Rosy Meadow Bauble: a pink bauble ornament with raised blush and white meadow flowers on green stems' },
+      room:  { src: '/images/art/rosy-meadow-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Rosy Meadow Bauble held in a hand in front of a Christmas tree' }
+    }
   }
 ];
