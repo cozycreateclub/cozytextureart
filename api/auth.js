@@ -22,7 +22,11 @@ const A = require('./_auth');
 
 const googleId = () => (process.env.GOOGLE_CLIENT_ID || '').trim() || null;
 const CODE_TTL = 600, CODE_TRIES = 5, TICKET_TTL = 900, SMS_PER_DAY = 300;
-const phoneOn = () => !!smsKey() || isLocal();
+// Phone login is switched off (user, 2026-12-15): 2Factor's SMS fails until her DLT template is approved, and it
+// stopped falling back to voice calls. Set PHONE_LOGIN back to true once codes arrive reliably; the login screen then
+// shows the Mobile number tab again (GET /api/auth reports phone: true) and phone-send works.
+const PHONE_LOGIN = false;
+const phoneOn = () => PHONE_LOGIN && (!!smsKey() || isLocal());
 
 // Checks a stored code record; returns null when right, else the error to show (and counts the wrong try).
 async function checkCode(key, subject, code, what) {
