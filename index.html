@@ -721,7 +721,7 @@ class App extends React.Component {
           <div style="position:absolute;top:6px;right:6px">${this.heart(p,true)}</div>
         </div>
         ${this.link('/art/'+p.slug,p.title,`font-size:${m?11:12}px;letter-spacing:.16em;text-transform:uppercase;color:${INK};line-height:1.35`)}
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px"><span>${priceOf(p)}</span><span style="color:#8E5A55;font-size:12px">${stockOf(p)>1?(left>0?`Only ${left} left`:'In your cart'):''}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px"><span>${priceOf(p)}</span><span style="color:#8E5A55;font-size:12px">${left>0?`Only ${left} left`:'In your cart'}</span></div>
         ${can && (left>0
           ? html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style="${BTN_DARK};padding:11px 6px;font-size:10.5px;letter-spacing:.18em">Add to cart</button>`
           : this.link('/cart','View cart',`${BTN_LINE};padding:10px 6px;font-size:10.5px;letter-spacing:.18em;display:block;text-align:center`))}
@@ -737,10 +737,10 @@ class App extends React.Component {
         <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:${m?'30px':'clamp(44px,5vw,72px)'};line-height:1">Christmas <span style="font-style:italic">ornaments</span></h1>
         <span style="font-size:${m?11:12}px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067;white-space:nowrap">${list.length} designs · 7.5 cm</span>
       </div>
-      ${!m && html`<p style="margin:0 auto;max-width:560px;text-align:center;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles and round fridge magnets, sculpted by hand in texture paste. I make two of each design.</p>`}
+      ${!m && html`<p style="margin:0 auto;max-width:560px;text-align:center;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles and round fridge magnets, sculpted by hand in texture paste. I make only one or two of each design.</p>`}
       ${list.length ? html`<div style="display:grid;grid-template-columns:repeat(${m?2:st.vw<1000?3:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};max-width:1200px;width:100%;margin:0 auto">${list.map(card)}</div>`
         : html`<p style="margin:20px auto;max-width:520px;text-align:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;line-height:1.3;color:#5A5149">The ornaments have all found homes for now. More are on the way.</p>`}
-      ${m && html`<p style="margin:8px 0 0;font-size:14px;line-height:1.7;color:#4A433C">Hanging baubles and round fridge magnets, sculpted by hand in texture paste. I make two of each design.</p>`}
+      ${m && html`<p style="margin:8px 0 0;font-size:14px;line-height:1.7;color:#4A433C">Hanging baubles and round fridge magnets, sculpted by hand in texture paste. I make only one or two of each design.</p>`}
       <div style="text-align:center;margin-top:${m?6:20}px">${this.link('/collection/christmas-room','See the Christmas paintings →',TEXT_LINK)}</div>
     </section>`;
   }
@@ -1232,7 +1232,7 @@ class App extends React.Component {
         <div style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
           ${eyebrow('Christmas ornaments')}
           <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,5vw,64px);line-height:1">Small enough to gift. <span style="font-style:italic">Made to hang.</span></h2>
-          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles sculpted by hand in texture paste, 7.5 cm across. Two of each design.</p>
+          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles sculpted by hand in texture paste, 7.5 cm across. Only one or two of each design.</p>
           ${band && html`<p style="margin:0;font-size:14px;font-weight:600;line-height:1.5;color:${SALE_RED}">🎁 ${band}</p>`}
         </div>
         <div style="display:grid;grid-template-columns:repeat(${show.length<4&&!m?show.length:m?2:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};width:100%;max-width:${m?'100%':'1080px'}">${show.map(p=>this.ornCard(p,m))}</div>
@@ -1419,14 +1419,14 @@ class App extends React.Component {
     const toEnquire=()=>{ if(this.enqEl) window.scrollTo({top:this.enqEl.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'}); };
     // Size choice: the original, or the same design made to the buyer's size. A sold original can only be made custom.
     const sold=p.status==='sold';
-    const custom=sold||st.sizeMode==='custom';
+    const custom=sold||(st.sizeMode==='custom'&&!isOrnament(p)); // ornaments come in one size: no custom choice
     const customSize=st.cw&&st.ch?`${st.cw} × ${st.ch} cm`:'';
     const setCustom=on=>this.setState({sizeMode:on?'custom':'original',interest:on?'A custom size':'Buy this piece'});
     const fMsg=st.fMsg || (custom
       ? `Hi, I'd love ${p.title} made in a custom size${customSize?` of ${customSize}`:''}.`
       : `Hi, I'd love to know more about ${p.title}.`);
     const pa=PIECES[(idx-1+PIECES.length)%PIECES.length], na=PIECES[(idx+1)%PIECES.length];
-    const interests=sold?['A custom size','Ask a question']:['Buy this piece','A custom size','Ask a question'];
+    const interests=sold?['A custom size','Ask a question']:isOrnament(p)?['Buy this piece','Ask a question']:['Buy this piece','A custom size','Ask a question'];
     const interest=custom?'A custom size':interests.includes(st.interest)?st.interest:interests[0];
     const onInterest=l=>l==='A custom size'?setCustom(true):l==='Buy this piece'?setCustom(false):this.setState({interest:l});
     // One enquiry, two ways out: FormSubmit, or the visitor's own email app if that fails.
@@ -1542,13 +1542,13 @@ class App extends React.Component {
           ${(p.tags||[]).length>0 && html`<div style="display:flex;flex-wrap:wrap;gap:8px">
             ${p.tags.map(t=>html`<span key=${t}>${this.link('/collection?tag='+encodeURIComponent(t),tagLabel(t),`display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid rgba(43,38,34,.25);font-size:12px;letter-spacing:.06em;color:${INK}`,'hov-ul')}</span>`)}
           </div>`}
-          ${sizeChoice}
+          ${(!isOrnament(p)||sold) && sizeChoice}
           ${canBuy && buyBlock}
           ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
             ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>`}
             <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and shipped in 5–7 days. ${shipNote()}`}</p>
-            <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
+            <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':isOrnament(p)?'A question about this ornament, or gifting a few? Just ask.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
         </div>
       </div>
@@ -1558,7 +1558,7 @@ class App extends React.Component {
       <div style="flex:1 1 300px;max-width:460px;display:flex;flex-direction:column;gap:20px">
         ${eyebrow('Enquire','align-self:flex-start')}
         <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,4vw,56px);line-height:1.02">Ask anything about <span style="font-style:italic">${p.title}.</span></h2>
-        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Every message gets a personal reply, usually within a few hours. Send a photo of your wall if you like, and you'll get an honest answer on whether this piece suits it.</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Every message gets a personal reply, usually within a few hours.${isOrnament(p)?'':" Send a photo of your wall if you like, and you'll get an honest answer on whether this piece suits it."}</p>
         <div style="width:140px;margin-top:10px">${photo(p,{az:230,small:true})}</div>
       </div>
       <div style="flex:1 1 300px;max-width:600px">

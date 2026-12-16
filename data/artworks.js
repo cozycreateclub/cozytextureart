@@ -108,7 +108,7 @@ window.ART_ROOMS = [
     coverImage: '/images/rooms/christmas-room.webp' },
   // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
   { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
-    text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Two of each design.',
+    text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Only one or two of each design.',
     tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
@@ -2871,6 +2871,160 @@ window.ARTWORKS = [
     images: {
       front: { src: '/images/art/rosy-meadow-bauble/front.webp', w: 1230, h: 1230, tight: false, alt: 'Rosy Meadow Bauble: a pink bauble ornament with raised blush and white meadow flowers on green stems' },
       room:  { src: '/images/art/rosy-meadow-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Rosy Meadow Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'rose-garden-bauble',
+    title: 'Rose Garden Bauble',
+    year: 2026,
+    added: '2026-12-16',
+    price: 299,
+    stock: 2,
+    concept: 'A whole garden on one aqua bauble ornament: little swirled roses in pink, butter yellow and lilac, packed close together, with ribbed green leaves around the edge.',
+    holds: 'A handful of roses that never need water.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'aqua', hex: '#9FDDD6' },
+      { name: 'bubblegum', hex: '#F58CA6' },
+      { name: 'butter', hex: '#F9C835' },
+      { name: 'lilac', hex: '#A77BD0' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/rose-garden-bauble/front.webp', w: 1240, h: 1240, tight: false, alt: 'Rose Garden Bauble: an aqua bauble ornament covered in raised pink, yellow and lilac roses with green leaves' },
+      room:  { src: '/images/art/rose-garden-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Rose Garden Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'lilac-dahlia-bauble',
+    title: 'Lilac Dahlia Bauble',
+    year: 2026,
+    added: '2026-12-16',
+    price: 299,
+    stock: 2,
+    concept: 'One full coral-pink dahlia on a lilac bauble ornament: rows of cupped petals built up from the outside in, a raised yellow centre and five green leaves around it.',
+    holds: 'One big bloom, soft lilac behind it.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'lilac', hex: '#CFC4EC' },
+      { name: 'coral', hex: '#F98A92' },
+      { name: 'butter', hex: '#F9C22B' },
+      { name: 'leaf', hex: '#7CCB45' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/lilac-dahlia-bauble/front.webp', w: 1240, h: 1240, tight: false, alt: 'Lilac Dahlia Bauble: a lilac bauble ornament with a raised coral-pink dahlia, yellow centre and green leaves' },
+      room:  { src: '/images/art/lilac-dahlia-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Lilac Dahlia Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'violet-rose-bauble',
+    title: 'Violet Rose Bauble',
+    year: 2026,
+    added: '2026-12-16',
+    price: 299,
+    stock: 2,
+    concept: 'A large violet rose swirled in one thick ribbon on a peach bauble ornament, with small pink and yellow rosebuds and ribbed green leaves around it.',
+    holds: 'A violet rose with its own little bouquet.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'peach', hex: '#F6C3A0' },
+      { name: 'violet', hex: '#B583D3' },
+      { name: 'bubblegum', hex: '#F88D9B' },
+      { name: 'butter', hex: '#FBD91F' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/violet-rose-bauble/front.webp', w: 1240, h: 1240, tight: false, alt: 'Violet Rose Bauble: a peach bauble ornament with a large raised violet rose, pink and yellow rosebuds and green leaves' },
+      room:  { src: '/images/art/violet-rose-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Violet Rose Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'pistachio-rose-bauble',
+    title: 'Pistachio Rose Bauble',
+    year: 2026,
+    added: '2026-12-16',
+    price: 299,
+    stock: 2,
+    concept: 'A large lilac rose swirled in thick ridges on a pistachio bauble ornament, framed by four green leaves, with pink rosebuds above and below and a yellow one on each side.',
+    holds: 'Fresh pistachio and lilac, like spring on the tree.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, over a painted acrylic ground, on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'cool',
+    style: 'ornaments',
+    palette: [
+      { name: 'pistachio', hex: '#D3E6B8' },
+      { name: 'lilac', hex: '#B88AD8' },
+      { name: 'bubblegum', hex: '#F88E9C' },
+      { name: 'butter', hex: '#FBDD22' }
+    ],
+    tags: ['christmas', 'florals', 'calm'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/pistachio-rose-bauble/front.webp', w: 1240, h: 1240, tight: false, alt: 'Pistachio Rose Bauble: a pistachio bauble ornament with a large raised lilac rose, pink and yellow rosebuds and green leaves' },
+      room:  { src: '/images/art/pistachio-rose-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Pistachio Rose Bauble held in a hand in front of a Christmas tree' }
+    }
+  },
+  {
+    slug: 'pink-poinsettia-bauble',
+    title: 'Pink Poinsettia Bauble',
+    year: 2026,
+    added: '2026-12-16',
+    price: 299,
+    stock: 1,
+    concept: 'A pink poinsettia that fills a white bauble ornament: layer on layer of pointed, ridged petals around a swirled yellow centre, with a thick yellow rope border.',
+    holds: 'The Christmas flower, in pink. There is only one.',
+    size: { d: 7.5 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste on a hanging bauble ornament',
+    canvas: 'ornament',
+    shape: 'round',
+    family: 'warm',
+    style: 'ornaments',
+    palette: [
+      { name: 'bubblegum', hex: '#F98FA5' },
+      { name: 'butter', hex: '#FBC91C' },
+      { name: 'cream', hex: '#F1ECE6' }
+    ],
+    tags: ['christmas', 'florals', 'joyful'],
+    suits: ['Living room', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/pink-poinsettia-bauble/front.webp', w: 1290, h: 1290, tight: false, alt: 'Pink Poinsettia Bauble: a white bauble ornament with a raised pink poinsettia, yellow centre and yellow rope border' },
+      room:  { src: '/images/art/pink-poinsettia-bauble/room.webp',  w: 1200, h: 1600, label: 'In hand', alt: 'Pink Poinsettia Bauble held in a hand in front of a Christmas tree' }
     }
   }
 ];

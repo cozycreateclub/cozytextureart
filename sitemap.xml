@@ -567,4 +567,34 @@
       <image:loc>https://www.cozytextureart.com/images/art/rosy-meadow-bauble/front.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/rose-garden-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/rose-garden-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/lilac-dahlia-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/lilac-dahlia-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/violet-rose-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/violet-rose-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/pistachio-rose-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/pistachio-rose-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/pink-poinsettia-bauble</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/pink-poinsettia-bauble/front.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
