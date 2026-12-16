@@ -174,6 +174,7 @@ const copyText = text => {
   if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, old);
   return Promise.resolve(old());
 };
+const MAIL_ICON = () => html`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" style="flex:none"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>`;
 const IG_ICON = () => html`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" style="flex:none"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".7" fill="currentColor"/></svg>`;
 // Display order everywhere (user, 2026-11-24): look-alike pieces (same `style`) hang together so buyers can scan
 // and pick sets. Families with the biggest pieces come first; inside a family, biggest first, then stretched canvas
@@ -491,7 +492,7 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
-    view:'front', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
+    view:'front', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
     hiOpen:false, hiMail:false, enqMail:false, dmNote:null, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:'',region:'',country:REGION.country},
     wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
@@ -557,7 +558,7 @@ class App extends React.Component {
   }
 
   applyRoute() {
-    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
+    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
   }
   go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0); }
   // Real links (so pieces can be opened in a new tab and shared), routed in-page on a plain click.
@@ -718,7 +719,7 @@ class App extends React.Component {
   // Add to cart, so buying is on the first screen. PostHog showed only ~1 in 7 phone visitors scrolled down to the price.
   barOn(m) {
     const st=this.state, p=m&&st.screen==='detail'&&bySlug(st.slug);
-    return !!(p && this.payOn() && buyable(p) && st.sizeMode!=='custom' && !st.buyOpen && !(st.bought&&st.bought.slugs.includes(p.slug)));
+    return !!(p && this.payOn() && buyable(p) && !st.buyOpen && !(st.bought&&st.bought.slugs.includes(p.slug)));
   }
   buyBar(m) {
     if (!this.barOn(m)) return null;
@@ -939,7 +940,7 @@ class App extends React.Component {
     const n=this.state.dmNote, here=n&&n.at===note;
     return html`<p role="status" style="margin:0;font-size:13px;line-height:1.55;color:${here&&n.ok?'#4F6B3C':'#7A7067'}">${here
       ? (n.ok?'✓ Your message is copied. Paste it in our Instagram chat and press send.':'Instagram is open. Just type your message to me there.')
-      : 'Opens our Instagram chat with your message copied: just paste and send.'}</p>`;
+      : 'DM opens our Instagram chat with your message copied: just paste and send.'}</p>`;
   }
   sayHiPanel(m) {
     const st=this.state, p=st.screen==='detail'&&bySlug(st.slug), close=()=>this.setState({hiOpen:false});
@@ -998,14 +999,6 @@ class App extends React.Component {
       <span style="font-size:${m?11:12}px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap">DM me</span>
     </button>`;
   }
-  // A short first-person line with the artist's photo, used on painting pages and in Meet the artist.
-  askLine(text, label, msg, p) {
-    return html`<div style="display:flex;align-items:center;gap:14px">
-      ${avatar(44)}
-      <p style="margin:0;font-size:14px;line-height:1.55;color:#4A433C">${text} ${this.dmLink(msg, label, 'ask', `color:${INK};border-bottom:1px solid currentColor;white-space:nowrap`, p)}</p>
-    </div>${this.state.dmNote&&this.state.dmNote.at==='ask'&&html`<div style="padding-top:8px">${this.dmHint('ask')}</div>`}`;
-  }
-
   // ───────── Nav / footer ─────────
   nav(m) {
     // Cart: the word on wider screens, a small bag icon on phones (the word made the header wrap there).
@@ -1455,34 +1448,25 @@ class App extends React.Component {
       </div>`;
     };
     const toEnquire=()=>{ if(this.enqEl) window.scrollTo({top:this.enqEl.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'}); };
-    // Size choice: the original, or the same design made to the buyer's size. A sold original can only be made custom.
     const sold=p.status==='sold';
-    const custom=sold||(st.sizeMode==='custom'&&!isOrnament(p)); // ornaments come in one size: no custom choice
+    // Beside the price: Add to cart and Save to wishlist only (user, 2026-12-16). Questions and custom sizes live in the
+    // enquiry section below, with two ways to send: an Instagram DM or email. Ornaments come in one size.
+    const CUSTOM='Customise for my size', ASK='Ask a question';
+    const interests=[!sold&&!(this.payOn()&&buyable(p))&&'Buy this piece', ...(isOrnament(p)&&!sold?[ASK]:sold?[CUSTOM,ASK]:[ASK,CUSTOM])].filter(Boolean);
+    const interest=interests.includes(st.interest)?st.interest:interests[0], custom=interest===CUSTOM;
     const customSize=st.cw&&st.ch?`${st.cw} × ${st.ch} cm`:'';
-    const setCustom=on=>this.setState({sizeMode:on?'custom':'original',interest:on?'A custom size':'Buy this piece'});
     const fMsg=st.fMsg || (custom
       ? `Hi Priyanka! I'd love ${p.title} made in a custom size${customSize?` of ${customSize}`:''}.`
       : `Hi Priyanka! I'd love to know more about ${p.title}.`);
     const pa=PIECES[(idx-1+PIECES.length)%PIECES.length], na=PIECES[(idx+1)%PIECES.length];
-    const interests=sold?['A custom size','Ask a question']:isOrnament(p)?['Buy this piece','Ask a question']:['Buy this piece','A custom size','Ask a question'];
-    const interest=custom?'A custom size':interests.includes(st.interest)?st.interest:interests[0];
-    const onInterest=l=>l==='A custom size'?setCustom(true):l==='Buy this piece'?setCustom(false):this.setState({interest:l});
     // One enquiry, two ways out: FormSubmit, or the visitor's own email app if that fails.
     const enqSubject=`${interest}: ${p.title}${custom&&customSize?` at ${customSize}`:''}`;
     const enqFields=email=>({ name:(st.fName||'').trim()||'(no name given)', email, about:interest+(custom&&customSize?`, ${customSize}`:''),
       piece:`${p.title} · ${location.origin}/art/${p.slug}`, price:priceOf(p)||'n/a', message:(fMsg||'').trim()||'(no message)' });
     const enqBody=email=>{ const f=enqFields(email); return `${f.message}\n\n—\nName: ${f.name}\nAbout: ${f.about}\nPiece: ${f.piece}\nPrice: ${f.price}`; };
-    const sizeOption=(on,disabled,title,sub,onPick)=>html`<label style="display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border:1px solid ${on?INK:'rgba(43,38,34,.25)'};background:${on?'#E9E1D5':'transparent'};cursor:${disabled?'default':'pointer'};opacity:${disabled?.5:1}">
-      <input type="radio" name="size-choice" checked=${on} disabled=${disabled} onChange=${onPick} style="position:absolute;opacity:0;width:1px;height:1px;margin:0" />
-      <span aria-hidden="true" style="flex:none;margin-top:2px;width:18px;height:18px;border-radius:50%;border:1px solid ${INK};display:flex;align-items:center;justify-content:center">${on && html`<span style="width:10px;height:10px;border-radius:50%;background:${INK}"></span>`}</span>
-      <span style="display:flex;flex-direction:column;gap:4px">
-        <span style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:${INK}">${title}</span>
-        <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:#5A5149">${sub}</span>
-      </span>
-    </label>`;
     const NUM=`width:100%;box-sizing:border-box;${FIELD}`;
     // Buy now / Add to cart: only for available, priced originals, and only once online payment is on.
-    const canBuy=this.payOn()&&!custom&&buyable(p);
+    const canBuy=this.payOn()&&buyable(p);
     const nIn=countIn(st.cart,p.slug), inCart=nIn>=stockOf(p);
     const bought=st.bought&&st.bought.slugs.includes(p.slug);
     const buyBlock=bought ? this.thanks()
@@ -1510,19 +1494,14 @@ class App extends React.Component {
           : html`<button onClick=${addPair} style="align-self:flex-start;padding:0;border:none;background:none;cursor:pointer;font:inherit;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:${INK};text-decoration:underline;text-underline-offset:6px">Add the pair to cart →</button>`)}
       </div>
     </div>`;
-    const sizeChoice=html`<fieldset style="border:none;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px">
-      <legend style="padding:0;margin-bottom:12px;font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Size</legend>
-      ${sizeOption(!custom,sold,'Original',sold?`${dims(p)} · sold`:`${dims(p)} · ${priceOf(p)||'original'}${wasOf(p)?` (was ${wasOf(p)})`:''}`,()=>setCustom(false))}
-      ${sizeOption(custom,false,'Customise for my size','The same design, made to fit your wall',()=>setCustom(true))}
-      ${custom && html`<div style="display:flex;flex-direction:column;gap:14px;padding:6px 2px 0">
-        <div style="display:flex;align-items:flex-end;gap:16px">
-          ${field('Width (cm)',html`<input type="number" inputMode="numeric" min="10" max="300" placeholder=${String(p.size&&(p.size.w||p.size.d)||'')} value=${st.cw} onChange=${e=>this.setState({cw:e.target.value.replace(/[^0-9.]/g,'')})} style=${NUM} />`)}
-          <span style="padding-bottom:12px;color:#7A7067">×</span>
-          ${field('Height (cm)',html`<input type="number" inputMode="numeric" min="10" max="300" placeholder=${String(p.size&&(p.size.h||p.size.d)||'')} value=${st.ch} onChange=${e=>this.setState({ch:e.target.value.replace(/[^0-9.]/g,'')})} style=${NUM} />`)}
-        </div>
-        <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Made fresh to order, so the knife marks are new and it is still one of one. If the proportions change, the pattern is spaced to suit. Size and timing are confirmed by email before anything starts.</p>
-      </div>`}
-    </fieldset>`;
+    const customFields=html`<div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:flex-end;gap:16px">
+        ${field('Width (cm)',html`<input type="number" inputMode="numeric" min="10" max="300" placeholder=${String(p.size&&(p.size.w||p.size.d)||'')} value=${st.cw} onChange=${e=>this.setState({cw:e.target.value.replace(/[^0-9.]/g,'')})} style=${NUM} />`)}
+        <span style="padding-bottom:12px;color:#7A7067">×</span>
+        ${field('Height (cm)',html`<input type="number" inputMode="numeric" min="10" max="300" placeholder=${String(p.size&&(p.size.h||p.size.d)||'')} value=${st.ch} onChange=${e=>this.setState({ch:e.target.value.replace(/[^0-9.]/g,'')})} style=${NUM} />`)}
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">The same design, made fresh to fit your wall. It takes about two to three weeks, as every layer dries before the next. I’ll confirm the price and timing with you before anything starts.</p>
+    </div>`;
 
     return html`
     <section data-screen-label="03 Artwork detail" style="${SECT};padding-top:36px;padding-bottom:90px;display:flex;flex-direction:column;gap:28px">
@@ -1581,13 +1560,11 @@ class App extends React.Component {
           ${(p.tags||[]).length>0 && html`<div style="display:flex;flex-wrap:wrap;gap:8px">
             ${p.tags.map(t=>html`<span key=${t}>${this.link('/collection?tag='+encodeURIComponent(t),tagLabel(t),`display:inline-block;padding:7px 14px;border-radius:999px;border:1px solid rgba(43,38,34,.25);font-size:12px;letter-spacing:.06em;color:${INK}`,'hov-ul')}</span>`)}
           </div>`}
-          ${(!isOrnament(p)||sold) && sizeChoice}
           ${canBuy && buyBlock}
           ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
-            ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Ask me about my size':'Ask me about this piece'}</button>`}
-            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and dispatched in ${dispatchDays()} days. ${shipNote()}`}</p>
-            <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':isOrnament(p)?'A question about this ornament, or gifting a few? Just ask.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', 'DM me →', sold?`Hi Priyanka! I love ${p.title}. Could you make something similar for me?`:`Hi Priyanka! I have a question about ${p.title}.`, p)}</div>
+            ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${sold?'Ask for one like this':'Ask me about this piece'}</button>`}
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${sold?'This one has found a home. I can make the same design for you, in your size.':`A hand-made original. Packed with care and dispatched in ${dispatchDays()} days. ${shipNote()}`}</p>
           </div>
         </div>
       </div>
@@ -1595,21 +1572,24 @@ class App extends React.Component {
 
     <section data-screen-label="03b Enquire" ref=${el=>{this.enqEl=el;}} style="${SECT};background:#F0EBE3;padding-top:90px;padding-bottom:90px;display:flex;flex-wrap:wrap;gap:56px;justify-content:center">
       <div style="flex:1 1 300px;max-width:460px;display:flex;flex-direction:column;gap:20px">
-        ${eyebrow('DM me','align-self:flex-start')}
+        ${eyebrow(isOrnament(p)&&!sold?'Questions':'Questions and custom sizes','align-self:flex-start')}
         <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,4vw,56px);line-height:1.02">Ask me about <span style="font-style:italic">${p.title}.</span></h2>
-        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Send me a DM on Instagram and I’ll reply myself, usually within a few hours.${isOrnament(p)?'':' Add a photo of your wall if you like, and I’ll tell you honestly whether this piece suits it.'}</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Send me a DM or an email and I’ll reply myself, usually within a few hours.${isOrnament(p)?'':' Add a photo of your wall if you like, and I’ll tell you honestly whether this piece suits it.'}</p>
         <div style="width:140px;margin-top:10px">${photo(p,{az:230,small:true})}</div>
       </div>
       <div style="flex:1 1 300px;max-width:600px">
         ${!st.sent ? html`<div style="display:flex;flex-direction:column;gap:22px">
-          <div style="display:flex;flex-wrap:wrap;gap:10px">
-            ${interests.map(l=>html`<span key=${l}>${chipBtn(this.chip(interest===l,()=>onInterest(l),l,{pad:'10px 16px'},'#E2D8CA'))}</span>`)}
-          </div>
+          ${interests.length>1 && html`<div style="display:flex;flex-wrap:wrap;gap:10px">
+            ${interests.map(l=>html`<span key=${l}>${chipBtn(this.chip(interest===l,()=>this.setState({interest:l,sendErr:''}),l,{pad:'10px 16px'},'#E2D8CA'))}</span>`)}
+          </div>`}
+          ${custom && customFields}
           ${field('Message',html`<textarea value=${fMsg} onChange=${e=>this.setState({fMsg:e.target.value})} rows="4" style=${FIELD+';line-height:1.5;resize:vertical'}></textarea>`)}
-          ${this.dmLink(fMsg, html`${IG_ICON()}DM me on Instagram`, 'enq', '', p)}
+          <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:12px">
+            ${this.dmLink(fMsg+(custom&&customSize&&!fMsg.includes(customSize)?`\nSize: ${customSize}`:''), html`${IG_ICON()}DM me`, 'enq', '', p)}
+            <button onClick=${()=>this.setState({enqMail:!st.enqMail,sendErr:''})} aria-expanded=${!!st.enqMail} style="${BTN_LINE};padding:16px 24px;display:flex;align-items:center;justify-content:center;gap:10px;${st.enqMail?'background:#E2D8CA':''}">${MAIL_ICON()}Email me</button>
+          </div>
           ${this.dmHint('enq')}
-          ${!st.enqMail ? html`<span onClick=${()=>this.setState({enqMail:true})} role="button" style="align-self:flex-start;cursor:pointer;font-size:13px;color:#7A7067;border-bottom:1px solid currentColor">Not on Instagram? Email me instead</span>`
-          : html`<div style="display:flex;flex-direction:column;gap:22px;padding-top:22px;border-top:1px dotted rgba(43,38,34,.35)">
+          ${st.enqMail && html`<div style="display:flex;flex-direction:column;gap:22px;padding-top:22px;border-top:1px dotted rgba(43,38,34,.35)">
           ${field('Your name',html`<input value=${st.fName} onChange=${e=>this.setState({fName:e.target.value})} autoComplete="name" style=${FIELD} />`)}
           ${field('Email',html`<input type="email" value=${st.fEmail} onChange=${e=>this.setState({fEmail:e.target.value})} autoComplete="email" style=${FIELD} />`)}
           <button onClick=${()=>{
@@ -1987,7 +1967,7 @@ class App extends React.Component {
       ${this.footer()}
       ${this.buyBar(m)}
       ${st.cartPop && this.cartPanel(m)}
-      ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && !(m&&st.cartPop)) && this.sayHiButton(m)}
+      ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && st.screen!=='detail' && !(m&&st.cartPop)) && this.sayHiButton(m)}
     </div>`;
   }
 }
