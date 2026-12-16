@@ -87,10 +87,11 @@ window.POLICIES = [
     sections: [
       { h: 'Within India', list: [
         'Delivery anywhere in India is free on orders of ₹ 999 or more. Orders below ₹ 999 pay a flat ₹ 200 delivery charge, shown in the cart before you pay.',
-        'Ready-made paintings are dispatched within 5–7 days of payment.',
+        'Ready-made paintings and ornaments are dispatched within 2–3 days of payment.',
+        'The courier usually takes another 3–6 days, so most orders arrive 5–9 days after you pay. These are estimates: remote areas, holidays and courier delays can add time.', // same numbers as window.DELIVERY in data/artworks.js
         'If your PIN code is not serviced by any of the popular courier partners, the studio will let you know and refund the full amount you paid, including any delivery charge.',
         'Custom pieces ship as soon as they are finished and fully dry, with the shipping details sent by email.',
-        'Tracking details are sent by email or message once the piece is dispatched. Delivery time after dispatch depends on your location and the courier.'
+        'Tracking details are sent by email or message once the piece is dispatched.'
       ] },
       { h: 'Outside India', list: [
         'Shipping abroad is a flat charge per order, shown at checkout before you pay. It depends on the biggest piece in the order: ornaments and magnets on their own about US$ 14, paintings up to 30 cm about US$ 28, up to 40 cm about US$ 40, and larger paintings about US$ 51 (charged in Indian rupees).',

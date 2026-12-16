@@ -267,6 +267,9 @@ const orderShip = list => intl() ? intlShip(list) : shipFee(orderTotal(list));
 const shipNote = () => intl()
   ? `Shipping to ${countryName(REGION.country)} is calculated at checkout. Prices are shown in your currency and charged in Indian rupees; your bank converts it.`
   : SHIPPING.fee > 0 ? `Shipping is calculated at checkout: free in India on orders of ${inr(SHIPPING.freeOver)} or more, ${inr(SHIPPING.fee)} below that.` : 'Includes packaging and shipping within India.';
+// Delivery times (window.DELIVERY, user 2026-12-16): India only; abroad the older 5–7 day dispatch wording stays.
+const dispatchDays = () => intl() || !window.DELIVERY ? '5–7' : window.DELIVERY.dispatch.join('–');
+const arrives = () => intl() || !window.arrivesBy ? '' : window.arrivesBy();
 const PRICE_TAG = `font-size:12px;letter-spacing:.2em;color:#7A7067`;
 const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
 const tagLabel = t => TAGS[t] || t;
@@ -808,7 +811,7 @@ class App extends React.Component {
     const st=this.state, b=st.bought, B=st.buyer, items=[...new Set(b.slugs)].map(bySlug).filter(Boolean), many=items.length>1, testMode=st.pay&&st.pay.mode==='test';
     return html`<div role="status" style="display:flex;flex-direction:column;gap:12px;padding:22px;background:#F0EBE3">
       <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.05">Thank you, ${B.name.trim().split(' ')[0]||'friend'}.</div>
-      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${andList(items.map(p=>p.title))} ${many?'are':'is'} yours. Payment of ${inr(b.total)} is received${testMode?' (test mode, no real money)':''}, and ${many?'they':'it'} will be packed and dispatched within 5–7 days. ${b.gift?`Your free magnet${b.gift==='Surprise me'?', a surprise one,':`, ${b.gift},`} comes in the same parcel. `:''}${b.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">${andList(items.map(p=>p.title))} ${many?'are':'is'} yours. Payment of ${inr(b.total)} is received${testMode?' (test mode, no real money)':''}, and ${many?'they':'it'} will be packed and dispatched within ${dispatchDays()} days.${arrives()?` Estimated arrival: ${arrives()}.`:''} ${b.gift?`Your free magnet${b.gift==='Surprise me'?', a surprise one,':`, ${b.gift},`} comes in the same parcel. `:''}${b.emailed?`A confirmation is on its way to ${B.email.trim()}.`:''} Tracking details will follow by email or message.</p>
       <p style="margin:0;font-size:12px;letter-spacing:.12em;color:#7A7067">Payment reference ${b.id}</p>
     </div>`;
   }
@@ -878,6 +881,7 @@ class App extends React.Component {
             ${deal.freeN>0 && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(deal.freeN>1?`${deal.freeN} free ornaments`:'Free ornament','− '+money(deal.freeOff))}<div style="font-size:12px;margin-top:-4px">One with each painting, while stocks last</div>${''}</div>`}
             ${deal.bundleN>0 && html`<div style="color:${SALE_RED};font-weight:600">${sumLine(`Ornament bundle${deal.bundleN>1?` × ${deal.bundleN}`:''}`,'− '+money(deal.bundleOff))}</div>`}
             ${intl() ? sumLine(`Shipping to ${countryName(REGION.country)}`,'At checkout') : sumLine('Delivery in India',ship?inr(ship):'Free')}
+            ${arrives() && sumLine('Estimated arrival',arrives())}
             ${sumLine(intl()?'Subtotal':'Total',money(intl()?total:total+ship),true)}
           </div>`}
           ${ok.length>0 && this.offerNudge(okItems, deal)}
@@ -1512,6 +1516,7 @@ class App extends React.Component {
               ${SALE.freeMagnetOver>0 && html`<span>🎁 ${priceNow(p)>=SALE.freeMagnetOver?html`<strong>Comes with a free Christmas magnet</strong> of your choice.`:html`Free Christmas magnet on orders of ${giftMin()}: add ${inr(SALE.freeMagnetOver-priceNow(p))} more.`}</span>`}
             </div>`}
             ${offerLine(p) && html`<div style="font-size:14px;font-weight:600;color:${SALE_RED}">🎁 ${offerLine(p)}${isOrnament(p)&&!intl()?' + free delivery':''} · ${this.link('/ornaments','See ornaments →',`color:${SALE_RED};border-bottom:1px solid ${SALE_RED}`)}</div>`}
+            ${arrives() && p.status==='available' && html`<div style="font-size:14px;line-height:1.6;color:#4A433C">Dispatched in ${dispatchDays()} days · Estimated arrival <strong style="font-weight:500">${arrives()}</strong></div>`}
             <div style="font-size:13px;line-height:1.6;color:#7A7067">${shipNote()}</div>
           </div>`}
           ${STATUS_LABEL[p.status] && html`<div style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8E5A55">${STATUS_LABEL[p.status]}</div>`}
@@ -1541,7 +1546,7 @@ class App extends React.Component {
           ${this.heart(p,false)}
           <div style="display:flex;flex-direction:column;gap:12px">
             ${!canBuy && html`<button onClick=${toEnquire} className="hov-dark" style="padding:20px;border:none;background:${INK};color:${PAPER};cursor:pointer;font-size:12px;letter-spacing:.32em;text-transform:uppercase">${custom?'Enquire about my size':'Enquire about this piece'}</button>`}
-            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and shipped in 5–7 days. ${shipNote()}`}</p>
+            <p style="margin:6px 0 0;font-size:13px;line-height:1.6;color:#7A7067">${custom?'Custom sizes are made to order: about two to three weeks, as every layer dries before the next, then crated. The price for your size is quoted by email.':`A hand-made original. Packed with care and dispatched in ${dispatchDays()} days. ${shipNote()}`}</p>
             <div style="padding-top:10px">${this.askLine(sold?'Love this one? I can make something similar for your wall.':isOrnament(p)?'A question about this ornament, or gifting a few? Just ask.':'Wondering how it’ll look on your wall? Send me a photo and I’ll tell you honestly.', sold?'Ask me →':'Ask me about it →', sold?'Custom size or colours':'A painting I like')}</div>
           </div>
         </div>

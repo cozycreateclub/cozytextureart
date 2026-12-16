@@ -33,6 +33,12 @@ function shipFee(total) {
   return s && s.fee > 0 && total < (Number(s.freeOver) || 0) ? Number(s.fee) : 0;
 }
 
+// Delivery times for an order placed now (window.DELIVERY, India only; abroad keeps 5–7 days to dispatch, no arrival date).
+function delivery(country) {
+  const d = data();
+  return country && country !== 'IN' || !d.DELIVERY ? {days: '5–7', arrives: ''} : {days: d.DELIVERY.dispatch.join('–'), arrives: d.arrivesBy()};
+}
+
 // International orders (window.INTL; same rules as intlPrice / intlShip in index.html).
 // A piece abroad costs markup × its India price in US dollars, rounded to a tidy price, charged in rupees at usdInr.
 const roundUsd = u => u < 10 ? Math.max(1, Math.ceil(u)) : u < 100 ? Math.round((u + 1) / 5) * 5 - 1 : Math.round((u + 1) / 10) * 10 - 1;
@@ -78,4 +84,4 @@ function offers(items, priceOf, abroad) {
   const d = data(); return d.offerSplit ? d.offerSplit(items, priceOf, abroad) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
 }
 
-module.exports = {keys, catalogue, saleExclude, sale, saleOff, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay};
+module.exports = {keys, catalogue, saleExclude, sale, saleOff, offers, salePrice, shipFee, delivery, intl, intlPrice, intlShip, body, send, razorpay};

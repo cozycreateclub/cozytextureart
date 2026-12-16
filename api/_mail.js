@@ -23,6 +23,7 @@ async function sendMail({to, subject, text, html, replyTo}) {
 }
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const {delivery} = require('./_razorpay');
 const inr = n => '₹ ' + Number(n).toLocaleString('en-IN');
 
 // One order = one email to the buyer and one to the studio, built from the Razorpay order notes.
@@ -48,6 +49,8 @@ function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   const ship = Number(notes.shipping_inr) || 0, shipLine = ship ? `Shipping: ${inr(ship)}\n` : '';
   // Ornament offers (notes.offer, notes.offer_inr): free ornament with a painting, any-4 bundle.
   const offerOff = Number(notes.offer_inr) || 0, offerLine = offerOff ? `Offer: − ${inr(offerOff)} (${notes.offer})\n` : '';
+  // Dispatch and arrival: India from window.DELIVERY; abroad (notes.country set) the 5–7 day dispatch only.
+  const D = delivery(notes.country), when = `dispatched within ${D.days} days.${D.arrives ? ` Estimated arrival: ${D.arrives}.` : ''}`;
   const buyerText = `Hi ${first},
 
 Thank you. ${named} ${many ? 'are' : 'is'} yours.
@@ -59,7 +62,7 @@ Payment reference: ${paymentId}
 Delivering to: ${notes.name}, ${addr}
 Phone: ${notes.phone}
 
-Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.
+Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and ${when} Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.
 
 If anything needs changing, just reply to this email.
 
@@ -74,7 +77,7 @@ ${many ? p(items.map(i => `${esc(i.title)}${i.price ? ` · ${esc(inr(i.price))}`
 ${gift ? p(`And free with your order: ${esc(giftText)}, in the same parcel.`) : ''}
 ${test ? p('<em>This was a test-mode payment: no real money moved.</em>') : ''}
 ${p(`${offerOff ? `<strong>Offer:</strong> − ${esc(inr(offerOff))} (${esc(notes.offer)})<br>` : ''}${ship ? `<strong>Shipping:</strong> ${esc(inr(ship))}<br>` : ''}<strong>Paid:</strong> ${esc(price)}<br><strong>Payment reference:</strong> ${esc(paymentId)}<br><strong>Delivering to:</strong> ${esc(notes.name)}, ${esc(addr)}<br><strong>Phone:</strong> ${esc(notes.phone)}`)}
-${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and dispatched within 5–7 days. Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.`)}
+${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and ${when} Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.`)}
 ${p('If anything needs changing, just reply to this email.')}
 ${p(`Warmly,<br>Priyanka<br><a href="${esc(site)}" style="color:#8E5A55">Cozy Texture Art</a>`)}
 </div>`;

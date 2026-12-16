@@ -51,6 +51,19 @@ window.SALE = {
 // index.html (cart, Pay button) and api/create-order (the charge) both read this, so they always match.
 window.SHIPPING = { freeOver: 999, fee: 200 };
 
+// Delivery times within India (user, 2026-12-16): dispatched in 2–3 days. `transit` is the courier's time after that, an
+// estimate from Bangalore to anywhere in India. Arrival = dispatch + transit, so 5–9 days after the order. Change the
+// numbers here; the Shipping Policy (data/policies.js) repeats them in words. Orders abroad are not covered by this.
+// window.arrivesBy(from) gives the estimated dates in India time, e.g. "21–25 Dec": used by index.html and api/_mail.js.
+window.DELIVERY = { dispatch: [2, 3], transit: [3, 6] };
+window.arrivesBy = function (from) {
+  var D = window.DELIVERY, at = function (n) {
+    var d = new Date((from || Date.now()) + 5.5 * 3600e3 + n * 864e5); // shifted to India time, read as UTC
+    return [d.getUTCDate(), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]];
+  }, a = at(D.dispatch[0] + D.transit[0]), b = at(D.dispatch[1] + D.transit[1]);
+  return a[1] === b[1] ? a[0] + '–' + b[0] + ' ' + b[1] : a.join(' ') + ' – ' + b.join(' ');
+};
+
 // Ornament offers (user, 2026-12-14, for the ornaments ad). Ornaments = hanging baubles and magnets (`canvas`
 // 'ornament' or 'magnet'). Between now and `end` (India time), while `on` is true:
 //   - freeWithPainting: one ornament free for every painting in the order (the cheapest ornaments go free).
