@@ -188,8 +188,8 @@ const bySlug = s => PIECES.find(p => p.slug === s);
 const inr = n => '₹\u2009' + Number(n).toLocaleString('en-IN');
 // International visitors (window.INTL, user 2026-12-13): outside India every price is markup × the India price in US
 // dollars, rounded to a tidy price, shown in the visitor's currency at today's rate (/api/geo), and charged in rupees at
-// INTL.usdInr. REGION is the country prices are shown for: Vercel's IP lookup, a choice in the footer, or the delivery
-// country picked at checkout. Same rules as intlPrice / intlShip in api/_razorpay.js.
+// INTL.usdInr. REGION is the country prices are shown for: Vercel's IP lookup on every visit, or the delivery
+// country picked at checkout (this visit only; no picker on the site, user 2026-12-16). Same rules as intlPrice / intlShip in api/_razorpay.js.
 const INTL = window.INTL || null;
 const COUNTRIES = [['IN','India','INR'],['US','United States','USD'],['GB','United Kingdom','GBP'],['AE','United Arab Emirates','AED'],['CA','Canada','CAD'],['AU','Australia','AUD'],
   ['SG','Singapore','SGD'],['NZ','New Zealand','NZD'],['DE','Germany','EUR'],['FR','France','EUR'],['NL','Netherlands','EUR'],['IE','Ireland','EUR'],['IT','Italy','EUR'],['ES','Spain','EUR'],
@@ -202,7 +202,7 @@ const curFor = code => code === 'IN' ? 'INR' : ((countryOf(code) || [])[2] || 'U
 const REGION_KEY = 'cozy-region';
 const REGION = (() => {
   const r = {country: 'IN', cur: 'INR', rates: {USD: 1}, chosen: false};
-  try { const s = JSON.parse(localStorage.getItem(REGION_KEY) || 'null'); if (s && s.country) Object.assign(r, s); } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(REGION_KEY) || 'null'); if (s && s.country) Object.assign(r, {country: s.country, rates: s.rates || r.rates}); } catch (e) {}
   const q = new URLSearchParams(location.search).get('country');
   if (q && /^[A-Za-z]{2}$/.test(q)) Object.assign(r, {country: q.toUpperCase(), chosen: true});
   r.cur = curFor(r.country);
@@ -471,11 +471,12 @@ class App extends React.Component {
     wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
 
-  // Prices follow REGION: the IP country from /api/geo (unless the visitor picked one), with today's exchange rates.
+  // Prices follow REGION: the IP country from /api/geo (unless a delivery country was picked this visit, or ?country= is testing), with today's exchange rates.
   setRegion(code, chosen = true) {
     const old = REGION.country;
     Object.assign(REGION, {country: code, cur: curFor(code), chosen: REGION.chosen || chosen});
-    try { localStorage.setItem(REGION_KEY, JSON.stringify({country: REGION.country, rates: REGION.rates, chosen: REGION.chosen})); } catch (e) {}
+    // Only the detected country is kept, for the first paint of the next visit; /api/geo then checks it again.
+    if (!REGION.chosen) try { localStorage.setItem(REGION_KEY, JSON.stringify({country: REGION.country, rates: REGION.rates})); } catch (e) {}
     this.setState(s => ({region: code + ':' + Date.now(), intlSent: null,
       buyer: (!s.buyer.country || s.buyer.country === old) ? {...s.buyer, country: code} : s.buyer}));
   }
@@ -1007,11 +1008,6 @@ class App extends React.Component {
         <a href=${mailto('Hello from the website')}>Email</a>
       </div>
       <span style="font-size:12px;color:#7A7067">Hand-built, layer by layer · © 2026</span>
-      ${INTL && html`<label style="display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">Prices for
-        <select value=${REGION.country} onChange=${e=>this.setRegion(e.target.value)} aria-label="Show prices for country" style="border:none;border-bottom:1px solid ${INK};background:transparent;padding:4px 2px;font:inherit;letter-spacing:.08em;text-transform:none;font-size:13px;color:${INK};cursor:pointer;border-radius:0">
-          ${COUNTRIES.map(([k,n,cur])=>html`<option key=${k} value=${k}>${n} (${cur})</option>`)}
-          ${!countryOf(REGION.country) && html`<option value=${REGION.country}>${countryName(REGION.country)} (USD)</option>`}
-        </select></label>`}
       ${POLICIES.length>0 && html`<nav aria-label="Policies" style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:18px;border-top:1px dotted rgba(43,38,34,.35);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">
         ${POLICIES.map(p=>html`<span key=${p.slug}>${this.link('/'+p.slug,p.name,'','hov-ul')}</span>`)}
       </nav>`}
