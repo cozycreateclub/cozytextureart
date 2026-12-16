@@ -1133,7 +1133,8 @@ class App extends React.Component {
     const sides=list.flatMap(p=>p.size?(p.size.d?[p.size.d]:[p.size.w,p.size.h]):[]);
     const span=sides.length?(Math.min(...sides)===Math.max(...sides)?`${Math.min(...sides)} cm`:`${Math.min(...sides)} to ${Math.max(...sides)} cm`):'';
     const boards=list.length>0&&list.every(p=>p.canvas==='board');
-    const notes=[['Shipping included','Packaging and delivery anywhere in India are part of every price. Orders abroad pay extra shipping, quoted by email.'],
+    const notes=[intl() ? ['Shipped worldwide',`Packed by hand in Bangalore. Shipping to ${countryName(REGION.country)} is shown at checkout before you pay.`]
+        : [`Free delivery from ${inr(SHIPPING.freeOver)}`,`Anywhere in India on orders of ${inr(SHIPPING.freeOver)} or more, ${inr(SHIPPING.fee)} below that. Dispatched in ${dispatchDays()} days.`],
       ['Made by hand','Each piece is sculpted in layers of texture paste, never printed.'],
       ['Easy to place',boards?'On canvas board: lean it on a shelf, prop it on a small stand, or slip it into a frame.':'Small enough for a desk, a shelf or a narrow wall.']];
     return html`
