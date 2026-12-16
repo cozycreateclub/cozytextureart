@@ -106,9 +106,9 @@ window.POLICIES = [
     slug: 'contact', name: 'Contact', title: 'Contact',
     intro: 'Questions about a painting, an order or a custom piece? Every message gets a personal reply, usually within a few hours.',
     sections: [
+      { h: 'Instagram', p: ['The quickest way to reach me is a DM on Instagram.', '@cozytextureart · instagram.com/cozytextureart'] },
       { h: 'Email', p: ['cozytextureart@gmail.com'] },
-      { h: 'Instagram', p: ['@cozytextureart · instagram.com/cozytextureart'] },
-      { h: 'About a painting', p: ['Each painting page has an enquiry form. Use it to ask about the piece, buy it, or ask for it in a custom size.'] },
+      { h: 'About a painting', p: ['Each painting page has a DM button that copies a message about that piece for you. Use it to ask a question or for a custom size. An email form is there too if you are not on Instagram.'] },
       { h: 'Studio', p: ['Cozy Texture Art, run by Priyanka Meena. Bangalore, India.'] } // city only (user, 2026-11-24); no street address or phone
     ]
   }
