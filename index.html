@@ -466,7 +466,7 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
-    view:'front', zx:50, zy:50, sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
+    view:'front', sizeMode:'original', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
     hiOpen:false, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:'',region:'',country:REGION.country},
     wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
@@ -1405,17 +1405,15 @@ class App extends React.Component {
       {k:'Year',v:String(p.year)}
     ].filter(Boolean);
     const roomLabel=(roomImg&&roomImg.label)||'In a room';
-    const views=[{k:'front',l:'Front'},roomImg&&{k:'room',l:roomLabel},{k:'close',l:'Close-up'}].filter(Boolean);
-    const VLABEL={front:'Front view',room:roomLabel,close:m?'Close-up · drag to explore':'Close-up · move to explore'};
+    const views=[{k:'front',l:'Front'},roomImg&&{k:'room',l:roomLabel}].filter(Boolean); // no close-up view (user, 2026-12-16)
+    const VLABEL={front:'Front view',room:roomLabel};
     const a=aspect(front);
     const stage=(v,small)=>{
       if (v==='room') return html`<img src=${roomImg.src} alt=${roomImg.alt||`${p.title} on a wall at home`} draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />`;
-      if (v==='close') return html`<img src=${front.src} alt=${`Close-up of the texture on ${p.title}`} draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(${small?2:2.6});transform-origin:${small?'50% 50%':st.zx+'% '+st.zy+'%'}" />`;
       return html`<div style="position:absolute;inset:0;background:#EFEAE2;display:flex;align-items:center;justify-content:center">
         <div style="width:${(a>=1?78:78*a).toFixed(1)}%">${photo(p,{az:270,eager:!small,small})}</div>
       </div>`;
     };
-    const zoomMove=e=>{ if(st.view!=='close') return; const r=e.currentTarget.getBoundingClientRect(); this.setState({zx:Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)),zy:Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))}); };
     const toEnquire=()=>{ if(this.enqEl) window.scrollTo({top:this.enqEl.getBoundingClientRect().top+window.scrollY-70,behavior:'smooth'}); };
     // Size choice: the original, or the same design made to the buyer's size. A sold original can only be made custom.
     const sold=p.status==='sold';
@@ -1493,12 +1491,12 @@ class App extends React.Component {
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,72px);align-items:flex-start">
         <div style="flex:1 1 ${m?'100%':'520px'};min-width:0;display:flex;flex-direction:column;gap:16px">
-          <div onPointerMove=${zoomMove} onPointerDown=${zoomMove} style="position:relative;width:100%;aspect-ratio:1 / 1;overflow:hidden;cursor:${st.view==='close'?'crosshair':'default'};touch-action:${st.view==='close'?'none':'auto'};user-select:none">
+          <div style="position:relative;width:100%;aspect-ratio:1 / 1;overflow:hidden;user-select:none">
             ${stage(st.view,false)}
             <div style="position:absolute;top:18px;left:18px;background:rgba(247,244,239,.92);padding:8px 12px;font-size:10px;letter-spacing:.3em;text-transform:uppercase">${VLABEL[st.view]}</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
-            ${views.map(x=>html`<div key=${x.k} onClick=${()=>this.setState({view:x.k,zx:50,zy:50})} style="width:${m?72:84}px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
+            ${views.length>1 && views.map(x=>html`<div key=${x.k} onClick=${()=>this.setState({view:x.k})} style="width:${m?72:84}px;display:flex;flex-direction:column;gap:6px;cursor:pointer">
               <div style="position:relative;width:${m?72:84}px;height:${m?72:84}px;overflow:hidden;outline:${st.view===x.k?`1.5px solid ${INK}`:'1px solid rgba(43,38,34,.12)'};outline-offset:2px">${stage(x.k,true)}</div>
               <span style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#5A5149;text-align:center">${x.l}</span>
             </div>`)}
