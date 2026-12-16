@@ -492,7 +492,7 @@ const TEXT_LINK = `cursor:pointer;font-size:12px;letter-spacing:.36em;text-trans
 
 class App extends React.Component {
   state = { ...parseRoute(), lx:.5, ly:.45, cmp:50, fFam:null, fShape:null, fRoom:null, sIdx:0,
-    view:'front', cw:'', ch:'', interest:'Buy this piece', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
+    view:'front', cw:'', ch:'', interest:'', fName:'', fEmail:'', fMsg:'', sent:false, sending:false, sendErr:'',
     hiOpen:false, hiMail:false, enqMail:false, dmNote:null, hiTopic:'Just saying hi', hiName:'', hiEmail:'', hiMsg:'', hiSending:false, hiSent:false, hiErr:'', pay:null, gift:'surprise', cart:loadCart(), cartPop:null, cartNote:'', buyOpen:false, buying:false, buyErr:'', bought:null, buyer:{name:'',email:'',phone:'',address:'',city:'',pincode:'',region:'',country:REGION.country},
     wish:loadWish(), auth:null, me:null, acct:ACCT0, orders:null, ordersErr:'', prof:null, profBusy:false, profMsg:'', delAsk:false,
     vw:window.innerWidth, vh:window.innerHeight };
@@ -558,7 +558,7 @@ class App extends React.Component {
   }
 
   applyRoute() {
-    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'Buy this piece', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
+    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
   }
   go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0); }
   // Real links (so pieces can be opened in a new tab and shared), routed in-page on a plain click.
@@ -1452,7 +1452,7 @@ class App extends React.Component {
     // Beside the price: Add to cart and Save to wishlist only (user, 2026-12-16). Questions and custom sizes live in the
     // enquiry section below, with two ways to send: an Instagram DM or email. Ornaments come in one size.
     const CUSTOM='Customise for my size', ASK='Ask a question';
-    const interests=[!sold&&!(this.payOn()&&buyable(p))&&'Buy this piece', ...(isOrnament(p)&&!sold?[ASK]:sold?[CUSTOM,ASK]:[ASK,CUSTOM])].filter(Boolean);
+    const interests=isOrnament(p)&&!sold?[ASK]:sold?[CUSTOM,ASK]:[ASK,CUSTOM];
     const interest=interests.includes(st.interest)?st.interest:interests[0], custom=interest===CUSTOM;
     const customSize=st.cw&&st.ch?`${st.cw} × ${st.ch} cm`:'';
     const fMsg=st.fMsg || (custom
@@ -1596,7 +1596,7 @@ class App extends React.Component {
             if (st.sending) return;
             const email=(st.fEmail||'').trim();
             if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { this.setState({sendErr:'Please add your email so a reply can reach you.'}); return; }
-            if (!(fMsg||'').trim() && interest!=='Buy this piece' && !(custom&&customSize)) { this.setState({sendErr:'Please write a line or two in the message.'}); return; }
+            if (!(fMsg||'').trim() && !(custom&&customSize)) { this.setState({sendErr:'Please write a line or two in the message.'}); return; }
             this.setState({sending:true, sendErr:''});
             sendEnquiry(enqSubject, email, enqFields(email))
               .then(()=>{ this.setState({sending:false, sent:true}); track('Lead', {...pieceParams(p), content_category: interest}); })
