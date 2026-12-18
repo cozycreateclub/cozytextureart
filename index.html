@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cozy Texture Art</title>
+<!-- Page title, description, canonical and preview: api/page.js fills these per page (see api/_seo.js). -->
+<!--seo-->
+<title>Cozy Texture Art · Hand-sculpted texture art</title>
 <meta name="description" content="Hand-sculpted texture art in soft pastels: one-of-one pieces built in layers of texture paste, painted and sealed by Cozy Texture Art.">
+<link rel="canonical" href="https://www.cozytextureart.com/">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="Cozy Texture Art">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cozy Texture Art · Hand-sculpted texture art">
+<meta property="og:description" content="Hand-sculpted texture art in soft pastels: one-of-one pieces built in layers of texture paste, painted and sealed by Cozy Texture Art.">
+<meta property="og:url" content="https://www.cozytextureart.com/">
+<meta property="og:image" content="https://www.cozytextureart.com/images/art/gingham-garden/front.webp">
+<meta name="twitter:card" content="summary_large_image">
+<!--/seo-->
 <!-- Analytics run on the real website only (user 2026-12-16): never on localhost or Vercel previews. Opening the live site
      once with ?notrack also leaves that browser out of the numbers until it opens ?track. -->
 <script>
@@ -539,7 +551,7 @@ class App extends React.Component {
     // Keep the cart in step when it changes in another tab.
     this.onStorage=e=>{ if (e.key===CART_KEY) this.setState({cart:loadCart()}); if (e.key===WISH_KEY) this.setState({wish:loadWish()}); };
     window.addEventListener('storage',this.onStorage);
-    this.syncHead();
+    this.syncHead(true);
     this.trackView(true);
     // Keeps the sale countdown current, and puts normal prices back the moment the sale ends.
     if (saleOn()) this.saleT=setInterval(()=>this.forceUpdate(),30000);
@@ -554,10 +566,20 @@ class App extends React.Component {
     if (this.state.screen==='ornaments') { const o=ORNAMENTS(); track('ViewContent', {content_name:'Ornaments', content_ids:o.map(p=>p.slug), content_type:'product_group', value:o.length?priceNow(o[0]):0, currency:'INR'}, 'ornaments viewed'); }
   }
 
-  syncHead() {
+  // The first load keeps the <head> api/page.js wrote for this address (see api/_seo.js); later in-page moves update it here.
+  syncHead(first) {
+    const SITE='https://www.cozytextureart.com', path=location.pathname.replace(/\/+$/,'')||'/', canon=document.querySelector('link[rel=canonical]');
+    if (first && canon && canon.getAttribute('href')===SITE+(path==='/'?'/':path)) return;
     const st=this.state; const p=st.screen==='detail'&&bySlug(st.slug); const r=st.screen==='collection'&&roomOrAll(st.room);
-    document.title = p ? `${p.title} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='ornaments' ? `Christmas ornaments · ${ARTIST}` : st.screen==='gifts' ? `${giftTitle()} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
-    const m=document.querySelector('meta[name=description]'); if (m && p) m.content = p.concept || p.holds || m.content;
+    const setMeta=(sel,attr,val)=>{ const el=document.querySelector(sel); if (el && val) el.setAttribute(attr,val); };
+    setMeta('link[rel=canonical]','href',SITE+(path==='/'?'/':path)); setMeta('meta[property="og:url"]','content',SITE+(path==='/'?'/':path));
+    setMeta('meta[name=robots]','content',['cart','account','wishlist'].includes(st.screen)?'noindex, follow':'index, follow');
+    const HOME_DESC='Hand-sculpted texture art in soft pastels: one-of-one pieces built in layers of texture paste, painted and sealed by Cozy Texture Art.';
+    const desc=p?`${p.title}, a hand-sculpted ${isOrnament(p)?'Christmas ornament':'texture painting'}${dims(p)?`, ${dims(p)}`:''}. ${p.concept||''}`.slice(0,300):r&&r.text?`${r.sub?r.sub+'. ':''}${r.text}`:HOME_DESC;
+    setMeta('meta[name=description]','content',desc); setMeta('meta[property="og:description"]','content',desc);
+    setMeta('meta[property="og:image"]','content',SITE+(p?p.images.front.src:'/images/art/gingham-garden/front.webp'));
+    document.title = p ? `${p.title}${isOrnament(p)?', hand-made Christmas ornament':', texture art'} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='ornaments' ? `Christmas ornaments · ${ARTIST}` : st.screen==='gifts' ? `${giftTitle()} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
+    setMeta('meta[property="og:title"]','content',document.title);
   }
 
   applyRoute() {

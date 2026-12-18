@@ -32,7 +32,13 @@ http.createServer((req, res) => {
   }
   let file = path.join(ROOT, decodeURIComponent(url.pathname));
   if (!file.startsWith(ROOT) || file.includes(`${path.sep}.env`)) { res.statusCode = 403; return res.end(); }
-  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(ROOT, 'index.html');
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    // Like vercel.json's rewrites to /api/page: each page gets its own title, description and canonical (api/_seo.js).
+    delete require.cache[require.resolve('../api/_seo')];
+    const out = require('../api/_seo').renderPage(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), url.pathname);
+    res.writeHead(out.status, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'});
+    return res.end(out.html);
+  }
   res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
   res.setHeader('Cache-Control', 'no-store');
   fs.createReadStream(file).pipe(res);

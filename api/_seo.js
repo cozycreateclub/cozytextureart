@@ -1,0 +1,75 @@
+// What Google (and link previews on WhatsApp, Instagram, Facebook) see for each page, before any code runs (user, 2026-12-18).
+// headFor(path) gives the title, description, main address (canonical), preview image, whether to index it, and
+// product details for painting and ornament pages. api/page.js puts these into index.html; index.html keeps them in
+// step on in-page route changes (setHead). Files starting with "_" in /api are not deployed as endpoints.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const {sale, saleOff, salePrice} = require('./_razorpay');
+
+const SITE = 'https://www.cozytextureart.com', ARTIST = 'Cozy Texture Art';
+const HOME_DESC = 'Hand-sculpted texture art in soft pastels: one-of-one pieces built in layers of texture paste, painted and sealed by Cozy Texture Art.';
+const HOME_IMG = '/images/art/gingham-garden/front.webp';
+
+function load(file) { const win = {}; vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), 'data', file), 'utf8'), {window: win}); return win; }
+const clip = (s, n = 158) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:.\s]+$/, '') + '…'; };
+const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
+const isOrn = p => p.canvas === 'ornament' || p.canvas === 'magnet';
+
+function headFor(pathname) {
+  const d = load('artworks.js'), pol = load('policies.js').POLICIES || [];
+  const parts = String(pathname || '/').replace(/\/+$/, '').split('/').filter(Boolean);
+  const page = (title, desc, extra = {}) => ({title: title ? `${title} · ${ARTIST}` : ARTIST, desc: clip(desc || HOME_DESC),
+    canonical: SITE + (parts.length ? '/' + parts.join('/') : '/'), image: HOME_IMG, index: true, status: 200, ...extra});
+  const missing = () => page('Page not found', '', {index: false, status: 404});
+  const [a, b] = parts;
+  if (!a) return page('', HOME_DESC, {title: `${ARTIST} · Hand-sculpted texture art`});
+  if (a === 'art') {
+    const p = (d.ARTWORKS || []).find(x => x.slug === b);
+    if (!p) return missing();
+    const kind = isOrn(p) ? 'hand-sculpted Christmas ornament' : 'hand-sculpted texture painting';
+    const desc = `${p.title}, a ${kind}${dims(p) ? `, ${dims(p)}` : ''}. ${p.concept || p.holds || ''}`;
+    const img = p.images && p.images.front && p.images.front.src || HOME_IMG;
+    const s = sale(), price = p.price ? salePrice(p.price, saleOff(p, s)) : 0;
+    const product = {'@context': 'https://schema.org', '@type': 'Product', name: p.title, description: clip(p.concept || desc, 500),
+      image: [SITE + img], brand: {'@type': 'Brand', name: ARTIST}, url: `${SITE}/art/${p.slug}`,
+      ...(price ? {offers: {'@type': 'Offer', price: String(price), priceCurrency: 'INR', url: `${SITE}/art/${p.slug}`,
+        availability: p.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', itemCondition: 'https://schema.org/NewCondition'}} : {})};
+    return page(isOrn(p) ? `${p.title}, hand-made Christmas ornament` : `${p.title}, texture art`, desc,
+      {image: img, index: !p.hidden, type: 'product', product});
+  }
+  if (a === 'collection') {
+    if (!b) return page('Collection', 'Every hand-sculpted texture painting by Cozy Texture Art, in soft pastels, florals, seascapes and Christmas pieces. One of one, made in India.');
+    if (b === 'all') return page('All pieces', 'All hand-sculpted texture paintings and ornaments by Cozy Texture Art, newest first.');
+    const r = (d.ART_ROOMS || []).find(x => x.slug === b);
+    return r ? page(r.name, `${r.sub ? r.sub + '. ' : ''}${r.text || ''}`) : missing();
+  }
+  if (a === 'about') return page('About the artist', 'Meet the artist behind Cozy Texture Art: every piece is sculpted by hand with a palette knife, layer by layer, in soft pastel colours.');
+  if (a === 'ornaments') return page('Christmas ornaments', 'Hand-sculpted Christmas ornaments in texture paste, 7.5 cm, only one or two of each design. Any 4 for ₹ 999 in India.');
+  if (a === 'gifts') return page('Gifts under ₹ 2,000', 'Small hand-sculpted texture art gifts under ₹ 2,000: mini paintings, ornaments and magnets, easy to wrap.');
+  if (['cart', 'account', 'wishlist'].includes(a)) return page({cart: 'Your cart', account: 'Your account', wishlist: 'Your wishlist'}[a], '', {index: false});
+  const po = pol.find(x => x.slug === a);
+  if (po) return page(po.title, po.intro || '');
+  return missing();
+}
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Replace everything between <!--seo--> and <!--/seo--> in index.html's <head>.
+function renderHead(h) {
+  const img = SITE + h.image;
+  return [`<title>${esc(h.title)}</title>`,
+    `<meta name="description" content="${esc(h.desc)}">`,
+    `<link rel="canonical" href="${esc(h.canonical)}">`,
+    `<meta name="robots" content="${h.index ? 'index, follow' : 'noindex, follow'}">`,
+    `<meta property="og:site_name" content="${ARTIST}">`,
+    `<meta property="og:type" content="${h.type || 'website'}">`,
+    `<meta property="og:title" content="${esc(h.title)}">`,
+    `<meta property="og:description" content="${esc(h.desc)}">`,
+    `<meta property="og:url" content="${esc(h.canonical)}">`,
+    `<meta property="og:image" content="${esc(img)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    h.product ? `<script type="application/ld+json">${JSON.stringify(h.product).replace(/</g, '\\u003c')}</script>` : ''].filter(Boolean).join('\n');
+}
+function renderPage(html, pathname) {
+  const h = headFor(pathname);
+  return {status: h.status, html: html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<!--seo-->\n${renderHead(h)}\n<!--/seo-->`)};
+}
+module.exports = {headFor, renderHead, renderPage, SITE};

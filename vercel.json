@@ -1,20 +1,85 @@
 {
   "functions": {
-    "api/*.js": { "includeFiles": "data/artworks.js" }
+    "api/*.js": {
+      "includeFiles": "{data/**,index.html}"
+    }
   },
   "rewrites": [
-    { "source": "/art/:slug", "destination": "/index.html" },
-    { "source": "/collection", "destination": "/index.html" },
-    { "source": "/collection/:room", "destination": "/index.html" },
-    { "source": "/about", "destination": "/index.html" },
-    { "source": "/gifts", "destination": "/index.html" },
-    { "source": "/ornaments", "destination": "/index.html" },
-    { "source": "/cart", "destination": "/index.html" },
-    { "source": "/(account|wishlist)", "destination": "/index.html" },
-    { "source": "/(terms|privacy|refunds|shipping|contact)", "destination": "/index.html" }
+    {
+      "source": "/art/:slug",
+      "destination": "/api/page?r=art/:slug"
+    },
+    {
+      "source": "/collection",
+      "destination": "/api/page?r=collection"
+    },
+    {
+      "source": "/collection/:room",
+      "destination": "/api/page?r=collection/:room"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/page?r=about"
+    },
+    {
+      "source": "/gifts",
+      "destination": "/api/page?r=gifts"
+    },
+    {
+      "source": "/ornaments",
+      "destination": "/api/page?r=ornaments"
+    },
+    {
+      "source": "/cart",
+      "destination": "/api/page?r=cart"
+    },
+    {
+      "source": "/account",
+      "destination": "/api/page?r=account"
+    },
+    {
+      "source": "/wishlist",
+      "destination": "/api/page?r=wishlist"
+    },
+    {
+      "source": "/terms",
+      "destination": "/api/page?r=terms"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/page?r=privacy"
+    },
+    {
+      "source": "/refunds",
+      "destination": "/api/page?r=refunds"
+    },
+    {
+      "source": "/shipping",
+      "destination": "/api/page?r=shipping"
+    },
+    {
+      "source": "/contact",
+      "destination": "/api/page?r=contact"
+    }
   ],
   "headers": [
-    { "source": "/images/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
-    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }
