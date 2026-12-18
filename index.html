@@ -329,6 +329,9 @@ const buyable = p => !!(p && p.status === 'available' && priceOf(p));
 const WISH_KEY = 'cozy-wish';
 const loadWish = () => { try { const a = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); return Array.isArray(a) ? [...new Set(a.filter(s => typeof s === 'string' && bySlug(s)))] : []; } catch (e) { return []; } };
 const saveWish = w => { try { localStorage.setItem(WISH_KEY, JSON.stringify(w)); } catch (e) {} };
+// Log in before Add to cart (user, 2026-12-18): the piece waits in sessionStorage and goes into the cart after login.
+const LOGIN_NEXT = 'cozy-login-next';
+const loginNext = () => { try { return JSON.parse(sessionStorage.getItem(LOGIN_NEXT)||'null'); } catch (e) { return null; } };
 const ACCT0 = {step:'email', mode:'', email:'', phone:'', code:'', ticket:'', match:'', busy:false, err:'', note:''};
 // Fills blank delivery fields from the account (never overwrites what the buyer already typed).
 const fillBuyer = (b, u) => { if (!u) return b; const o = {...b}; ['name','email','phone','address','city','pincode'].forEach(k => { if (!(o[k]||'').trim() && u[k]) o[k] = u[k]; }); return o; };
@@ -577,6 +580,15 @@ class App extends React.Component {
   payOn() { const pay=this.state.pay; return !!(pay&&pay.enabled&&(pay.mode==='live'||PAY_TEST)); }
   setCart(cart) { saveCart(cart); this.setState({cart}); }
   addToCart(p, quiet) {
+    const st=this.state;
+    if (st.auth && st.auth.enabled && !st.me) {
+      try { sessionStorage.setItem(LOGIN_NEXT, JSON.stringify({add:p.slug})); } catch (e) {}
+      trackPH('login asked before cart', pieceParams(p));
+      return this.go('/account');
+    }
+    this.putInCart(p, quiet);
+  }
+  putInCart(p, quiet) {
     const cart=this.state.cart;
     if (countIn(cart,p.slug)<stockOf(p)) {
       if (cart.length>=CART_MAX) return this.setState({cartNote:`Your cart holds up to ${CART_MAX} pieces. Check out these first, or remove one.`});
@@ -1766,7 +1778,11 @@ class App extends React.Component {
     try { const r=await callApi('/api/auth',{action:'google',credential}); trackPH('logged in',{method:'google'}); this.loggedIn(r.user); }
     catch (e) { this.setState({acct:{...this.state.acct, busy:false, err:e.message}}); }
   }
-  loggedIn(user) { this.setState({acct:ACCT0, prof:null}); this.afterLogin(user); window.scrollTo(0,0); }
+  loggedIn(user) {
+    this.setState({acct:ACCT0, prof:null}); this.afterLogin(user); window.scrollTo(0,0);
+    const next=loginNext(), p=next&&bySlug(next.add); try { sessionStorage.removeItem(LOGIN_NEXT); } catch (e) {}
+    if (p) { this.go('/art/'+p.slug); this.putInCart(p); }
+  }
   async logout() {
     try { await callApi('/api/auth',{action:'logout'}); } catch (e) {}
     // The wishlist stays in the account; clear this device's copy so the next person on a shared phone doesn't see it.
@@ -1818,6 +1834,9 @@ class App extends React.Component {
         <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,5vw,56px);line-height:1.02">Log in or <span style="font-style:italic">sign up.</span></h1>
         <p style="margin:0;font-size:15px;line-height:1.65;color:#5A5149">See your orders, keep a wishlist on every device, and check out faster. No password: ${auth&&auth.phone?'we text or email you a code':'we email you a code'}.</p>
       </div>
+      ${(()=>{ const n=loginNext(), p=n&&bySlug(n.add); return p && html`<div role="status" style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:#EFEAE2">
+        <div style="flex:none;width:52px">${photo(p,{az:230,small:true,shadow:false})}</div>
+        <p style="margin:0;font-size:14px;line-height:1.55;color:#4A433C">Log in to add <strong>${p.title}</strong> to your cart. It goes straight in once you’re logged in.</p></div>`; })()}
       ${A.note && html`<p role="status" style="margin:0;padding:12px 14px;background:#EFEAE2;font-size:14px;color:#4A433C">${A.note}</p>`}
       ${!A.ticket && (A.step==='email'||A.step==='phone') && auth&&auth.phone && html`<div role="tablist" style="display:flex;gap:8px;justify-content:center">
         ${[['phone','Mobile number'],['email','Email']].map(([k,l])=>html`<button key=${k} role="tab" aria-selected=${mode===k} onClick=${()=>this.setState({acct:{...ACCT0, mode:k, step:k, email:A.email, phone:A.phone}})}
