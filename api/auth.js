@@ -15,18 +15,19 @@
 const crypto = require('crypto');
 const {body, send} = require('./_razorpay');
 const {sendMail} = require('./_mail');
-const {smsKey, sendSms} = require('./_sms');
+const {smsKey, sendSms, codeVia} = require('./_sms');
 const {keys, razorpay} = require('./_razorpay');
 const {configured, isLocal, cmd, getJSON, setJSON} = require('./_store');
 const A = require('./_auth');
 
 const googleId = () => (process.env.GOOGLE_CLIENT_ID || '').trim() || null;
 const CODE_TTL = 600, CODE_TRIES = 5, TICKET_TTL = 900, SMS_PER_DAY = 300;
-// Phone login is switched off (user, 2026-12-15): 2Factor's SMS fails until her DLT template is approved, and it
-// stopped falling back to voice calls. Set PHONE_LOGIN back to true once codes arrive reliably; the login screen then
-// shows the Mobile number tab again (GET /api/auth reports phone: true) and phone-send works.
-const PHONE_LOGIN = false;
-const phoneOn = () => PHONE_LOGIN && (!!smsKey() || isLocal());
+// Phone login (user, 2026-12-18): 'test' = only for visitors who opened the site with ?phonetest (the page then sends
+// phonetest with its requests), so it can be tried on the live site before customers see it. true = everyone, false = off.
+// Codes go by voice call until TWOFACTOR_TEMPLATE is set (see _sms.js).
+const PHONE_LOGIN = 'test';
+const wantsTest = (req, b) => /[?&]phonetest\b/.test(req.url || '') || !!(b && b.phonetest);
+const phoneOn = (req, b) => (PHONE_LOGIN === true || (PHONE_LOGIN === 'test' && wantsTest(req, b))) && (!!smsKey() || isLocal());
 
 // Checks a stored code record; returns null when right, else the error to show (and counts the wrong try).
 async function checkCode(key, subject, code, what) {
@@ -85,7 +86,7 @@ module.exports = async (req, res) => {
       if (!configured()) return send(res, 200, {enabled: false, google: null, phone: false, user: null});
       const email = await A.sessionEmail(req);
       const u = email ? await A.getUser(email) : null;
-      return send(res, 200, {enabled: true, google: googleId(), phone: phoneOn(), user: A.publicUser(u)});
+      return send(res, 200, {enabled: true, google: googleId(), phone: phoneOn(req), phoneVia: codeVia(), user: A.publicUser(u)});
     }
     if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
     if (!A.jsonPost(req)) return send(res, 415, {error: 'Send JSON'});
@@ -127,7 +128,7 @@ module.exports = async (req, res) => {
     if (action === 'phone-send') {
       const phone = A.normPhone(b.phone);
       if (!phone) return send(res, 400, {error: 'Please enter a 10-digit Indian mobile number'});
-      if (!phoneOn()) return send(res, 503, {error: 'Phone login isn\'t ready yet. Please use your email.'});
+      if (!phoneOn(req, b)) return send(res, 503, {error: 'Phone login isn\'t ready yet. Please use your email.'});
       if (!(await A.underLimit('sms', phone, 5, 3600)) || !(await A.underLimit('smsip', A.clientIp(req), 10, 3600)))
         return send(res, 429, {error: 'Too many codes asked for. Please try again in an hour, or use your email.'});
       // A cap on texts a day, so a flood of requests can't spend the 2Factor credit.
@@ -138,9 +139,9 @@ module.exports = async (req, res) => {
       if (!(await sendSms(phone, code))) {
         if (isLocal() && !smsKey()) { console.log(`[dev] phone code for ${phone}: ${code}`); return send(res, 200, {ok: true}); }
         await cmd('DEL', 'pcode:' + phone);
-        return send(res, 502, {error: 'The text could not be sent. Please try again, or use your email.'});
+        return send(res, 502, {error: 'The code could not be sent. Please try again, or use your email.'});
       }
-      return send(res, 200, {ok: true});
+      return send(res, 200, {ok: true, via: codeVia()});
     }
 
     if (action === 'phone-verify') {
