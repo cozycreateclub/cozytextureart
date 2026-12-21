@@ -687,7 +687,7 @@ class App extends React.Component {
       <p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">Your order request is with me. I’ll check the courier to ${countryName(B.country)} and email ${st.intlSent.email} within a day with a secure payment link. Nothing has been charged yet.</p>
     </div>`;
     const sel=`${FIELD};appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;border-radius:0`;
-    return html`<div style="display:flex;flex-direction:column;gap:16px;padding:22px 0 4px;border-top:1px dotted rgba(43,38,34,.35)">
+    return html`<div id="deliver" style="display:flex;flex-direction:column;gap:16px;padding:22px 0 4px;border-top:1px dotted rgba(43,38,34,.35);scroll-margin-top:${saleOn()?120:72}px">
       <div style="font-size:11px;letter-spacing:.38em;text-transform:uppercase;color:#7A7067">Deliver to${testMode?' · test mode':''}</div>
       ${INTL && bfield('country','Country',html`<select value=${B.country||REGION.country} onChange=${e=>{ setB('country',e.target.value); this.setRegion(e.target.value); }} autoComplete="country" style=${sel}>
         ${COUNTRIES.map(([k,n])=>html`<option key=${k} value=${k}>${n}</option>`)}
@@ -745,6 +745,23 @@ class App extends React.Component {
     const st=this.state, p=m&&st.screen==='detail'&&bySlug(st.slug);
     return !!(p && this.payOn() && buyable(p) && !st.buyOpen && !(st.bought&&st.bought.slugs.includes(p.slug)));
   }
+  // Phones (user, 2026-12-21): once something is in the cart, a bar at the bottom of every browsing page shows the count,
+  // the total and Checkout. PostHog: 7 ad visitors added to cart in Dec and none reached payment; most never opened the cart.
+  cartBarOn(m) {
+    const st=this.state;
+    return !!(m && this.payOn() && !st.cartPop && !st.hiOpen && !['cart','detail','account'].includes(st.screen) && st.cart.map(bySlug).filter(p=>p&&buyable(p)).length);
+  }
+  cartBar(m) {
+    if (!this.cartBarOn(m)) return null;
+    const items=this.state.cart.map(bySlug).filter(p=>p&&buyable(p)), n=items.length, total=sumPrice(items)-offerOf(items).off;
+    return html`<div style="position:fixed;z-index:44;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:${PAPER};border-top:1px solid rgba(43,38,34,.14);box-shadow:0 -10px 30px -16px rgba(60,40,20,.35)">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+        <span style="font-family:'Instrument Serif',serif;font-size:19px;line-height:1.1">${n} in your cart</span>
+        <span style="font-size:13px;letter-spacing:.06em">${money(total)}</span>
+      </div>
+      ${this.link('/cart','Checkout →',`${BTN_DARK};flex:none;padding:15px 18px;font-size:11px;letter-spacing:.2em;white-space:nowrap;display:block`,'hov-dark')}
+    </div>`;
+  }
   buyBar(m) {
     if (!this.barOn(m)) return null;
     const st=this.state, p=bySlug(st.slug), nIn=countIn(st.cart,p.slug), full=nIn>=stockOf(p), left=stockOf(p)-nIn;
@@ -772,7 +789,7 @@ class App extends React.Component {
           <div style="position:absolute;top:6px;right:6px">${this.heart(p,true)}</div>
         </div>
         ${this.link('/art/'+p.slug,p.title,`font-size:${m?11:12}px;letter-spacing:.16em;text-transform:uppercase;color:${INK};line-height:1.35`)}
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px"><span>${priceOf(p)}</span><span style="color:#8E5A55;font-size:12px">${left>0?`Only ${left} left`:'In your cart'}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px"><span>${priceOf(p)}</span><span style="color:#8E5A55;font-size:12px">${left<=0?'In your cart':nIn>0?`${nIn} in your cart`:`Only ${left} left`}</span></div>
         ${can && (left>0
           ? html`<button onClick=${()=>this.addToCart(p)} className="hov-dark" style="${BTN_DARK};padding:11px 6px;font-size:10.5px;letter-spacing:.18em">Add to cart</button>`
           : this.link('/cart','View cart',`${BTN_LINE};padding:10px 6px;font-size:10.5px;letter-spacing:.18em;display:block;text-align:center`))}
@@ -878,7 +895,7 @@ class App extends React.Component {
         <span onClick=${close} aria-label="Close" style="align-self:flex-start;cursor:pointer;font-size:18px;color:#7A7067;padding:0 4px">×</span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        ${this.link('/cart',`View cart (${n})`,`${BTN_DARK};padding:14px 8px;font-size:11px;letter-spacing:.2em;white-space:nowrap;display:block`,'hov-dark')}
+        ${this.link('/cart',`Checkout (${n})`,`${BTN_DARK};padding:14px 8px;font-size:11px;letter-spacing:.2em;white-space:nowrap;display:block`,'hov-dark')}
         <button onClick=${close} style="${BTN_LINE};padding:13px 8px;font-size:11px;letter-spacing:.2em;white-space:nowrap">Keep browsing</button>
       </div>
     </div>`;
@@ -931,6 +948,7 @@ class App extends React.Component {
             ${arrives() && sumLine('Estimated arrival',arrives())}
             ${sumLine(intl()?'Subtotal':'Total',money(intl()?total:total+ship),true)}
           </div>`}
+          ${ok.length>0 && m && this.payOn() && html`<button onClick=${()=>{ const f=document.getElementById('deliver'); if (f) { f.scrollIntoView({behavior:'smooth',block:'start'}); const i=f.querySelector('input'); if (i) setTimeout(()=>i.focus({preventScroll:true}),400); } }} className="hov-dark" style="${BTN_DARK};margin-top:4px">Checkout · ${money(total+ship)}</button>`}
           ${ok.length>0 && this.offerNudge(okItems, deal)}
           ${ok.length>0 && ship>0 && !intl() && html`<p style="margin:0;font-size:13px;line-height:1.6;color:#5A5149">Add ${inr(SHIPPING.freeOver-total)} more for free delivery. ${this.link('/ornaments','Ornaments from ₹ 299 →','color:#8E5A55')}</p>`}
           ${ok.length>0 && this.giftNudge(total)}
@@ -1018,7 +1036,7 @@ class App extends React.Component {
     </div>`;
   }
   sayHiButton(m) {
-    return html`<button onClick=${()=>this.openHi()} aria-label="DM me: message Priyanka, the artist" className="hov-lift" style="position:fixed;z-index:45;${m?`right:14px;bottom:${this.barOn(m)?96:14}px`:'right:24px;bottom:24px'};display:flex;align-items:center;gap:10px;padding:6px ${m?14:18}px 6px 6px;border-radius:999px;border:1px solid rgba(43,38,34,.14);background:${PAPER};box-shadow:0 14px 34px -12px rgba(60,40,20,.38);cursor:pointer;color:${INK}">
+    return html`<button onClick=${()=>this.openHi()} aria-label="DM me: message Priyanka, the artist" className="hov-lift" style="position:fixed;z-index:45;${m?`right:14px;bottom:${this.barOn(m)||this.cartBarOn(m)?96:14}px`:'right:24px;bottom:24px'};display:flex;align-items:center;gap:10px;padding:6px ${m?14:18}px 6px 6px;border-radius:999px;border:1px solid rgba(43,38,34,.14);background:${PAPER};box-shadow:0 14px 34px -12px rgba(60,40,20,.38);cursor:pointer;color:${INK}">
       ${avatar(m?36:40)}
       <span style="font-size:${m?11:12}px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap">DM me</span>
     </button>`;
@@ -1986,10 +2004,11 @@ class App extends React.Component {
     return html`<div style="min-height:100vh;background:${PAPER};position:relative">
       ${h('div',{'aria-hidden':true,style:{position:'fixed',inset:0,pointerEvents:'none',zIndex:60,opacity:.32,mixBlendMode:'multiply',backgroundImage:`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`}})}
       <div style="position:sticky;top:0;z-index:40">${this.saleBar(m)}${this.nav(m)}</div>
-      <main>${['home','collection','gifts','cart'].includes(st.screen) && !(m && st.screen==='collection') && this.saleBanner(m, st.screen!=='home')}${body}</main>
-      ${this.barOn(m) && html`<div aria-hidden="true" style="height:86px"></div>`}
+      <main>${['home','collection','gifts'].includes(st.screen) && !(m && st.screen==='collection') && this.saleBanner(m, st.screen!=='home')}${body}</main>
+      ${(this.barOn(m)||this.cartBarOn(m)) && html`<div aria-hidden="true" style="height:86px"></div>`}
       ${this.footer()}
       ${this.buyBar(m)}
+      ${this.cartBar(m)}
       ${st.cartPop && this.cartPanel(m)}
       ${st.hiOpen ? this.sayHiPanel(m) : (st.screen!=='cart' && st.screen!=='detail' && !(m&&st.cartPop)) && this.sayHiButton(m)}
     </div>`;
