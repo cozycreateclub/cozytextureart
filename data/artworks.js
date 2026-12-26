@@ -311,7 +311,7 @@ window.ARTWORKS = [
     ],
     tags: ['pop-pastels', 'geometric', 'joyful', 'christmas'],
     suits: ['Bedroom', 'Kids room', 'Study'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/strawberry-swatches/front.webp', w: 1600, h: 1600, alt: 'Strawberry Swatches: twelve textured bars stepping from white to deep pink on a mint background' },
@@ -342,6 +342,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'geometric', 'earthy'],
     suits: ['Living room', 'Dining', 'Study'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/marigold-scales/front.webp', w: 1333, h: 1600, alt: 'Marigold Scales: fans of raised scallop outlines in butter, marigold, celery and pine green' },
@@ -372,6 +373,7 @@ window.ARTWORKS = [
     tags: ['pop-pastels', 'seascape', 'geometric', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Entryway'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/sorbet-shells/front.webp', w: 1333, h: 1600, alt: 'Sorbet Shells: diagonal rows of ribbed shell shapes in lemon, peach, sage and lilac' },
@@ -461,6 +463,7 @@ window.ARTWORKS = [
     tags: ['abstract', 'pop-pastels', 'joyful'],
     suits: ['Living room', 'Kids room', 'Study'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/candy-whirl/front.webp', w: 1600, h: 1600, alt: 'Candy Whirl: a spiral of thick pink, lemon, mint and white knife strokes over sky blue' },
@@ -522,6 +525,7 @@ window.ARTWORKS = [
     tags: ['florals', 'geometric', 'pop-pastels', 'joyful', 'christmas'],
     suits: ['Kitchen', 'Kids room', 'Dining'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/lemonade-checks/front.webp', w: 1600, h: 1600, alt: 'Lemonade Checks: sixteen piped flowers on an aqua and lemon checkerboard' },
@@ -614,6 +618,7 @@ window.ARTWORKS = [
     tags: ['florals', 'pop-pastels', 'joyful'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/dawn-garden/front.webp', w: 1200, h: 1600, alt: 'Dawn Garden: outlined blush flowers and cream petals over a lilac to pink to lemon ground' },
@@ -705,6 +710,7 @@ window.ARTWORKS = [
     tags: ['florals', 'joyful'],
     suits: ['Dining', 'Living room', 'Kitchen'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/butter-daisies/front.webp', w: 1600, h: 1227, alt: 'Butter Daisies: yellow textured daisies with plum centres and teal leaves on a sage ground' },
@@ -734,7 +740,7 @@ window.ARTWORKS = [
     ],
     tags: ['florals', 'botanical', 'joyful', 'christmas'],
     suits: ['Living room', 'Entryway', 'Dining'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/mint-stripe-posy/front.webp', w: 1333, h: 1600, alt: 'Mint Stripe Posy: a textured bouquet in a ribbed white vase against mint and white stripes' },
@@ -825,6 +831,7 @@ window.ARTWORKS = [
     tags: ['florals', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Dining'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/raspberry-lilies/front.webp', w: 1600, h: 1200, tight: false, alt: 'Raspberry Lilies: raspberry and blush lilies with small pink blossoms and lime leaves on a teal ground' },
@@ -855,6 +862,7 @@ window.ARTWORKS = [
     tags: ['florals', 'geometric', 'joyful', 'christmas'],
     suits: ['Kids room', 'Bedroom', 'Study'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/blossom-checks/front.webp', w: 1600, h: 1600, alt: 'Blossom Checks: sixteen textured flowers in violet, lilac and blush on a lemon and pink checkerboard' },
@@ -915,6 +923,7 @@ window.ARTWORKS = [
     tags: ['florals', 'calm'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/lemon-and-lilac/front.webp', w: 1600, h: 1600, alt: 'Lemon and Lilac: large textured lemon and lilac blossoms with white vein lines on a soft oat ground' },
@@ -1005,6 +1014,7 @@ window.ARTWORKS = [
     tags: ['florals', 'calm'],
     suits: ['Bedroom', 'Living room', 'Entryway'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/mauve-posy/front.webp', w: 1600, h: 1600, alt: 'Mauve Posy: white daisies, peach blossoms and lime flowers with teal leaves on a mauve ground' },
@@ -1065,6 +1075,7 @@ window.ARTWORKS = [
     tags: ['florals', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Kids room'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/raspberry-and-lime/front.webp', w: 1600, h: 1600, alt: 'Raspberry and Lime: glossy raspberry and pink blossoms with lime leaves on a pearl ground' },
@@ -1095,6 +1106,7 @@ window.ARTWORKS = [
     tags: ['florals', 'botanical', 'calm', 'minimal'],
     suits: ['Bedroom', 'Living room', 'Study'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/sage-lace/front.webp', w: 1280, h: 1600, alt: 'Sage Lace: blush-white flowers and leaves outlined in raised paste on a sage-green ground' },
@@ -1124,7 +1136,7 @@ window.ARTWORKS = [
     ],
     tags: ['florals', 'botanical', 'calm', 'christmas'],
     suits: ['Bedroom', 'Kitchen', 'Dining'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/lilac-stripe-posy/front.webp', w: 1280, h: 1600, alt: 'Lilac Stripe Posy: a bouquet of pink, lemon and blue textured flowers in a white-lined vase on lilac and cream stripes' },
@@ -1155,6 +1167,7 @@ window.ARTWORKS = [
     tags: ['florals', 'joyful'],
     suits: ['Bedroom', 'Kids room'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/butter-lilies/front.webp', w: 1600, h: 1600, alt: 'Butter Lilies: white and butter-yellow lilies among small piped flowers on a lilac ground' },
@@ -1185,6 +1198,7 @@ window.ARTWORKS = [
     tags: ['florals', 'calm'],
     suits: ['Bedroom', 'Entryway'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/rosewater-stars/front.webp', w: 1600, h: 1600, alt: 'Rosewater Stars: three orchid-pink star flowers and small pastel blooms on a blush ground' },
@@ -1335,6 +1349,7 @@ window.ARTWORKS = [
     tags: ['florals', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Dining'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/pistachio-blooms/front.webp', w: 1328, h: 1600, alt: 'Pistachio Blooms: four large pistachio-green flowers with violet centres, raised in paste on a hot-pink ground' },
@@ -1609,6 +1624,7 @@ window.ARTWORKS = [
     tags: ['landscape', 'abstract', 'joyful'],
     suits: ['Living room', 'Bedroom', 'Dining'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/sunset-ridges/front.webp', w: 1227, h: 1600, alt: 'Sunset Ridges: wavy combed bands of apricot, tangerine, coral and orchid texture paste' },
@@ -1698,7 +1714,7 @@ window.ARTWORKS = [
     ],
     tags: ['celestial', 'joyful', 'landscape'],
     suits: ['Kids room', 'Bedroom', 'Living room'],
-    status: 'available',
+    status: 'sold',
     featured: false,
     images: {
       front: { src: '/images/art/cloud-rainbow/front.webp', w: 1600, h: 1280, alt: 'Cloud Rainbow: a raised pastel rainbow ending in two sculpted pink clouds on a mint ground' },
@@ -1729,6 +1745,7 @@ window.ARTWORKS = [
     tags: ['landscape', 'abstract', 'calm'],
     suits: ['Bedroom', 'Living room'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/lavender-drift/front.webp', w: 1600, h: 1600, alt: 'Lavender Drift: lemon and rose petal strokes drifting across a cloudy lavender and blush ground' },
@@ -1759,6 +1776,7 @@ window.ARTWORKS = [
     tags: ['landscape', 'botanical', 'calm'],
     suits: ['Living room', 'Bedroom', 'Entryway'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/rain-garden/front.webp', w: 1280, h: 1600, alt: 'Rain Garden: falling cornflower strokes over teal, gathering into a bowl of white and green dabs with pink flowers' },
@@ -1789,6 +1807,7 @@ window.ARTWORKS = [
     tags: ['florals', 'botanical', 'landscape', 'calm'],
     suits: ['Bedroom', 'Living room', 'Entryway'],
     status: 'available',
+    hidden: true,                        // kept in the catalogue but not shown anywhere (user, 2026-12-26)
     featured: false,
     images: {
       front: { src: '/images/art/lilac-meadow/front.webp', w: 1600, h: 1600, alt: 'Lilac Meadow: pink textured flowers on tall green stems against a lilac sky and sage ground' },
