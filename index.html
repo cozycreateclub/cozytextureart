@@ -1058,9 +1058,12 @@ class App extends React.Component {
     const acctLabel=m
       ? html`<span aria-label=${st.me?'Your account':'Log in'} style="display:inline-flex;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg></span>`
       : html`<span style="white-space:nowrap">${st.me?'Account':'Log in'}</span>`;
+    // Phones (2026-12-26): each icon gets a ~44 px tap area (padding cancelled by negative margin, so the look is
+    // unchanged). PostHog: an Android visitor on 2 Dec tapped the small Cart link over and over.
+    const tap=m?'display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;margin:-13px -6px;':'';
     const item=(label,to,fn)=>fn
-      ? html`<span onClick=${fn} className="hov-rose" style="cursor:pointer;color:${INK}">${label}</span>`
-      : this.link(to,label,`color:${INK}`,'hov-rose');
+      ? html`<span onClick=${fn} className="hov-rose" style="${tap}cursor:pointer;color:${INK}">${label}</span>`
+      : this.link(to,label,`${tap}color:${INK}`,'hov-rose');
     return html`<nav style="position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,56px);background:rgba(247,244,239,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(43,38,34,.08)">
       ${this.link('/',html`<span style="display:flex;align-items:baseline;gap:${m?7:10}px">
         <span style="font-family:'Instrument Serif',serif;font-size:${m?24:28}px;font-style:italic;line-height:1">Cozy</span>
