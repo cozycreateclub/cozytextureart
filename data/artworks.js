@@ -121,7 +121,7 @@ window.INTL = {
 };
 
 
-// Custom name paintings (user, 2026-12-27, page /custom-names): a name framed in florals, for nurseries, welcome boards,
+// Custom name paintings (user, 2026-12-27, page /custom-names): a name in a texture she picks (flowers, arches, scales), for nurseries, welcome boards,
 // name plates and gifts. `price` is the starting price; the canvas size sets the final one.
 // price in INR (shown in the visitor's currency), days to make, lastOrder (India date) after which the page stops
 // promising Valentine's delivery. photos: add sample shots as {src: '/images/custom-names/1.webp', alt: '…'}; the
