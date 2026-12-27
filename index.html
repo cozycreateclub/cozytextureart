@@ -1343,6 +1343,25 @@ class App extends React.Component {
     </div>`;
   }
 
+  // Sold paintings go last in every room, under their own heading (user, 2026-12-27): they stay as samples of what she
+  // can make again to order, with one way to ask. `grid` draws the available ones (pieceGrid or groupedGrid).
+  withSold(list, m, grid) {
+    const avail=list.filter(p=>p.status!=='sold'), sold=list.filter(p=>p.status==='sold');
+    if (!sold.length) return grid(list);
+    return html`<div style="display:flex;flex-direction:column;gap:${m?36:56}px">
+      ${avail.length>0 && grid(avail)}
+      <div style="display:flex;flex-direction:column;gap:${m?18:28}px;padding-top:${m?28:44}px;border-top:1.5px solid ${INK}">
+        <div style="display:flex;flex-direction:column;align-items:${m?'flex-start':'center'};gap:10px;text-align:${m?'left':'center'}">
+          <div style="font-size:11px;letter-spacing:.42em;text-transform:uppercase">Found a home · Made to order</div>
+          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:${m?28:40}px;line-height:1.05">These are sold. <span style="font-style:italic">I can make you one like it.</span></h2>
+          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.65;color:#5A5149;text-wrap:pretty">Shown as samples. Each can be made again to order, in your size or colours, in about two to three weeks.</p>
+          <span onClick=${()=>this.openHi('Custom size or colours')} role="button" style="${TEXT_LINK};cursor:pointer;margin-top:6px">Ask for one like these →</span>
+        </div>
+        <div style="opacity:.82">${this.pieceGrid(sold,m)}</div>
+      </div>
+    </div>`;
+  }
+
   // All paintings in groups of the same style (user, 2026-12-27), in the studio's style order, each with its own heading.
   groupedGrid(list, m) {
     const order=Object.keys(window.STYLES||{}), groups=[];
@@ -1596,7 +1615,7 @@ class App extends React.Component {
         ${inRoom && roomSwitch}
         ${inRoom && RM.photo && html`<img src=${RM.photo} alt=${`${RM.name}, hung together in a room`} style="display:block;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:4/3;object-fit:cover;background:#E9E1D5" />`}
         ${inRoom && RM.sets ? html`<div style="display:flex;flex-direction:column;gap:${m?32:48}px">${SETS().map(x=>this.setBlock(x,m))}</div>`
-          : inRoom && RM.slug==='all' ? this.groupedGrid(list,m) : this.pieceGrid(list,m)}
+          : this.withSold(list, m, l => inRoom && RM.slug==='all' ? this.groupedGrid(l,m) : this.pieceGrid(l,m))}
         ${inRoom && roomPager}
       </div>`;
     }
@@ -1624,7 +1643,7 @@ class App extends React.Component {
           ${eyebrow('All paintings')}
           <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:#5A5149">${PIECES.length} pieces, grouped by style</div>
         </div>`}
-        ${this.groupedGrid(PIECES,m)}
+        ${this.withSold(PIECES, m, l => this.groupedGrid(l,m))}
       </div>`;
     if (m && PIECES.length) return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:14px;padding-bottom:100px;display:flex;flex-direction:column;gap:16px">
       <div style="display:flex;align-items:center;gap:10px">
