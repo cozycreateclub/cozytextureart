@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 struct Art: Codable { let src: String; let x: Double; let y: Double; let w: Double; let h: Double }
 struct Patch: Codable { let x: Double; let y: Double; let w: Double; let h: Double; let dx: Double; let dy: Double }
-struct Spec: Codable { let bg: String; let patches: [Patch]; let art: [Art]; let crop: [Double]; let out: String }
+struct Spec: Codable { let bg: String; let patches: [Patch]; let art: [Art]; let crop: [Double]; let out: String; let pxPerCm: Double?; let outW: Int?; let light: String? }
 
 func load(_ p: String) -> CGImage {
   let s = CGImageSourceCreateWithURL(URL(fileURLWithPath: p) as CFURL, nil)!
@@ -45,17 +45,29 @@ if !spec.patches.isEmpty {
 }
 for a in spec.art {
   let r = CGRect(x: a.x, y: a.y, width: a.w, height: a.h)
+  // Trim 1.5% off every side of the photo: the edges carry slivers of background and canvas side.
+  let src = load(a.src), iw = Double(src.width), ih = Double(src.height), t = 0.015
+  let art = src.cropping(to: CGRect(x: iw * t, y: ih * t, width: iw * (1 - 2 * t), height: ih * (1 - 2 * t)))!
+  // Two shadows, as from a soft light above: a wide faint one and a tight one where the canvas meets the wall.
   ctx.saveGState()
-  // shadow falls down-right (flipped context: positive y is down on screen, so offset height is negative in CG terms)
-  ctx.setShadow(offset: CGSize(width: a.w * 0.025, height: a.w * 0.04), blur: a.w * 0.09, color: CGColor(red: 0.15, green: 0.1, blue: 0.05, alpha: 0.45))
-  ctx.setFillColor(CGColor(gray: 0.85, alpha: 1)); ctx.fill(r)
-  ctx.restoreGState()
-  drawImg(load(a.src), r)
-  // canvas edge: a thin darker line at the right and bottom for depth
-  ctx.setFillColor(CGColor(gray: 0, alpha: 0.12)); ctx.fill(CGRect(x: r.maxX - 2, y: r.minY, width: 2, height: r.height)); ctx.fill(CGRect(x: r.minX, y: r.maxY - 2, width: r.width, height: 2))
+  let dx = (spec.light == "left" ? 1.0 : spec.light == "right" ? -1.0 : 0) * a.w * 0.03   // shadow falls away from the light
+  ctx.setShadow(offset: CGSize(width: dx, height: a.w * 0.035), blur: a.w * 0.10, color: CGColor(red: 0.12, green: 0.09, blue: 0.06, alpha: 0.30))
+  ctx.setFillColor(CGColor(gray: 0.8, alpha: 1)); ctx.fill(r); ctx.restoreGState()
+  ctx.saveGState()
+  ctx.setShadow(offset: CGSize(width: 0, height: a.w * 0.008), blur: a.w * 0.015, color: CGColor(red: 0.1, green: 0.08, blue: 0.05, alpha: 0.35))
+  ctx.setFillColor(CGColor(gray: 0.8, alpha: 1)); ctx.fill(r); ctx.restoreGState()
+  drawImg(art, r)
+  // light falls from above: the top edge catches a hint of light, the bottom edge a hint of shade
+  ctx.setFillColor(CGColor(gray: 1, alpha: 0.10)); ctx.fill(CGRect(x: r.minX, y: r.minY, width: r.width, height: 1.5))
+  ctx.setFillColor(CGColor(gray: 0, alpha: 0.10)); ctx.fill(CGRect(x: r.minX, y: r.maxY - 1.5, width: r.width, height: 1.5))
 }
 var img = ctx.makeImage()!
 let c = spec.crop; img = img.cropping(to: CGRect(x: c[0], y: c[1], width: c[2], height: c[3]))!
+if let ow = spec.outW {   // scale the crop to the output width
+  let oh = Int(Double(ow) * c[3] / c[2])
+  let o = CGContext(data: nil, width: ow, height: oh, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+  o.interpolationQuality = .high; o.draw(img, in: CGRect(x: 0, y: 0, width: ow, height: oh)); img = o.makeImage()!
+}
 let dest = CGImageDestinationCreateWithURL(URL(fileURLWithPath: spec.out) as CFURL, UTType.jpeg.identifier as CFString, 1, nil)!
 CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: 0.86] as CFDictionary)
 CGImageDestinationFinalize(dest)

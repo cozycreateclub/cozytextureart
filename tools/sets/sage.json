@@ -1,3 +1,3 @@
-{"bg":"images/art/sage-steps/room.webp","patches":[{"x":395,"y":240,"w":290,"h":345,"dx":0,"dy":0}],
- "art":[{"src":"images/art/sage-steps/front.webp","x":578,"y":250,"w":200,"h":250},{"src":"images/art/blush-over-sage/front.webp","x":828,"y":250,"w":200,"h":250}],
- "crop":[250,40,1200,900],"out":"images/sets/sage-and-clay.jpg"}
+{"bg":"mockups/rooms/white-grey-sofa.jpg","light":"left","pxPerCm":6.4,"patches":[],
+ "art":[{"src":"images/art/sage-steps/front.webp","x":320,"y":99,"w":256,"h":320},{"src":"images/art/blush-over-sage/front.webp","x":640,"y":99,"w":256,"h":320}],
+ "crop":[0,0,1600,1200],"outW":1200,"out":"images/sets/sage-and-clay.jpg"}
