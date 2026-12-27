@@ -25,7 +25,7 @@ function headFor(pathname) {
   if (a === 'art') {
     const p = (d.ARTWORKS || []).find(x => x.slug === b);
     if (!p) return missing();
-    const kind = isOrn(p) ? 'hand-sculpted Christmas ornament' : 'hand-sculpted texture painting';
+    const xmas = !(d.seasonOver && d.seasonOver()), kind = isOrn(p) ? `hand-sculpted ${xmas ? 'Christmas' : 'hanging'} ornament` : 'hand-sculpted texture painting';
     const desc = `${p.title}, a ${kind}${dims(p) ? `, ${dims(p)}` : ''}. ${p.concept || p.holds || ''}`;
     const img = p.images && p.images.front && p.images.front.src || HOME_IMG;
     const s = sale(), price = p.price ? salePrice(p.price, saleOff(p, s)) : 0;
@@ -33,20 +33,23 @@ function headFor(pathname) {
       image: [SITE + img], brand: {'@type': 'Brand', name: ARTIST}, url: `${SITE}/art/${p.slug}`,
       ...(price ? {offers: {'@type': 'Offer', price: String(price), priceCurrency: 'INR', url: `${SITE}/art/${p.slug}`,
         availability: p.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', itemCondition: 'https://schema.org/NewCondition'}} : {})};
-    return page(isOrn(p) ? `${p.title}, hand-made Christmas ornament` : `${p.title}, texture art`, desc,
+    return page(isOrn(p) ? `${p.title}, hand-made ${xmas ? 'Christmas' : 'hanging'} ornament` : `${p.title}, texture art`, desc,
       {image: img, index: !p.hidden, type: 'product', product});
   }
   if (a === 'collection') {
     if (!b) return page('Collection', 'Every hand-sculpted texture painting by Cozy Texture Art, in soft pastels, florals and seascapes. One of one, made in India.');
     if (b === 'all') return page('All pieces', 'All hand-sculpted texture paintings and ornaments by Cozy Texture Art, newest first.');
-    const r = (d.ART_ROOMS || []).find(x => x.slug === b && (!d.roomOn || d.roomOn(x)));
-    return r ? page(r.name, `${r.sub ? r.sub + '. ' : ''}${r.text || ''}`) : missing();
+    const r = (d.ART_ROOMS || []).find(x => (x.slug === b || (x.aliases || []).includes(b)) && (!d.roomOn || d.roomOn(x)));
+    // Renamed rooms (aliases) answer at their old address, with the new one as canonical.
+    return r ? page(r.name, `${r.sub ? r.sub + '. ' : ''}${r.text || ''}`, {canonical: `${SITE}/collection/${r.slug}`}) : missing();
   }
   if (a === 'about') return page('About the artist', 'Meet the artist behind Cozy Texture Art: every piece is sculpted by hand with a palette knife, layer by layer, in soft pastel colours.');
   if (a === 'ornaments' && !(d.ARTWORKS || []).some(x => isOrn(x) && !x.hidden)) return missing();
   if (a === 'custom-names') return page('Custom name paintings', 'Round, hand-sculpted floral canvases with a name you choose, made in 7–10 days. A one-of-one Valentine’s, birthday or new-baby gift by Cozy Texture Art.');
   if (a === 'size-guide') return page('Size guide', 'Canvas sizes drawn to scale above a sofa: 20 cm round, 30 × 40, 40 × 50 and 50 × 40 cm, with where each one fits best.');
-  if (a === 'ornaments') return page('Christmas ornaments', 'Hand-sculpted Christmas ornaments in texture paste, 7.5 cm, only one or two of each design. Any 4 for ₹ 999 in India.');
+  if (a === 'ornaments') return d.seasonOver && d.seasonOver()
+    ? page('Hanging ornaments', 'Hand-sculpted hanging baubles in texture paste, 7.5 cm: florals, tides and soft patterns. Only one or two of each design.')
+    : page('Christmas ornaments', 'Hand-sculpted Christmas ornaments in texture paste, 7.5 cm, only one or two of each design. Any 4 for ₹ 999 in India.');
   if (a === 'gifts') return page('Gifts under ₹ 2,000', 'Small hand-sculpted texture art gifts under ₹ 2,000: mini paintings that are easy to wrap, with free delivery in India from ₹ 999.');
   if (['cart', 'account', 'wishlist'].includes(a)) return page({cart: 'Your cart', account: 'Your account', wishlist: 'Your wishlist'}[a], '', {index: false});
   const po = pol.find(x => x.slug === a);

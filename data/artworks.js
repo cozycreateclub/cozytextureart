@@ -81,7 +81,17 @@ window.OFFERS = {
 // items: one entry per piece in the order (repeats included); priceOf(item) gives what it costs before offers.
 // Returns { freeN, freeOff, bundleN, bundleOff, off } in rupees, where off = freeOff + bundleOff.
 window.offerSplit = function (items, priceOf, abroad, now) {
-  var O = window.OFFERS, none = {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
+  // Sets first: each complete set in the order takes its `off` percent off those pieces.
+  var left = items.slice(), setN = 0, setOff = 0, setNames = [];
+  (window.SETS || []).forEach(function (st) {
+    var have = st.pieces.every(function (sl) { return left.some(function (p) { return p.slug === sl; }); });
+    if (!have || !(st.off > 0)) return;
+    var sum = 0;
+    st.pieces.forEach(function (sl) { var i = left.findIndex(function (p) { return p.slug === sl; }); sum += priceOf(left[i]); left.splice(i, 1); });
+    var o = Math.round(sum * st.off / 100);
+    if (o > 0) { setN++; setOff += o; setNames.push(st.name); }
+  });
+  var O = window.OFFERS, none = {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, setN: setN, setOff: setOff, setNames: setNames, off: setOff};
   if (!O || !O.on || (now || Date.now()) >= Date.parse(O.end)) return none;
   var small = function (p) { return p.canvas === 'ornament' || p.canvas === 'magnet'; };
   var paintings = items.filter(function (p) { return !small(p); }).length;
@@ -93,7 +103,7 @@ window.offerSplit = function (items, priceOf, abroad, now) {
     var g = rest.slice(i, i + B.size).reduce(function (a, n) { return a + n; }, 0);
     if (g > B.price) { bundleN++; bundleOff += g - B.price; }
   }
-  return {freeN: freeN, freeOff: freeOff, bundleN: bundleN, bundleOff: bundleOff, off: freeOff + bundleOff};
+  return {freeN: freeN, freeOff: freeOff, bundleN: bundleN, bundleOff: bundleOff, setN: setN, setOff: setOff, setNames: setNames, off: freeOff + bundleOff + setOff};
 };
 
 // International orders (user, 2026-12-13). Visitors outside India see prices in their own currency:
@@ -117,6 +127,15 @@ window.INTL = {
 // gallery shows only when there are some.
 window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', photos: [] };
 
+// Pairs and sets (user, 2026-12-27): pieces made to hang together. Each piece can still be bought on its own; when every
+// piece of a set is in one order, `off` percent comes off those pieces (window.offerSplit, so the cart and the charge
+// agree). A new set: add an entry here. `wall` picks the furniture drawn under it on the site ('sofa' or 'console').
+window.SETS = [
+  { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 10, wall: 'console' },
+  { slug: 'sage-and-clay', name: 'Sage and Clay pair', pieces: ['sage-steps', 'blush-over-sage'], off: 10, wall: 'sofa' },
+  { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 10, wall: 'console' }
+];
+
 window.ART_ROOMS = [
   { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000',
     text: 'Small pieces, sculpted by hand. Easy to wrap, with free delivery in India on orders of ₹ 999 or more.',
@@ -128,23 +147,32 @@ window.ART_ROOMS = [
   // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
   { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Only one or two of each design.',
-    tags: [], canvas: ['ornament', 'magnet'], until: '2027-01-01T00:00:00+05:30', href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
+    // After Christmas (user, 2026-12-27) the room stays with the non-Christmas baubles (SEASON_KEEP), as `afterChristmas`.
+    afterChristmas: { name: 'Hanging Ornaments', sub: 'Hand-sculpted hanging baubles, 7.5 cm, ₹ 299', label: 'Small gifts · ₹ 299',
+      text: 'Hanging baubles sculpted by hand in texture paste: florals, tides and soft patterns. For a window, a doorknob, a car mirror or a gift tag.' },
+    tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   // Sage and Clay (user, 2026-12-27, launches 3 Jan): a hand-picked collection, listed by slug in `slugs` (in this
   // order) instead of by tag. To add a new piece, add its entry to ARTWORKS as usual and put its slug in this list.
   // `from` keeps the room off the site (rooms list, its page, sitemap) until then.
   { slug: 'sage-and-clay', name: 'Sage and Clay', sub: 'Sage greens and warm clay, new for the new year',
     text: 'Soft sage, oat and terracotta, sculpted in layers of texture paste. Quiet colours for linen, wood and plants.',
-    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Sage and Clay', cover: 'sage-steps' },
+    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Sage and Clay', cover: 'sage-steps',
+    wall: 'sofa' },   // `wall`: the room opens with all its pieces drawn together above a sofa
+  // Pairs and Sets (user, 2026-12-27): every piece in window.SETS, shown set by set on a wall, with the set price.
+  { slug: 'pairs-and-sets', name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
+    text: 'Paintings made side by side, in the same colours and texture. Buy one on its own, or the whole set for less.',
+    tags: [], sets: true, slugs: window.SETS.reduce(function (a, st) { return a.concat(st.pieces); }, []),
+    label: 'New · Buy together', cover: 'ocean-waves-no-1' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
     tags: ['florals', 'botanical'], cover: 'mint-garden' },
-  { slug: 'clay-room', name: 'The Clay Room', sub: 'Earthy tones: oat, sand and terracotta',
+  { slug: 'earth-room', aliases: ['clay-room'], name: 'The Earth Room', sub: 'Earthy tones: oat, sand and terracotta',
     text: 'Colours of unfired clay and old lime walls. Grounding pieces for warm wood and linen homes.',
     tags: ['earthy', 'neutrals'], cover: 'sage-scales' },
-  { slug: 'signature-pop', name: 'Signature Pop Colours', sub: 'The brightest pastels',
+  { slug: 'pop-room', aliases: ['signature-pop'], name: 'The Pop Room', sub: 'The brightest pastels',
     text: 'Bubblegum, aqua, lemon and lilac. The cozy signature palette, made for rooms that want a little joy.',
     tags: ['pop-pastels'], cover: 'seafoam-scales' },
-  { slug: 'the-grove', name: 'The Grove', sub: 'Fields, tides and gardens',
+  { slug: 'shore-room', aliases: ['the-grove'], name: 'The Shore Room', sub: 'Tides, shores and open fields',
     text: 'Landscapes you can run a hand across: ridged sand, long grass, slow afternoons outdoors.',
     tags: ['landscape', 'seascape'], cover: 'sunset-swell' },
   { slug: 'ombre-room', name: 'The Ombré Room', sub: 'Gradient backgrounds, one colour melting into the next',
@@ -3076,8 +3104,15 @@ window.ARTWORKS = [
 // time (window.roomOn). This runs wherever the catalogue loads (site, orders, Google data, tools), so it all switches
 // at once with no deploy. window.SITE_NOW (set only on localhost and previews, from ?asof=YYYY-MM-DD) tries a later date.
 window.SEASON_END = { christmas: '2027-01-01T00:00:00+05:30' };
+// Stay on after Christmas (user, 2026-12-27): Frost Blossoms (moves to Meadows) and the floral and sea baubles, which
+// become "Hanging ornaments". Holly, poinsettia and knit baubles and every magnet are hidden.
+window.SEASON_KEEP = ['frost-blossoms', 'mint-star-bauble', 'shoreline-bauble', 'tulip-row-bauble', 'aqua-bloom-bauble',
+  'peach-petal-bauble', 'pearl-ridge-bauble', 'rosy-meadow-bauble', 'violet-rose-bauble', 'lemon-lagoon-bauble',
+  'peach-dahlia-bauble', 'rose-blossom-bauble', 'lilac-blossom-bauble', 'lemon-hibiscus-bauble', 'pistachio-rose-bauble'];
+window.seasonOver = function () { return (window.SITE_NOW || Date.now()) >= Date.parse(window.SEASON_END.christmas); };
 window.isSeasonal = function (p) {
-  return p.canvas === 'ornament' || p.canvas === 'magnet' || ['festive', 'christmas', 'ornaments'].indexOf(p.style) >= 0;
+  return (p.canvas === 'ornament' || p.canvas === 'magnet' || ['festive', 'christmas', 'ornaments'].indexOf(p.style) >= 0)
+    && (window.SEASON_KEEP || []).indexOf(p.slug) < 0;
 };
 window.roomOn = function (r, now) {
   var t = now || window.SITE_NOW || Date.now();
@@ -3086,7 +3121,10 @@ window.roomOn = function (r, now) {
 (function (now) {
   if (now < Date.parse(window.SEASON_END.christmas)) return;
   window.ARTWORKS.forEach(function (p) {
-    if (window.isSeasonal(p)) p.hidden = true;
-    else if (p.tags) p.tags = p.tags.filter(function (t) { return t !== 'christmas'; });
+    if (window.isSeasonal(p)) { p.hidden = true; return; }
+    if (p.tags) p.tags = p.tags.filter(function (t) { return t !== 'christmas'; });
+    if (p.style === 'festive') p.style = 'meadows';
   });
+  window.STYLES.ornaments = 'Hanging ornaments';
+  window.ART_ROOMS.forEach(function (r) { if (r.afterChristmas) Object.assign(r, r.afterChristmas); });
 })(window.SITE_NOW || Date.now());

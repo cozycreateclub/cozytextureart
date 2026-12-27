@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
       // slug holds every painting, comma-separated; verify-payment reads it back to list them in the emails.
       painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total + ship), items: String(items.length), shipping_inr: String(ship),
       ...(saleUsed ? {sale_off: String(saleUsed)} : {}),
-      ...(deal.off ? {offer: clip([deal.freeN ? `${deal.freeN} free ornament${deal.freeN > 1 ? 's' : ''} -${deal.freeOff}` : '', deal.bundleN ? `${deal.bundleN} × any-4 bundle -${deal.bundleOff}` : ''].filter(Boolean).join(', '), 255), offer_inr: String(deal.off)} : {}), ...(giftName ? {gift: giftName} : {}),
+      ...(deal.off ? {offer: clip([deal.freeN ? `${deal.freeN} free ornament${deal.freeN > 1 ? 's' : ''} -${deal.freeOff}` : '', deal.bundleN ? `${deal.bundleN} × any-4 bundle -${deal.bundleOff}` : '', deal.setN ? `set price (${(deal.setNames || []).join(', ')}) -${deal.setOff}` : ''].filter(Boolean).join(', '), 255), offer_inr: String(deal.off)} : {}), ...(giftName ? {gift: giftName} : {}),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),
       address: clip(buyer.address, 255), city: clip(buyer.city, 255), pincode: clip(buyer.pincode, 20),
       ...(abroad ? {country, region: clip(buyer.region, 60)} : {})

@@ -19,6 +19,7 @@ const rooms = ART_ROOMS.filter(r => !r.until && (!win.roomOn || win.roomOn(r)) &
 const urls = [
   url('/'), url('/collection'), url('/collection/all'), url('/about'), url('/gifts'), url('/custom-names'), url('/size-guide'),
   ...['terms', 'privacy', 'refunds', 'shipping', 'contact'].map(s => url('/' + s)),
+  ...(ARTWORKS.some(a => a.canvas === 'ornament') ? [url('/ornaments')] : []),   // kept baubles stay after Christmas
   ...rooms.map(r => url('/collection/' + r.slug)),
   ...ARTWORKS.map(a => url('/art/' + a.slug,
     `\n    <image:image>\n      <image:loc>${esc(SITE + a.images.front.src)}</image:loc>\n    </image:image>`))
