@@ -316,7 +316,7 @@ const shipNote = () => intl()
 const dispatchDays = () => intl() || !window.DELIVERY ? '5–7' : window.DELIVERY.dispatch.join('–');
 const arrives = () => intl() || !window.arrivesBy ? '' : window.arrivesBy();
 const PRICE_TAG = `font-size:12px;letter-spacing:.2em;color:#7A7067`;
-const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
+const dims = p => window.sizeText ? window.sizeText(p) : '';   // "40 × 50 cm (16 × 20 in)", from data/artworks.js
 const tagLabel = t => TAGS[t] || t;
 const piecesIn = room => room.slugs ? room.slugs.map(bySlug).filter(Boolean)
   : room.maxPrice
@@ -828,7 +828,7 @@ class App extends React.Component {
       ${band && html`<div style="background:${SALE_RED};color:#fff;text-align:center;padding:${m?'10px 12px':'12px 16px'};font-size:${m?12.5:14}px;font-weight:600;letter-spacing:.04em;line-height:1.45">🎁 ${band}</div>`}
       <div style="display:flex;flex-direction:${m?'row':'column'};align-items:${m?'baseline':'center'};justify-content:space-between;gap:${m?10:12}px;text-align:${m?'left':'center'}">
         <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:${m?'30px':'clamp(44px,5vw,72px)'};line-height:1">${XMAS()?'Christmas':'Hanging'} <span style="font-style:italic">ornaments</span></h1>
-        <span style="font-size:${m?11:12}px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067;white-space:nowrap">${list.length} designs · 7.5 cm</span>
+        <span style="font-size:${m?11:12}px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067;white-space:nowrap">${list.length} designs · 7.5 cm (3 in)</span>
       </div>
       ${!m && html`<p style="margin:0 auto;max-width:560px;text-align:center;font-size:15px;line-height:1.7;color:#4A433C">${XMAS()?'Hanging baubles and round fridge magnets':'Hanging baubles: florals, tides and soft patterns'}, sculpted by hand in texture paste. I make only one or two of each design.</p>`}
       ${list.length ? html`<div style="display:grid;grid-template-columns:repeat(${m?2:st.vw<1000?3:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};max-width:1200px;width:100%;margin:0 auto">${list.map(card)}</div>`
@@ -1197,7 +1197,8 @@ class App extends React.Component {
   gifts(m) {
     const list=PIECES.filter(p=>p.status!=='sold'&&p.price&&p.price<GIFT_MAX);
     const sides=list.flatMap(p=>p.size?(p.size.d?[p.size.d]:[p.size.w,p.size.h]):[]);
-    const span=sides.length?(Math.min(...sides)===Math.max(...sides)?`${Math.min(...sides)} cm`:`${Math.min(...sides)} to ${Math.max(...sides)} cm`):'';
+    const lo=Math.min(...sides), hi=Math.max(...sides), IN=window.inch||String;
+    const span=sides.length?(lo===hi?`${lo} cm (${IN(lo)} in)`:`${lo} to ${hi} cm (${IN(lo)} to ${IN(hi)} in)`):'';
     const boards=list.length>0&&list.every(p=>p.canvas==='board');
     const notes=[intl() ? ['Shipped worldwide',`Packed by hand in Bangalore. Shipping to ${countryName(REGION.country)} is shown at checkout before you pay.`]
         : [`Free delivery from ${inr(SHIPPING.freeOver)}`,`Anywhere in India on orders of ${inr(SHIPPING.freeOver)} or more, ${inr(SHIPPING.fee)} below that. Dispatched in ${dispatchDays()} days.`],
@@ -1325,7 +1326,7 @@ class App extends React.Component {
     return html`<div role="img" aria-label=${`${items.map(p=>p.title).join(', ')}, to scale above a ${fw} cm ${furn==='console'?'console table':'sofa'}`} style="position:relative;width:${WW}px;max-width:100%;height:${wallH*k}px;margin:0 auto;background:linear-gradient(#EFE9E0,#E8E0D4);overflow:hidden">
       ${art}${furn==='console'?consoleT:sofa}
       <div style="position:absolute;left:0;right:0;bottom:0;height:${8*k}px;background:#CDBFAA"></div>
-      <div style="position:absolute;right:${10}px;top:${8}px;font-size:${m?9:11}px;letter-spacing:.16em;text-transform:uppercase;color:#8A7F74">To scale · ${fw} cm ${furn==='console'?'console':'sofa'}</div>
+      <div style="position:absolute;right:${10}px;top:${8}px;font-size:${m?9:11}px;letter-spacing:.16em;text-transform:uppercase;color:#8A7F74">To scale · ${fw} cm (${fw===120?'47':'79'} in) ${furn==='console'?'console':'sofa'}</div>
     </div>`;
   }
 
@@ -1381,7 +1382,7 @@ class App extends React.Component {
 
   sizesPage(m) {
     const st=this.state, W=Math.min(1000, st.vw-(m?32:112)), wallW=300, wallH=200, k=W/wallW;
-    const SIZES=[{w:20,h:20,round:true,label:'20 cm round',inch:'8 in',img:'tulip-moon',use:'Shelves, desks, a bedside wall or a small gallery cluster'},
+    const SIZES=[{w:20,h:20,round:true,label:'20 cm round',inch:'8 in round',img:'tulip-moon',use:'Shelves, desks, a bedside wall or a small gallery cluster'},
       {w:30,h:40,label:'30 × 40 cm',inch:'12 × 16 in',img:'ocean-waves-no-1',use:'Entryways, beside a mirror, or in a pair above a bed'},
       {w:40,h:50,label:'40 × 50 cm',inch:'16 × 20 in',img:'peach-shore',use:'On its own above a console, or a pair above a sofa'},
       {w:50,h:40,label:'50 × 40 cm',inch:'20 × 16 in',img:'sage-scales',use:'Wide spaces: over a bed, a sofa or a dining sideboard'}];
@@ -1527,7 +1528,7 @@ class App extends React.Component {
         <div style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
           ${eyebrow(XMAS()?'Christmas ornaments':'Hanging ornaments')}
           <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(36px,5vw,64px);line-height:1">Small enough to gift. <span style="font-style:italic">Made to hang.</span></h2>
-          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles sculpted by hand in texture paste, 7.5 cm across. Only one or two of each design.</p>
+          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.7;color:#4A433C">Hanging baubles sculpted by hand in texture paste, 7.5 cm (3 in) across. Only one or two of each design.</p>
           ${band && html`<p style="margin:0;font-size:14px;font-weight:600;line-height:1.5;color:${SALE_RED}">🎁 ${band}</p>`}
         </div>
         <div style="display:grid;grid-template-columns:repeat(${show.length<4&&!m?show.length:m?2:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};width:100%;max-width:${m?'100%':'1080px'}">${show.map(p=>this.ornCard(p,m))}</div>

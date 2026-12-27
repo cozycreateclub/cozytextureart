@@ -11,7 +11,7 @@ const HOME_IMG = '/images/art/gingham-garden/front.webp';
 
 function load(file) { const win = {}; vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), 'data', file), 'utf8'), {window: win}); return win; }
 const clip = (s, n = 158) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:.\s]+$/, '') + '…'; };
-const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
+const dims = (p, d) => d && d.sizeText ? d.sizeText(p) : '';   // same text as the site
 const isOrn = p => p.canvas === 'ornament' || p.canvas === 'magnet';
 
 function headFor(pathname) {
@@ -26,11 +26,12 @@ function headFor(pathname) {
     const p = (d.ARTWORKS || []).find(x => x.slug === b);
     if (!p) return missing();
     const xmas = !(d.seasonOver && d.seasonOver()), kind = isOrn(p) ? `hand-sculpted ${xmas ? 'Christmas' : 'hanging'} ornament` : 'hand-sculpted texture painting';
-    const desc = `${p.title}, a ${kind}${dims(p) ? `, ${dims(p)}` : ''}. ${p.concept || p.holds || ''}`;
+    const desc = `${p.title}, a ${kind}${dims(p, d) ? `, ${dims(p, d)}` : ''}. ${p.concept || p.holds || ''}`;
     const img = p.images && p.images.front && p.images.front.src || HOME_IMG;
     const s = sale(), price = p.price ? salePrice(p.price, saleOff(p, s)) : 0;
     const product = {'@context': 'https://schema.org', '@type': 'Product', name: p.title, description: clip(p.concept || desc, 500),
       image: [SITE + img], brand: {'@type': 'Brand', name: ARTIST}, url: `${SITE}/art/${p.slug}`,
+      ...(p.size ? {size: dims(p, d), width: {'@type': 'QuantitativeValue', value: p.size.w || p.size.d, unitCode: 'CMT'}, height: {'@type': 'QuantitativeValue', value: p.size.h || p.size.d, unitCode: 'CMT'}} : {}),
       ...(price ? {offers: {'@type': 'Offer', price: String(price), priceCurrency: 'INR', url: `${SITE}/art/${p.slug}`,
         availability: p.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', itemCondition: 'https://schema.org/NewCondition'}} : {})};
     return page(isOrn(p) ? `${p.title}, hand-made ${xmas ? 'Christmas' : 'hanging'} ornament` : `${p.title}, texture art`, desc,
@@ -46,10 +47,10 @@ function headFor(pathname) {
   if (a === 'about') return page('About the artist', 'Meet the artist behind Cozy Texture Art: every piece is sculpted by hand with a palette knife, layer by layer, in soft pastel colours.');
   if (a === 'ornaments' && !(d.ARTWORKS || []).some(x => isOrn(x) && !x.hidden)) return missing();
   if (a === 'custom-names') return page('Custom name paintings', 'Round, hand-sculpted floral canvases with a name you choose, made in 7–10 days. A one-of-one Valentine’s, birthday or new-baby gift by Cozy Texture Art.');
-  if (a === 'size-guide') return page('Size guide', 'Canvas sizes drawn to scale above a sofa: 20 cm round, 30 × 40, 40 × 50 and 50 × 40 cm, with where each one fits best.');
+  if (a === 'size-guide') return page('Size guide', 'Canvas sizes drawn to scale above a sofa: 20 cm round (8 in), 30 × 40 cm (12 × 16 in), 40 × 50 cm (16 × 20 in) and 50 × 40 cm (20 × 16 in), with where each one fits best.');
   if (a === 'ornaments') return d.seasonOver && d.seasonOver()
-    ? page('Hanging ornaments', 'Hand-sculpted hanging baubles in texture paste, 7.5 cm: florals, tides and soft patterns. Only one or two of each design.')
-    : page('Christmas ornaments', 'Hand-sculpted Christmas ornaments in texture paste, 7.5 cm, only one or two of each design. Any 4 for ₹ 999 in India.');
+    ? page('Hanging ornaments', 'Hand-sculpted hanging baubles in texture paste, 7.5 cm (3 in): florals, tides and soft patterns. Only one or two of each design.')
+    : page('Christmas ornaments', 'Hand-sculpted Christmas ornaments in texture paste, 7.5 cm (3 in), only one or two of each design. Any 4 for ₹ 999 in India.');
   if (a === 'gifts') return page('Gifts under ₹ 2,000', 'Small hand-sculpted texture art gifts under ₹ 2,000: mini paintings that are easy to wrap, with free delivery in India from ₹ 999.');
   if (['cart', 'account', 'wishlist'].includes(a)) return page({cart: 'Your cart', account: 'Your account', wishlist: 'Your wishlist'}[a], '', {index: false});
   const po = pol.find(x => x.slug === a);

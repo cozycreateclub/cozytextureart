@@ -3103,6 +3103,20 @@ window.ARTWORKS = [
 // ornaments page and the Christmas filter go with them. Rooms with `until` close and rooms with `from` open at their
 // time (window.roomOn). This runs wherever the catalogue loads (site, orders, Google data, tools), so it all switches
 // at once with no deploy. window.SITE_NOW (set only on localhost and previews, from ?asof=YYYY-MM-DD) tries a later date.
+// Sizes in cm first, then inches for buyers abroad (user, 2026-12-27): "40 × 50 cm (16 × 20 in)", "20 cm round (8 in)".
+// Inches round to the nearest whole inch (40 × 50 cm reads as the standard 16 × 20 in canvas), or to a half inch only
+// when the whole number would be more than about a third of an inch off.
+window.inch = function (cm) {
+  var x = cm / 2.54, w = Math.round(x);
+  if (Math.abs(x - w) <= 0.35) return String(w);
+  var h = Math.round(x * 2) / 2; return Math.floor(h) + '½';
+};
+window.sizeText = function (p) {
+  var z = p && p.size; if (!z) return '';
+  if (z.d) return z.d + ' cm round (' + window.inch(z.d) + ' in)';
+  return z.w + ' × ' + z.h + ' cm (' + window.inch(z.w) + ' × ' + window.inch(z.h) + ' in)';
+};
+
 window.SEASON_END = { christmas: '2027-01-01T00:00:00+05:30' };
 // Stay on after Christmas (user, 2026-12-27): Frost Blossoms (moves to Meadows) and the floral and sea baubles, which
 // become "Hanging ornaments". Holly, poinsettia and knit baubles and every magnet are hidden.
