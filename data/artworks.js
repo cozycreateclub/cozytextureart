@@ -134,18 +134,18 @@ window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', ph
 // Breathing Room pieces waiting for photos from her shoot (user, 2026-12-27). Not on the site, in the sitemap or in
 // validation. When photos arrive: run add_art.py, fill palette, concept, holds and alt texts from the photo, move
 // the entry into ARTWORKS, add its slug to the Breathing Room room's `slugs`, and make the pair's set photo.
-// Prices are suggestions until she confirms them.
+// Prices confirmed by her 2026-12-27 (Soft Assembly ₹ 17,999; Morning Reach, Gentle Return ₹ 7,999; Quiet Dawn, Dusk ₹ 3,599).
 window.DRAFTS = [
   { slug: 'soft-assembly', title: 'Soft Assembly', size: { w: 61, h: 76 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'neutral',
     price: 17999, note: 'big cream, clay and sage scales; title piece of Breathing Room' },
   { slug: 'morning-reach', title: 'Morning Reach', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'green',
-    price: 7499, note: 'white leaf sprigs on sage; pair with Gentle Return' },
+    price: 7999, note: 'white leaf sprigs on sage; pair with Gentle Return' },
   { slug: 'gentle-return', title: 'Gentle Return', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'neutral',
-    price: 7499, note: 'white leaf sprigs on beige; pair with Morning Reach' },
+    price: 7999, note: 'white leaf sprigs on beige; pair with Morning Reach' },
   { slug: 'quiet-dawn', title: 'Quiet Dawn', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'warm',
-    price: 3999, note: 'small scales, cream to clay; pair with Quiet Dusk' },
+    price: 3599, note: 'small scales, cream to clay; pair with Quiet Dusk' },
   { slug: 'quiet-dusk', title: 'Quiet Dusk', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'green',
-    price: 3999, note: 'small scales, cream to sage; pair with Quiet Dawn' }
+    price: 3599, note: 'small scales, cream to sage; pair with Quiet Dawn' }
 ];
 
 window.SETS = [
