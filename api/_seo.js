@@ -46,7 +46,7 @@ function headFor(pathname) {
   }
   if (a === 'about') return page('About the artist', 'Meet the artist behind Cozy Texture Art: every piece is sculpted by hand with a palette knife, layer by layer, in soft pastel colours.');
   if (a === 'ornaments' && !(d.ARTWORKS || []).some(x => isOrn(x) && !x.hidden)) return missing();
-  if (a === 'custom-names') return page('Custom name paintings', 'Round, hand-sculpted floral canvases with a name you choose, made in 7–10 days. A one-of-one Valentine’s, birthday or new-baby gift by Cozy Texture Art.');
+  if (a === 'custom-names') return page('Custom name paintings', 'A name you choose, framed in hand-sculpted texture-paste florals: for a nursery, a welcome board, a name plate or a gift. From ₹ 2,499; the canvas size sets the price. Made in 7–10 days by Cozy Texture Art.');
   if (a === 'size-guide') return page('Size guide', 'Canvas sizes drawn to scale above a sofa: 20 cm round (8 in), 30 × 40 cm (12 × 16 in), 40 × 50 cm (16 × 20 in) and 50 × 40 cm (20 × 16 in), with where each one fits best.');
   if (a === 'ornaments') return d.seasonOver && d.seasonOver()
     ? page('Hanging ornaments', 'Hand-sculpted hanging baubles in texture paste, 7.5 cm (3 in): florals, tides and soft patterns. Only one or two of each design.')
