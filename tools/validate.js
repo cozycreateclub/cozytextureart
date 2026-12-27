@@ -55,7 +55,9 @@ for (const r of ART_ROOMS) {
   if (r.cover && (ARTWORKS.find(a => a.slug === r.cover) || {}).hidden) err(r.slug, `cover "${r.cover}" is hidden`);
   for (const t of r.tags) if (!(t in TAGS)) err(r.slug, `room uses unknown tag "${t}"`);
   if (r.cover && !seen.has(r.cover)) err(r.slug, `cover "${r.cover}" is not a piece`);
-  for (const sl of r.slugs || []) if (!seen.has(sl)) err(r.slug, `room lists unknown piece "${sl}"`);
+  // pieces still in window.DRAFTS (waiting for photos) may be listed; they show once moved into ARTWORKS
+  const drafts = new Set((win.DRAFTS || []).map(d => d.slug));
+  for (const sl of r.slugs || []) if (!seen.has(sl) && !drafts.has(sl)) err(r.slug, `room lists unknown piece "${sl}"`);
 }
 
 console.log(`${ARTWORKS.length} pieces (${ARTWORKS.filter(a => a.hidden).length} hidden), ${Object.keys(TAGS).length} tags`);

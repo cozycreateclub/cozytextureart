@@ -130,9 +130,29 @@ window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', ph
 // Pairs and sets (user, 2026-12-27): pieces made to hang together. Each piece can still be bought on its own; when every
 // piece of a set is in one order, `off` percent comes off those pieces (window.offerSplit, so the cart and the charge
 // agree; user, 2026-12-27: 20%). `photo`: the pieces hung together in a room, made with tools/sets (see its README).
+// Breathing Room pieces waiting for photos from her shoot (user, 2026-12-27). Not on the site, in the sitemap or in
+// validation. When photos arrive: run add_art.py, fill palette, concept, holds and alt texts from the photo, move
+// the entry into ARTWORKS, add its slug to the Breathing Room room's `slugs`, and make the pair's set photo.
+// Prices are suggestions until she confirms them.
+window.DRAFTS = [
+  { slug: 'soft-assembly', title: 'Soft Assembly', size: { w: 61, h: 76 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'neutral',
+    price: 17999, note: 'big cream, clay and sage scales; title piece of Breathing Room' },
+  { slug: 'morning-reach', title: 'Morning Reach', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'green',
+    price: 7499, note: 'white leaf sprigs on sage; pair with Gentle Return' },
+  { slug: 'gentle-return', title: 'Gentle Return', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'neutral',
+    price: 7499, note: 'white leaf sprigs on beige; pair with Morning Reach' },
+  { slug: 'quiet-dawn', title: 'Quiet Dawn', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'warm',
+    price: 3999, note: 'small scales, cream to clay; pair with Quiet Dusk' },
+  { slug: 'quiet-dusk', title: 'Quiet Dusk', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'green',
+    price: 3999, note: 'small scales, cream to sage; pair with Quiet Dawn' }
+];
+
 window.SETS = [
   { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 20, photo: '/images/sets/ocean-waves.jpg' },
-  { slug: 'sage-and-clay', name: 'Sage and Clay pair', pieces: ['sage-steps', 'blush-over-sage'], off: 20, photo: '/images/sets/sage-and-clay.jpg' },
+  // Breathing Room sets (user, 2026-12-27). A set shows once two of its pieces are on the site (DRAFTS don't count).
+  { slug: 'unfolding-pair', name: 'Slow Unfolding and Where Calm Meets', pieces: ['sage-steps', 'blush-over-sage'], off: 20, photo: '/images/sets/breathing-room.jpg' },
+  { slug: 'reach-pair', name: 'Morning Reach and Gentle Return', pieces: ['morning-reach', 'gentle-return'], off: 20 },
+  { slug: 'quiet-pair', name: 'Quiet Dawn and Quiet Dusk', pieces: ['quiet-dawn', 'quiet-dusk'], off: 20 },
   { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 20, photo: '/images/sets/lilac-dahlias.jpg' }
 ];
 
@@ -151,13 +171,14 @@ window.ART_ROOMS = [
     afterChristmas: { name: 'Hanging Ornaments', sub: 'Hand-sculpted hanging baubles, 7.5 cm, ₹ 299', label: 'Small gifts · ₹ 299',
       text: 'Hanging baubles sculpted by hand in texture paste: florals, tides and soft patterns. For a window, a doorknob, a car mirror or a gift tag.' },
     tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
-  // Sage and Clay (user, 2026-12-27, launches 3 Jan): a hand-picked collection, listed by slug in `slugs` (in this
-  // order) instead of by tag. To add a new piece, add its entry to ARTWORKS as usual and put its slug in this list.
+  // Breathing Room (user, 2026-12-27, launches 3 Jan; first called Sage and Clay, whose address still works through
+  // `aliases`): a hand-picked collection, listed by slug in `slugs` (in this order) instead of by tag. When a piece in
+  // window.DRAFTS gets its photos, move it into ARTWORKS and add its slug here.
   // `from` keeps the room off the site (rooms list, its page, sitemap) until then.
-  { slug: 'sage-and-clay', name: 'Sage and Clay', sub: 'Sage greens and warm clay, new for the new year',
-    text: 'Soft sage, oat and terracotta, sculpted in layers of texture paste. Quiet colours for linen, wood and plants.',
-    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Sage and Clay', cover: 'sage-steps',
-    photo: '/images/sets/sage-and-clay.jpg' },   // `photo`: the room opens with its pieces hung together in a room
+  { slug: 'breathing-room', aliases: ['sage-and-clay'], name: 'Breathing Room', sub: 'Calm for your walls, and a little for you',
+    text: 'Soft sage, oat and clay, sculpted slowly in layers of texture paste. Pieces about breath, pause and space, made to sit quietly with linen, wood and plants.',
+    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Breathing Room', cover: 'sage-steps',
+    photo: '/images/sets/breathing-room.jpg' },   // `photo`: the room opens with its pieces hung together in a room
   // Pairs and Sets (user, 2026-12-27): every piece in window.SETS, shown set by set on a wall, with the set price.
   { slug: 'pairs-and-sets', name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
     text: 'Paintings made side by side, in the same colours and texture. Buy one on its own, or the whole set for less.',
@@ -2006,7 +2027,7 @@ window.ARTWORKS = [
   },
   {
     slug: 'blush-over-sage',
-    title: 'Blush Over Sage',
+    title: 'Where Calm Meets',   // was Blush Over Sage (renamed 2026-12-27; slug kept so old links work)
     year: 2026,
     added: '2026-12-13',
     price: 9999,
@@ -2029,13 +2050,13 @@ window.ARTWORKS = [
     status: 'available',
     featured: false,
     images: {
-      front: { src: '/images/art/blush-over-sage/front.webp', w: 1280, h: 1600, alt: 'Blush Over Sage: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
-      room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Blush Over Sage on a white wall above a mustard armchair beside a brass floor lamp' }
+      front: { src: '/images/art/blush-over-sage/front.webp', w: 1280, h: 1600, alt: 'Where Calm Meets: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
+      room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Where Calm Meets on a white wall above a mustard armchair beside a brass floor lamp' }
     }
   },
   {
     slug: 'sage-steps',
-    title: 'Sage Steps',
+    title: 'Slow Unfolding',   // was Sage Steps (renamed 2026-12-27; slug kept so old links work)
     year: 2026,
     added: '2026-12-13',
     price: 9999,
@@ -2059,8 +2080,8 @@ window.ARTWORKS = [
     status: 'available',
     featured: false,
     images: {
-      front: { src: '/images/art/sage-steps/front.webp', w: 1280, h: 1600, alt: 'Sage Steps: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
-      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Sage Steps on a sunlit beige wall above a small side table and a cream armchair' }
+      front: { src: '/images/art/sage-steps/front.webp', w: 1280, h: 1600, alt: 'Slow Unfolding: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
+      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Slow Unfolding on a sunlit beige wall above a small side table and a cream armchair' }
     }
   },
   // ── The Christmas Room (texture magnets) ──
