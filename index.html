@@ -1300,34 +1300,10 @@ class App extends React.Component {
   }
 
   // ───────── /size-guide (user, 2026-12-27): the common sizes drawn to scale above a 200 cm sofa ─────────
-  // Pieces drawn to scale together on a wall above a sofa (200 cm) or a console (120 cm), each linking to its page
-  // (user, 2026-12-27: show how a set or a new collection looks in a room).
-  wallScene(items, furn, m, maxW) {
-    const st=this.state, W=Math.min(maxW||900, st.vw-(m?32:112));
-    const fw=furn==='console'?120:200, fh=furn==='console'?78:82, gap=12;
-    const sz=p=>p.size&&p.size.d?{w:p.size.d,h:p.size.d,round:true}:{w:(p.size&&p.size.w)||30,h:(p.size&&p.size.h)||40};
-    const z=items.map(p=>({p,...sz(p)})), total=z.reduce((a,x)=>a+x.w,0)+gap*(z.length-1), tallest=Math.max(...z.map(x=>x.h));
-    const line=fh+22, wallW=Math.max(fw+70,total+70), wallH=line+tallest+34, k=Math.min(W/wallW,(m?340:440)/wallH), WW=wallW*k;
-    let x=(wallW-total)/2;
-    const art=z.map(a=>{ const left=x; x+=a.w+gap; const im=a.p.images&&a.p.images.front;
-      return html`<div key=${a.p.slug} style="position:absolute;left:${left*k}px;bottom:${line*k}px;width:${a.w*k}px;height:${a.h*k}px">
-        ${this.link('/art/'+a.p.slug,html`<div style="width:100%;height:100%;border-radius:${a.round?'50%':'2px'};overflow:hidden;box-shadow:0 ${6*k}px ${12*k}px -${4*k}px rgba(60,40,20,.45);background:#E9E1D5">${im&&html`<img src=${im.src} alt=${a.p.title} loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" />`}</div>`)}
-      </div>`; });
-    const sofa=html`<div style="position:absolute;left:${(wallW-fw)/2*k}px;bottom:${8*k}px;width:${fw*k}px;height:${(fh-8)*k}px">
-        <div style="position:absolute;left:0;right:0;top:0;height:55%;background:#B9AD9C;border-radius:${10*k}px ${10*k}px 0 0"></div>
-        <div style="position:absolute;left:0;right:0;bottom:0;height:50%;background:#A89A86;border-radius:${6*k}px"></div>
-        <div style="position:absolute;left:-${4*k}px;bottom:0;width:${16*k}px;height:72%;background:#9C8E7A;border-radius:${6*k}px"></div>
-        <div style="position:absolute;right:-${4*k}px;bottom:0;width:${16*k}px;height:72%;background:#9C8E7A;border-radius:${6*k}px"></div></div>`;
-    const consoleT=html`<div style="position:absolute;left:${(wallW-fw)/2*k}px;bottom:${8*k}px;width:${fw*k}px;height:${(fh-8)*k}px">
-        <div style="position:absolute;left:0;right:0;top:0;height:${5*k}px;background:#9C8E7A;border-radius:${2*k}px"></div>
-        <div style="position:absolute;left:${6*k}px;top:${5*k}px;bottom:0;width:${4*k}px;background:#A89A86"></div>
-        <div style="position:absolute;right:${6*k}px;top:${5*k}px;bottom:0;width:${4*k}px;background:#A89A86"></div>
-        <div style="position:absolute;left:${(fw-24)*k}px;bottom:${(fh-8)*k}px;width:${14*k}px;height:${18*k}px;border-radius:${9*k}px ${9*k}px ${4*k}px ${4*k}px;background:#C9BBA6"></div></div>`;
-    return html`<div role="img" aria-label=${`${items.map(p=>p.title).join(', ')}, to scale above a ${fw} cm ${furn==='console'?'console table':'sofa'}`} style="position:relative;width:${WW}px;max-width:100%;height:${wallH*k}px;margin:0 auto;background:linear-gradient(#EFE9E0,#E8E0D4);overflow:hidden">
-      ${art}${furn==='console'?consoleT:sofa}
-      <div style="position:absolute;left:0;right:0;bottom:0;height:${8*k}px;background:#CDBFAA"></div>
-      <div style="position:absolute;right:${10}px;top:${8}px;font-size:${m?9:11}px;letter-spacing:.16em;text-transform:uppercase;color:#8A7F74">To scale · ${fw} cm (${fw===120?'47':'79'} in) ${furn==='console'?'console':'sofa'}</div>
-    </div>`;
+  // The set's room photo (the pieces hung together), or failing that the pieces side by side.
+  setPhoto(st, m, big) {
+    if (st.photo) return html`<img src=${st.photo} alt=${`${st.items.map(p=>p.title).join(' and ')} hung together`} loading="lazy" style="display:block;width:100%;max-width:${big?1000:640}px;margin:0 auto;aspect-ratio:4/3;object-fit:cover;background:#E9E1D5" />`;
+    return html`<div style="display:flex;gap:12px;justify-content:center">${st.items.map(p=>html`<div key=${p.slug} style="flex:1;max-width:300px">${photo(p,{az:600})}</div>`)}</div>`;
   }
 
   addSet(st) {
@@ -1349,13 +1325,13 @@ class App extends React.Component {
       : html`<button onClick=${()=>this.addSet(st)} style="align-self:${m?'stretch':'flex-start'};padding:15px 26px;border:none;background:${INK};color:${PAPER};cursor:pointer;font:inherit;font-size:12px;letter-spacing:.3em;text-transform:uppercase">Add the set to cart · ${money(setFull(st)-save)}</button>`);
     if (here) return html`<div style="display:flex;flex-direction:column;gap:14px;padding:18px;background:#EFEAE2">
         <div style="font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#7A7067">Part of a set · ${st.name}</div>
-        <div style="display:flex;gap:12px">${st.items.map(p=>html`<div key=${p.slug} style="flex:none;width:${m?70:84}px;${p.slug===here.slug?'outline:1.5px solid '+INK+';outline-offset:3px':''}">${this.link('/art/'+p.slug,photo(p,{az:230,small:true}))}</div>`)}</div>
+        ${this.setPhoto(st,m,false)}
         <div style="font-family:'Instrument Serif',serif;font-size:21px;line-height:1.25">Hangs with ${st.items.filter(p=>p.slug!==here.slug).map((p,i)=>html`${i?' and ':''}${this.link('/art/'+p.slug,html`<span style="font-style:italic">${p.title}</span>`,'','hov-ul')}`)}</div>
         ${priceLine}${btn}
         ${all && html`<div style="font-size:13px;color:#7A7067">Or buy ${here.title} on its own above.</div>`}
       </div>`;
     return html`<div key=${st.slug} style="display:flex;flex-direction:column;gap:${m?16:22}px;padding-bottom:${m?32:48}px;border-bottom:1px dotted rgba(43,38,34,.35)">
-      ${this.wallScene(st.items, st.wall, m, 820)}
+      ${this.link('/art/'+st.items[0].slug, this.setPhoto(st,m,true))}
       <div style="display:flex;flex-direction:${m?'column':'row'};justify-content:space-between;gap:${m?12:32}px;align-items:${m?'stretch':'flex-end'}">
         <div style="display:flex;flex-direction:column;gap:8px">
           <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:${m?28:36}px;line-height:1.05">${st.name}</h2>
@@ -1618,8 +1594,7 @@ class App extends React.Component {
           ${!active && RM.text && html`<p style="margin:0;max-width:520px;font-size:15px;line-height:1.65;color:#5A5149;text-wrap:pretty">${RM.text}</p>`}
         </div>`}
         ${inRoom && roomSwitch}
-        ${inRoom && RM.wall && RM.pieces.length>1 && html`<div style="display:flex;flex-direction:column;gap:10px">${this.wallScene(RM.pieces.slice(0,6), RM.wall, m, 900)}
-          <div style="text-align:center;font-size:13px;color:#7A7067">The whole collection together, to scale. Tap a painting to see it close up.</div></div>`}
+        ${inRoom && RM.photo && html`<img src=${RM.photo} alt=${`${RM.name}, hung together in a room`} style="display:block;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:4/3;object-fit:cover;background:#E9E1D5" />`}
         ${inRoom && RM.sets ? html`<div style="display:flex;flex-direction:column;gap:${m?32:48}px">${SETS().map(x=>this.setBlock(x,m))}</div>`
           : inRoom && RM.slug==='all' ? this.groupedGrid(list,m) : this.pieceGrid(list,m)}
         ${inRoom && roomPager}

@@ -1,0 +1,3 @@
+{"bg":"images/art/ocean-waves-no-1/room.webp","patches":[{"x":465,"y":130,"w":480,"h":320,"dx":0,"dy":0}],
+ "art":[{"src":"images/art/lilac-dahlia-no-1/front.webp","x":543,"y":250,"w":155,"h":155},{"src":"images/art/lilac-dahlia-no-2/front.webp","x":723,"y":250,"w":155,"h":155}],
+ "crop":[100,40,1200,900],"out":"images/sets/lilac-dahlias.jpg"}

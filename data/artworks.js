@@ -129,11 +129,11 @@ window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', ph
 
 // Pairs and sets (user, 2026-12-27): pieces made to hang together. Each piece can still be bought on its own; when every
 // piece of a set is in one order, `off` percent comes off those pieces (window.offerSplit, so the cart and the charge
-// agree). A new set: add an entry here. `wall` picks the furniture drawn under it on the site ('sofa' or 'console').
+// agree; user, 2026-12-27: 20%). `photo`: the pieces hung together in a room, made with tools/sets (see its README).
 window.SETS = [
-  { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 10, wall: 'console' },
-  { slug: 'sage-and-clay', name: 'Sage and Clay pair', pieces: ['sage-steps', 'blush-over-sage'], off: 10, wall: 'sofa' },
-  { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 10, wall: 'console' }
+  { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 20, photo: '/images/sets/ocean-waves.jpg' },
+  { slug: 'sage-and-clay', name: 'Sage and Clay pair', pieces: ['sage-steps', 'blush-over-sage'], off: 20, photo: '/images/sets/sage-and-clay.jpg' },
+  { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 20, photo: '/images/sets/lilac-dahlias.jpg' }
 ];
 
 window.ART_ROOMS = [
@@ -157,7 +157,7 @@ window.ART_ROOMS = [
   { slug: 'sage-and-clay', name: 'Sage and Clay', sub: 'Sage greens and warm clay, new for the new year',
     text: 'Soft sage, oat and terracotta, sculpted in layers of texture paste. Quiet colours for linen, wood and plants.',
     tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Sage and Clay', cover: 'sage-steps',
-    wall: 'sofa' },   // `wall`: the room opens with all its pieces drawn together above a sofa
+    photo: '/images/sets/sage-and-clay.jpg' },   // `photo`: the room opens with its pieces hung together in a room
   // Pairs and Sets (user, 2026-12-27): every piece in window.SETS, shown set by set on a wall, with the set price.
   { slug: 'pairs-and-sets', name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
     text: 'Paintings made side by side, in the same colours and texture. Buy one on its own, or the whole set for less.',
