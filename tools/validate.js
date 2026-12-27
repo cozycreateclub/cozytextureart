@@ -55,15 +55,18 @@ for (const r of ART_ROOMS) {
   if (r.cover && (ARTWORKS.find(a => a.slug === r.cover) || {}).hidden) err(r.slug, `cover "${r.cover}" is hidden`);
   for (const t of r.tags) if (!(t in TAGS)) err(r.slug, `room uses unknown tag "${t}"`);
   if (r.cover && !seen.has(r.cover)) err(r.slug, `cover "${r.cover}" is not a piece`);
+  for (const sl of r.slugs || []) if (!seen.has(sl)) err(r.slug, `room lists unknown piece "${sl}"`);
 }
 
 console.log(`${ARTWORKS.length} pieces (${ARTWORKS.filter(a => a.hidden).length} hidden), ${Object.keys(TAGS).length} tags`);
 for (const r of ART_ROOMS) {
   const shown = ARTWORKS.filter(a => !a.hidden);
-  const n = r.maxPrice ? shown.filter(a => a.status !== 'sold' && a.price < r.maxPrice).length
+  const n = r.slugs ? shown.filter(a => r.slugs.includes(a.slug)).length
+    : r.maxPrice ? shown.filter(a => a.status !== 'sold' && a.price < r.maxPrice).length
     : r.canvas ? shown.filter(a => r.canvas.includes(a.canvas) && a.status !== 'sold').length
     : shown.filter(a => a.tags.some(t => r.tags.includes(t))).length;
-  console.log(`  ${r.name.padEnd(24)} ${String(n).padStart(3)}${n ? '' : '  (hidden: no pieces)'}`);
+  const when = [r.from && `opens ${r.from.slice(0, 10)}`, r.until && `closes ${r.until.slice(0, 10)}`].filter(Boolean).join(', ');
+  console.log(`  ${r.name.padEnd(24)} ${String(n).padStart(3)}${n ? '' : '  (hidden: no pieces)'}${when ? `  (${when})` : ''}`);
 }
 const featured = ARTWORKS.filter(a => a.featured).length;
 console.log(`  featured on home page     ${String(featured).padStart(3)}`);

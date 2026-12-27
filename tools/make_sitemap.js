@@ -8,14 +8,16 @@ const SITE = 'https://www.cozytextureart.com';
 const win = {};
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data/artworks.js'), 'utf8'), { window: win });
 const { ART_ROOMS } = win;
-const ARTWORKS = win.ARTWORKS.filter(a => !a.hidden);
+// Christmas pieces (win.isSeasonal) and rooms with `until` are left out, so the sitemap is right after the season ends;
+// rooms with a future `from` join once the sitemap is rebuilt after they open.
+const ARTWORKS = win.ARTWORKS.filter(a => !a.hidden && !(win.isSeasonal && win.isSeasonal(a)));
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (loc, extra = '') => `  <url>\n    <loc>${esc(SITE + loc)}</loc>${extra}\n  </url>`;
 
-const rooms = ART_ROOMS.filter(r => ARTWORKS.some(a => a.tags.some(t => r.tags.includes(t))));
+const rooms = ART_ROOMS.filter(r => !r.until && (!win.roomOn || win.roomOn(r)) && (r.slugs ? r.slugs.some(s => ARTWORKS.some(a => a.slug === s)) : ARTWORKS.some(a => a.tags.some(t => r.tags.includes(t)))));
 const urls = [
-  url('/'), url('/collection'), url('/collection/all'), url('/about'), url('/gifts'), url('/ornaments'),
+  url('/'), url('/collection'), url('/collection/all'), url('/about'), url('/gifts'), url('/custom-names'), url('/size-guide'),
   ...['terms', 'privacy', 'refunds', 'shipping', 'contact'].map(s => url('/' + s)),
   ...rooms.map(r => url('/collection/' + r.slug)),
   ...ARTWORKS.map(a => url('/art/' + a.slug,

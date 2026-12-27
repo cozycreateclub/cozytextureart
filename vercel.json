@@ -30,6 +30,14 @@
       "destination": "/api/page?r=ornaments"
     },
     {
+      "source": "/size-guide",
+      "destination": "/api/page?r=size-guide"
+    },
+    {
+      "source": "/custom-names",
+      "destination": "/api/page?r=custom-names"
+    },
+    {
       "source": "/cart",
       "destination": "/api/page?r=cart"
     },

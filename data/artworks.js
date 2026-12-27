@@ -111,18 +111,30 @@ window.INTL = {
 };
 
 
+// Custom name paintings (user, 2026-12-27, page /custom-names, for Valentine's): round floral canvases with a name.
+// price in INR (shown in the visitor's currency), days to make, lastOrder (India date) after which the page stops
+// promising Valentine's delivery. photos: add sample shots as {src: '/images/custom-names/1.webp', alt: '…'}; the
+// gallery shows only when there are some.
+window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', photos: [] };
+
 window.ART_ROOMS = [
-  { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000, new for the holiday season',
+  { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000',
     text: 'Small pieces, sculpted by hand. Easy to wrap, with free delivery in India on orders of ₹ 999 or more.',
-    tags: [], maxPrice: 2000, href: '/gifts', label: 'New · Holiday season', cover: 'tulip-moon' },
+    tags: [], maxPrice: 2000, href: '/gifts', label: 'Under ₹ 2,000', cover: 'tulip-moon' },
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with ornaments and magnets from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
-    tags: ['christmas'], lead: ['festive'], saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
+    tags: ['christmas'], lead: ['festive'], until: '2027-01-01T00:00:00+05:30', saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
   { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Only one or two of each design.',
-    tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
+    tags: [], canvas: ['ornament', 'magnet'], until: '2027-01-01T00:00:00+05:30', href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
+  // Sage and Clay (user, 2026-12-27, launches 3 Jan): a hand-picked collection, listed by slug in `slugs` (in this
+  // order) instead of by tag. To add a new piece, add its entry to ARTWORKS as usual and put its slug in this list.
+  // `from` keeps the room off the site (rooms list, its page, sitemap) until then.
+  { slug: 'sage-and-clay', name: 'Sage and Clay', sub: 'Sage greens and warm clay, new for the new year',
+    text: 'Soft sage, oat and terracotta, sculpted in layers of texture paste. Quiet colours for linen, wood and plants.',
+    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Sage and Clay', cover: 'sage-steps' },
   { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
     tags: ['florals', 'botanical'], cover: 'mint-garden' },
@@ -3057,3 +3069,24 @@ window.ARTWORKS = [
     }
   }
 ];
+
+// End of Christmas (user, 2026-12-27): from SEASON_END.christmas (India time) every ornament, magnet and Christmas
+// painting (style festive) is hidden, and the 'christmas' tag is dropped from the rest, so the Christmas Room, the
+// ornaments page and the Christmas filter go with them. Rooms with `until` close and rooms with `from` open at their
+// time (window.roomOn). This runs wherever the catalogue loads (site, orders, Google data, tools), so it all switches
+// at once with no deploy. window.SITE_NOW (set only on localhost and previews, from ?asof=YYYY-MM-DD) tries a later date.
+window.SEASON_END = { christmas: '2027-01-01T00:00:00+05:30' };
+window.isSeasonal = function (p) {
+  return p.canvas === 'ornament' || p.canvas === 'magnet' || ['festive', 'christmas', 'ornaments'].indexOf(p.style) >= 0;
+};
+window.roomOn = function (r, now) {
+  var t = now || window.SITE_NOW || Date.now();
+  return !(r.from && t < Date.parse(r.from)) && !(r.until && t >= Date.parse(r.until));
+};
+(function (now) {
+  if (now < Date.parse(window.SEASON_END.christmas)) return;
+  window.ARTWORKS.forEach(function (p) {
+    if (window.isSeasonal(p)) p.hidden = true;
+    else if (p.tags) p.tags = p.tags.filter(function (t) { return t !== 'christmas'; });
+  });
+})(window.SITE_NOW || Date.now());

@@ -86,6 +86,13 @@ input,textarea,button{font-family:inherit}
 <script src="/vendor/react-18.3.1.min.js"></script>
 <script src="/vendor/react-dom-18.3.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+// Try a later date on localhost and Vercel previews only (never on the real site): ?asof=2027-01-03 shows the site as it
+// will look then (season switches in data/artworks.js, room openings, offers). Kept for this tab.
+try { if (!/^(www\.)?cozytextureart\.com$/.test(location.hostname)) { var asq = new URLSearchParams(location.search).get('asof');
+  if (asq) sessionStorage.setItem('cozy-asof', asq); var asv = sessionStorage.getItem('cozy-asof');
+  if (asv && !isNaN(Date.parse(asv + 'T12:00:00+05:30'))) window.SITE_NOW = Date.parse(asv + 'T12:00:00+05:30'); } } catch (e) {}
+</script>
 <script src="/data/artworks.js"></script>
 <script src="/data/policies.js"></script>
 <script>
@@ -178,7 +185,9 @@ const HI_TOPICS = [
   ['How it’s made', 'Hi Priyanka! I’d love to know more about how your texture art is made. '],
   ['A painting I like', ''],
   ['Custom size or colours', 'Hi Priyanka! I’d love a piece made for my wall. '],
-  ['Help choosing a gift', 'Hi Priyanka! I’m looking for a gift and would love your help. ']];
+  ['Help choosing a gift', 'Hi Priyanka! I’m looking for a gift and would love your help. '],
+  ['Help choosing a size', 'Hi Priyanka! Could you help me pick a size for my wall? '],
+  ['Custom name painting', 'Hi Priyanka! I’d like a custom name painting. Name: ']];
 const loveMsg = p => `Hi Priyanka! I love ${p.title}. `;
 const copyText = text => {
   const old = () => { const t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
@@ -267,7 +276,8 @@ const moneySum = (...ns) => { if (!intl()) return inr(ns.reduce((a, n) => a + n,
 // Sale (data/artworks.js window.SALE): between start and end every price shows `off` percent less, with the full
 // price struck through. api/create-order applies the same rounding, so the site and checkout always agree.
 const SALE = window.SALE || null;
-const saleOn = () => !!(SALE && SALE.off > 0 && Date.now() >= Date.parse(SALE.start) && Date.now() < Date.parse(SALE.end));
+const NOW = () => window.SITE_NOW || Date.now();
+const saleOn = () => !!(SALE && SALE.off > 0 && NOW() >= Date.parse(SALE.start) && NOW() < Date.parse(SALE.end));
 // On sale: the sale is running and the piece's canvas isn't excluded (SALE.exclude; ornaments and magnets in Dec 2026).
 const onSale = p => !!p && saleOn() && !(SALE.exclude || []).includes(p.canvas);
 const SALE_WHAT = () => SALE.what || 'everything';
@@ -308,13 +318,14 @@ const arrives = () => intl() || !window.arrivesBy ? '' : window.arrivesBy();
 const PRICE_TAG = `font-size:12px;letter-spacing:.2em;color:#7A7067`;
 const dims = p => p.size ? (p.size.d ? `${p.size.d} cm diameter` : `${p.size.w} × ${p.size.h} cm`) : '';
 const tagLabel = t => TAGS[t] || t;
-const piecesIn = room => room.maxPrice
+const piecesIn = room => room.slugs ? room.slugs.map(bySlug).filter(Boolean)
+  : room.maxPrice
   ? PIECES.filter(p => p.status !== 'sold' && p.price && p.price < room.maxPrice)
   : room.canvas ? PIECES.filter(p => room.canvas.includes(p.canvas) && p.status !== 'sold')
   : PIECES.filter(p => (p.tags||[]).some(t => room.tags.includes(t)))
       // room.lead: styles that open the room (Christmas Room: the festive paintings), otherwise the usual order.
       .sort((a, b) => (room.lead||[]).includes(b.style) - (room.lead||[]).includes(a.style));
-const ROOMS = (window.ART_ROOMS || []).map(r => ({...r, sub: (saleOn() && r.saleSub) || r.sub, pieces: piecesIn(r)})).filter(r => r.pieces.length);
+const ROOMS = (window.ART_ROOMS || []).filter(r => !window.roomOn || window.roomOn(r)).map(r => ({...r, sub: (saleOn() && r.saleSub) || r.sub, pieces: piecesIn(r)})).filter(r => r.pieces.length);
 const roomBySlug = s => ROOMS.find(r => r.slug === s);
 // /collection/all: every painting in one grid. It sits after the real rooms in the room switcher and next/previous links.
 const ALL_ROOM = {slug: 'all', name: 'All paintings', sub: 'Every painting in the studio, newest first', text: '', pieces: PIECES};
@@ -355,9 +366,9 @@ const sumPrice = list => list.reduce((a, p) => a + priceNow(p), 0);
 const sumFull = list => list.reduce((a, p) => a + fullNow(p), 0);
 // Ornament offers (window.OFFERS / offerSplit in data/artworks.js; api/create-order charges the same).
 const OFFERS = window.OFFERS || null;
-const offersOn = () => !!(OFFERS && OFFERS.on && Date.now() < Date.parse(OFFERS.end));
+const offersOn = () => !!(OFFERS && OFFERS.on && NOW() < Date.parse(OFFERS.end));
 const isOrnament = p => !!p && (p.canvas === 'ornament' || p.canvas === 'magnet');
-const offerOf = list => window.offerSplit ? window.offerSplit(list, priceNow, intl()) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
+const offerOf = list => window.offerSplit ? window.offerSplit(list, priceNow, intl(), window.SITE_NOW) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
 // What the pieces cost after the sale and the ornament offers (before shipping).
 const orderTotal = list => sumPrice(list) - offerOf(list).off;
 // Newest first, baubles before magnets on the same day: the /ornaments page and the home row.
@@ -382,7 +393,9 @@ function parseRoute() {
   if (parts[0] === 'art' && parts[1] && bySlug(parts[1])) return {screen:'detail', slug:parts[1]};
   if (parts[0] === 'about') return {screen:'about'};
   if (parts[0] === 'gifts') return {screen:'gifts'};
-  if (parts[0] === 'ornaments') return {screen:'ornaments'};
+  if (parts[0] === 'ornaments') return PIECES.some(isOrnament) ? {screen:'ornaments'} : {screen:'notfound'};
+  if (parts[0] === 'custom-names') return {screen:'names'};
+  if (parts[0] === 'size-guide') return {screen:'sizes'};
   if (parts[0] === 'cart') return {screen:'cart'};
   if (parts[0] === 'account') return {screen:'account'};
   if (parts[0] === 'wishlist') return {screen:'wishlist'};
@@ -396,7 +409,10 @@ const SHOW_COMPARE = false;
 
 // Four pieces: the bottom-centre slot is left empty, because a piece there had to shrink to fit under the text
 // (user, 2026-11-24). Add a fifth slug to fill it again.
-const HERO_SLUGS = ['sunset-scales','tulip-moon','lilac-breeze','peach-shore'];
+// January 2027 (user, 2026-12-27): the best performers of the Christmas sale on PostHog lead the home page.
+const HERO_SLUGS = ['tulip-moon','ocean-waves-no-1','peach-shore','sunset-scales'];
+// The Featured row under the hero, in this order (any sold or missing ones are skipped and the row fills as before).
+const FEATURED_SLUGS = ['seafoam-scales','sage-scales','lilac-breeze','ocean-waves-no-2'];
 
 // ───────── Decorative procedural textures (About page process steps only) ─────────
 // Not catalogue pieces: they illustrate a making step where no photo exists yet.
@@ -577,7 +593,7 @@ class App extends React.Component {
     const desc=p?`${p.title}, a hand-sculpted ${isOrnament(p)?'Christmas ornament':'texture painting'}${dims(p)?`, ${dims(p)}`:''}. ${p.concept||''}`.slice(0,300):r&&r.text?`${r.sub?r.sub+'. ':''}${r.text}`:HOME_DESC;
     setMeta('meta[name=description]','content',desc); setMeta('meta[property="og:description"]','content',desc);
     setMeta('meta[property="og:image"]','content',SITE+(p?p.images.front.src:'/images/art/gingham-garden/front.webp'));
-    document.title = p ? `${p.title}${isOrnament(p)?', hand-made Christmas ornament':', texture art'} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='ornaments' ? `Christmas ornaments · ${ARTIST}` : st.screen==='gifts' ? `${giftTitle()} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
+    document.title = p ? `${p.title}${isOrnament(p)?', hand-made Christmas ornament':', texture art'} · ${ARTIST}` : r ? `${r.name} · ${ARTIST}` : st.screen==='collection' ? `Collection · ${ARTIST}` : st.screen==='about' ? `About · ${ARTIST}` : st.screen==='ornaments' ? `Christmas ornaments · ${ARTIST}` : st.screen==='names' ? `Custom name paintings · ${ARTIST}` : st.screen==='sizes' ? `Size guide · ${ARTIST}` : st.screen==='gifts' ? `${giftTitle()} · ${ARTIST}` : st.screen==='cart' ? `Your cart · ${ARTIST}` : st.screen==='account' ? `Your account · ${ARTIST}` : st.screen==='wishlist' ? `Your wishlist · ${ARTIST}` : st.screen==='policy'&&policyBySlug(st.slug) ? `${policyBySlug(st.slug).title} · ${ARTIST}` : ARTIST;
     setMeta('meta[property="og:title"]','content',document.title);
   }
 
@@ -809,7 +825,7 @@ class App extends React.Component {
       ${list.length ? html`<div style="display:grid;grid-template-columns:repeat(${m?2:st.vw<1000?3:4},minmax(0,1fr));gap:${m?'22px 14px':'40px 28px'};max-width:1200px;width:100%;margin:0 auto">${list.map(card)}</div>`
         : html`<p style="margin:20px auto;max-width:520px;text-align:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;line-height:1.3;color:#5A5149">The ornaments have all found homes for now. More are on the way.</p>`}
       ${m && html`<p style="margin:8px 0 0;font-size:14px;line-height:1.7;color:#4A433C">Hanging baubles and round fridge magnets, sculpted by hand in texture paste. I make only one or two of each design.</p>`}
-      <div style="text-align:center;margin-top:${m?6:20}px">${this.link('/collection/christmas-room','See the Christmas paintings →',TEXT_LINK)}</div>
+      ${roomBySlug('christmas-room') && html`<div style="text-align:center;margin-top:${m?6:20}px">${this.link('/collection/christmas-room','See the Christmas paintings →',TEXT_LINK)}</div>`}
     </section>`;
   }
 
@@ -950,7 +966,7 @@ class App extends React.Component {
           </div>`}
           ${ok.length>0 && m && this.payOn() && html`<button onClick=${()=>{ const f=document.getElementById('deliver'); if (f) { f.scrollIntoView({behavior:'smooth',block:'start'}); const i=f.querySelector('input'); if (i) setTimeout(()=>i.focus({preventScroll:true}),400); } }} className="hov-dark" style="${BTN_DARK};margin-top:4px">Checkout · ${money(total+ship)}</button>`}
           ${ok.length>0 && this.offerNudge(okItems, deal)}
-          ${ok.length>0 && ship>0 && !intl() && html`<p style="margin:0;font-size:13px;line-height:1.6;color:#5A5149">Add ${inr(SHIPPING.freeOver-total)} more for free delivery. ${this.link('/ornaments','Ornaments from ₹ 299 →','color:#8E5A55')}</p>`}
+          ${ok.length>0 && ship>0 && !intl() && html`<p style="margin:0;font-size:13px;line-height:1.6;color:#5A5149">Add ${inr(SHIPPING.freeOver-total)} more for free delivery. ${ORNAMENTS().length ? this.link('/ornaments','Ornaments from ₹ 299 →','color:#8E5A55') : this.link('/gifts','Gifts under ₹ 2,000 →','color:#8E5A55')}</p>`}
           ${ok.length>0 && this.giftNudge(total)}
           ${!ok.length ? html`<p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">These paintings have found homes. Remove them, or ask about a commission in a similar style.</p>`
             : this.payOn() ? this.deliveryForm(m, okItems)
@@ -1087,6 +1103,8 @@ class App extends React.Component {
         <a href="https://www.instagram.com/cozytextureart/" target="_blank" rel="noopener">Instagram</a>
         <span onClick=${()=>this.openHi()} role="button" style="cursor:pointer;color:#8E5A55">DM me</span>
         <a href=${mailto('Hello from the website')}>Email</a>
+        ${this.link('/custom-names','Custom names','','hov-ul')}
+        ${this.link('/size-guide','Size guide','','hov-ul')}
       </div>
       <span style="font-size:12px;color:#7A7067">Hand-built, layer by layer · © 2026</span>
       ${POLICIES.length>0 && html`<nav aria-label="Policies" style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:18px;border-top:1px dotted rgba(43,38,34,.35);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">
@@ -1204,6 +1222,114 @@ class App extends React.Component {
     </section>`;
   }
 
+  // ───────── /custom-names (user, 2026-12-27, for Valentine's) ─────────
+  // Round floral canvases with a name. Price, making time, last order date and sample photos are in window.CUSTOM_NAMES
+  // (data/artworks.js). Orders come in by Instagram DM ("NAME") or the short form below (sendEnquiry), nothing is paid here.
+  namesPage(m) {
+    const st=this.state, C=window.CUSTOM_NAMES||{}, f=st.cn||{}, set=(k,v)=>this.setState(s=>({cn:{...(s.cn||{}),err:'',[k]:v}}));
+    const last=C.lastOrder?new Date(Date.parse(C.lastOrder+'T23:59:59+05:30')):null, open=!last||NOW()<=last.getTime();
+    const lastTxt=last?last.toLocaleDateString('en-IN',{day:'numeric',month:'long',timeZone:'Asia/Kolkata'}):'';
+    const price=C.price?money(priceNow({price:C.price})):'';
+    const facts=[['Price',price?`${price} with one name`:'Ask me'],['Canvas','Round, hand-sculpted florals around the name'],
+      ['Made in',`${C.days||'7–10'} days, then delivery`],['Last order',open&&lastTxt?`${lastTxt}, for Valentine’s Day`:'Ask me for dates']];
+    const send=async()=>{
+      if (f.sending) return;
+      const nm=(f.name||'').trim(), em=(f.email||'').trim();
+      if (!nm) return set('err','Please write the name you want painted.');
+      if (!/^\S+@\S+\.\S+$/.test(em)) return set('err','Please add your email, so I can reply.');
+      this.setState(s=>({cn:{...(s.cn||{}),sending:true,err:''}}));
+      try {
+        await sendEnquiry(`Custom name painting: ${nm}`, em, {name_to_paint:nm, occasion:(f.occasion||'').trim()||'(not given)', colours:(f.colours||'').trim()||'(not given)', from:(f.you||'').trim()||'(no name given)', email:em, page:location.origin+location.pathname});
+        track('Lead', {content_name:'Custom name painting', content_category:'Custom names'}, 'custom name requested');
+        this.setState(s=>({cn:{...(s.cn||{}),sending:false,sent:true}}));
+      } catch (e) { this.setState(s=>({cn:{...(s.cn||{}),sending:false,err:`That didn’t send. Please DM me on Instagram or email ${STUDIO_EMAIL}.`}})); }
+    };
+    const photos=(C.photos||[]).filter(x=>x&&x.src);
+    const inp=(k,label,ph)=>field(label,html`<input value=${f[k]||''} onInput=${e=>set(k,e.target.value)} placeholder=${ph||''} style=${FIELD} />`);
+    return html`
+    <section data-screen-label="07 Custom names" style="${SECT};padding-top:${m?48:80}px;padding-bottom:${m?40:64}px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
+      ${eyebrow(open?'Valentine’s · Custom names':'Custom names')}
+      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1">Their name, <span style="font-style:italic">in flowers.</span></h1>
+      <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;color:#4A433C;text-wrap:pretty">A round canvas with a name you choose, framed in hand-sculpted texture-paste florals in the colours you love. Made just once, for one person.</p>
+    </section>
+    ${photos.length>0 && html`<section style="${SECT};padding-bottom:56px"><div style="display:grid;grid-template-columns:repeat(${m?2:Math.min(4,photos.length)},1fr);gap:${m?14:24}px;max-width:1080px;margin:0 auto">
+      ${photos.map(x=>html`<img key=${x.src} src=${x.src} alt=${x.alt||'A custom name painting'} loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:50%" />`)}</div></section>`}
+    <section style="${SECT};padding-bottom:64px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 40px;max-width:1080px;margin:0 auto;border-top:1px dotted rgba(43,38,34,.35);border-bottom:1px dotted rgba(43,38,34,.35);padding:28px 0">
+        ${facts.map(([t,d])=>html`<div key=${t} style="display:flex;flex-direction:column;gap:8px;text-align:center"><div style="font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#7A7067">${t}</div><div style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1.25">${d}</div></div>`)}
+      </div>
+    </section>
+    <section style="${SECT};background:#F0EBE3;padding-top:${m?56:90}px;padding-bottom:${m?56:90}px">
+      <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:${m?48:72}px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          ${eyebrow('Order by DM','align-self:flex-start')}
+          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.6vw,48px);line-height:1.05">Send me <span style="font-style:italic">the name.</span></h2>
+          <p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">DM the name on Instagram, with the occasion and a few colours you like. I’ll reply myself with a sketch idea and the payment details.</p>
+          ${this.dmLink('Hi Priyanka! I’d like a custom name painting.\nName: \nOccasion: \nColours: ', html`${IG_ICON()} DM the name on Instagram`, 'names')}
+          ${this.dmHint('names')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          ${eyebrow('Or write to me','align-self:flex-start')}
+          ${f.sent ? html`<div role="status" style="display:flex;flex-direction:column;gap:10px;padding:22px;background:${PAPER}"><div style="font-family:'Instrument Serif',serif;font-size:28px;line-height:1.1">Thank you.</div><p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">Your request for “${(f.name||'').trim()}” is with me. I’ll email you within a day with a sketch idea and the next steps.</p></div>`
+          : html`<div style="display:flex;flex-direction:column;gap:16px">
+            ${inp('name','Name to paint','e.g. Aanya')}
+            ${inp('occasion','Occasion','Valentine’s, birthday, new baby…')}
+            ${inp('colours','Colours you like','e.g. blush, lilac and sage')}
+            <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">${inp('you','Your name')}${field('Your email',html`<input type="email" value=${f.email||''} onInput=${e=>set('email',e.target.value)} autoComplete="email" style=${FIELD} />`)}</div>
+            <button onClick=${send} disabled=${!!f.sending} className="hov-dark" style="${BTN_DARK};margin-top:6px;opacity:${f.sending?.6:1}">${f.sending?'Sending…':'Send my request'}</button>
+            ${f.err && html`<p role="alert" style="margin:0;font-size:14px;color:#8E5A55">${f.err}</p>`}
+            <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Nothing is paid now. I confirm the design and the date with you first.</p>
+          </div>`}
+        </div>
+      </div>
+    </section>
+    <section style="${SECT};padding-top:56px;padding-bottom:90px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap">
+      ${this.link('/size-guide','Size guide →',TEXT_LINK)}${this.link('/collection','See the collection →',TEXT_LINK)}
+    </section>`;
+  }
+
+  // ───────── /size-guide (user, 2026-12-27): the common sizes drawn to scale above a 200 cm sofa ─────────
+  sizesPage(m) {
+    const st=this.state, W=Math.min(1000, st.vw-(m?32:112)), wallW=300, wallH=200, k=W/wallW;
+    const SIZES=[{w:20,h:20,round:true,label:'20 cm round',inch:'8 in',img:'tulip-moon',use:'Shelves, desks, a bedside wall or a small gallery cluster'},
+      {w:30,h:40,label:'30 × 40 cm',inch:'12 × 16 in',img:'ocean-waves-no-1',use:'Entryways, beside a mirror, or in a pair above a bed'},
+      {w:40,h:50,label:'40 × 50 cm',inch:'16 × 20 in',img:'peach-shore',use:'On its own above a console, or a pair above a sofa'},
+      {w:50,h:40,label:'50 × 40 cm',inch:'20 × 16 in',img:'sage-scales',use:'Wide spaces: over a bed, a sofa or a dining sideboard'}];
+    const all=(window.ARTWORKS||[]), src=sl=>((all.find(a=>a.slug===sl)||{}).images||{}).front;
+    const gap=14, total=SIZES.reduce((a,x)=>a+x.w,0)+gap*(SIZES.length-1), sofaW=200, sofaH=82, line=sofaH+22;
+    let x=(wallW-total)/2;
+    const art=SIZES.map(z=>{ const left=x; x+=z.w+gap; const im=src(z.img);
+      return html`<div key=${z.label} style="position:absolute;left:${left*k}px;bottom:${line*k}px;width:${z.w*k}px;height:${z.h*k}px;border-radius:${z.round?'50%':'2px'};overflow:hidden;box-shadow:0 ${6*k}px ${12*k}px -${4*k}px rgba(60,40,20,.45);background:#E9E1D5">${im&&html`<img src=${im.src} alt="" style="width:100%;height:100%;object-fit:cover" />`}</div>
+        <div style="position:absolute;left:${(left-6)*k}px;width:${(z.w+12)*k}px;bottom:${(line+z.h+4)*k}px;text-align:center;font-size:${m?8:11}px;letter-spacing:.14em;text-transform:uppercase;color:#4A433C;white-space:nowrap">${m?z.label.replace(' cm round',' cm').replace(/ × /g,'×').replace(' cm',''):z.label}</div>`; });
+    return html`
+    <section data-screen-label="08 Size guide" style="${SECT};padding-top:${m?48:80}px;padding-bottom:40px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
+      ${eyebrow('Size guide')}
+      <h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,5.4vw,80px);line-height:1">How big <span style="font-style:italic">is it, really?</span></h1>
+      <p style="margin:0;max-width:560px;font-size:16px;line-height:1.7;color:#4A433C;text-wrap:pretty">The four sizes I make most, drawn to scale above a 200 cm (6½ ft) sofa.</p>
+    </section>
+    <section style="${SECT};padding-bottom:56px;display:flex;justify-content:center">
+      <div role="img" aria-label="Four canvas sizes to scale above a 200 cm sofa: a 20 cm round, 30 by 40 cm, 40 by 50 cm and 50 by 40 cm" style="position:relative;width:${W}px;height:${wallH*k}px;background:linear-gradient(#EFE9E0,#E8E0D4);overflow:hidden">
+        ${art}
+        <div style="position:absolute;left:${(wallW-sofaW)/2*k}px;bottom:${8*k}px;width:${sofaW*k}px;height:${(sofaH-8)*k}px">
+          <div style="position:absolute;left:0;right:0;top:0;height:55%;background:#B9AD9C;border-radius:${10*k}px ${10*k}px 0 0"></div>
+          <div style="position:absolute;left:0;right:0;bottom:0;height:50%;background:#A89A86;border-radius:${6*k}px"></div>
+          <div style="position:absolute;left:-${4*k}px;bottom:0;width:${16*k}px;height:72%;background:#9C8E7A;border-radius:${6*k}px"></div>
+          <div style="position:absolute;right:-${4*k}px;bottom:0;width:${16*k}px;height:72%;background:#9C8E7A;border-radius:${6*k}px"></div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:${8*k}px;background:#CDBFAA"></div>
+      </div>
+    </section>
+    <section style="${SECT};padding-bottom:90px">
+      <div style="max-width:1000px;margin:0 auto;display:flex;flex-direction:column;border-top:1px dotted rgba(43,38,34,.35)">
+        ${SIZES.map(z=>html`<div key=${z.label} style="display:grid;grid-template-columns:${m?'1fr':'200px 140px 1fr'};gap:${m?4:24}px;padding:18px 0;border-bottom:1px dotted rgba(43,38,34,.35);align-items:baseline">
+          <div style="font-family:'Instrument Serif',serif;font-size:24px">${z.label}</div>
+          <div style="font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7A7067">${z.inch}</div>
+          <div style="font-size:15px;line-height:1.6;color:#5A5149">${z.use}</div></div>`)}
+        <p style="margin:18px 0 0;font-size:14px;line-height:1.7;color:#5A5149">Tip: hang the bottom edge about 20–25 cm above the sofa back, and keep a group about two-thirds as wide as the furniture below it. Unsure? ${html`<span onClick=${()=>this.openHi('Help choosing a size')} role="button" style="cursor:pointer;color:#8E5A55;border-bottom:1px solid #8E5A55">Send me a photo of your wall</span>`} and I’ll suggest a size.</p>
+      </div>
+    </section>`;
+  }
+
   // ───────── Home ─────────
   home(m) {
     const st=this.state; const W=st.vw, H=Math.max(760,st.vh-66);
@@ -1216,7 +1342,8 @@ class App extends React.Component {
     // Only stretched canvases lead the Featured row (boards and magnets are left out; user, 2026-11-30).
     // Pinned pieces lead the row, then pieces marked `featured: true` (her picks, user 2026-12-01), then one lead per
     // remaining style to fill any empty spots.
-    const pins=avail.filter(p=>p.pinned>0).concat(avail.filter(p=>!(p.pinned>0)&&p.featured)); pins.forEach(p=>seen.add(p.style||p.slug));
+    const picked=FEATURED_SLUGS.map(s=>avail.find(p=>p.slug===s)).filter(Boolean);
+    const pins=picked.length ? picked : avail.filter(p=>p.pinned>0).concat(avail.filter(p=>!(p.pinned>0)&&p.featured)); pins.forEach(p=>seen.add(p.style||p.slug));
     const leads=pins.concat(avail.filter(p=>{ const k=p.style||p.slug; if (pins.includes(p)||p.canvas!=='stretched'||seen.has(k)) return false; seen.add(k); return true; }));
     const featured = leads.concat(avail.filter(p=>!leads.includes(p)), PIECES.filter(p=>p.status==='sold'&&!HERO_SLUGS.includes(p.slug)));
     // The hero shows the artist's own pieces, one per slot, mixing shapes and palettes (user decision 2026-11-01).
@@ -1998,6 +2125,8 @@ class App extends React.Component {
     else if (st.screen==='about') body=this.about(m);
     else if (st.screen==='gifts') body=this.gifts(m);
     else if (st.screen==='ornaments') body=this.ornamentsPage(m);
+    else if (st.screen==='names') body=this.namesPage(m);
+    else if (st.screen==='sizes') body=this.sizesPage(m);
     else if (st.screen==='policy') body=this.policy(m);
     else if (st.screen==='cart') body=this.cartPage(m);
     else if (st.screen==='account') body=this.accountPage(m);
