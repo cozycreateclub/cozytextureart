@@ -6,7 +6,7 @@
 // The buyer's delivery details ride along as order notes, so they show in the Razorpay dashboard next to the payment.
 // GET returns { enabled, mode } so the site knows whether to show Buy now (test keys stay hidden from visitors);
 // GET ?mailcheck also reports whether the order-email Gmail sign-in works.
-const {keys, catalogue, sale, saleOff, offers, salePrice, shipFee, intl, intlPrice, intlShip, body, send, razorpay} = require('./_razorpay');
+const {keys, catalogue, sale, saleOff, offers, salePrice, shipFee, intl, intlPrice, intlShip, personalText, body, send, razorpay} = require('./_razorpay');
 const {mailStatus} = require('./_mail');
 
 const clip = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
   if (!k) return send(res, 500, {error: 'Payments are not set up yet'});
 
-  const {slug, slugs, gift, buyer = {}} = body(req);
+  const {slug, slugs, gift, texts, buyer = {}} = body(req);
   // Delivery outside India uses the international prices and shipping (window.INTL), and only once she has
   // switched on international card payments (INTL.payOnline); until then those buyers send an order request.
   const country = String(buyer.country || 'IN').toUpperCase().slice(0, 2), abroad = country !== 'IN';
@@ -46,6 +46,13 @@ module.exports = async (req, res) => {
     error: `${sold.map(p => p.title).join(' and ')} ${sold.length > 1 ? 'have' : 'has'} just found a home, so it's been taken out of your order.`,
     sold: sold.map(p => p.slug)
   });
+  // Pieces made with the buyer's own text (`personal`): no payment without a text she can make (window.personalText).
+  const own = {};
+  for (const p of items) if (p.personal) {
+    own[p.slug] = personalText(p, texts && typeof texts === 'object' ? texts[p.slug] : '');
+    if (!own[p.slug]) return send(res, 400, {error: `Please check the text for ${p.title}: up to ${p.personal.max} letters or numbers.`});
+  }
+  const named = p => own[p.slug] ? `${p.title} “${own[p.slug]}”` : p.title, hasOwn = Object.keys(own).length > 0;
   const s = sale(), off = s ? s.off : 0;
   const unit = p => abroad ? intlPrice(p.price, saleOff(p, s)) : salePrice(p.price, saleOff(p, s));
   const cents = items.map(p => Math.round(unit(p) * 100));
@@ -85,8 +92,9 @@ module.exports = async (req, res) => {
   const {status, data} = await razorpay('POST', '/orders', k, {
     amount, currency: 'INR', receipt: clip(`${items.length > 1 ? 'cart' + items.length : items[0].slug}-${Date.now()}`, 40),
     notes: {
+      // Razorpay takes 15 notes at most, so custom_text ({slug: text}) replaces the item count.
       // slug holds every painting, comma-separated; verify-payment reads it back to list them in the emails.
-      painting: clip(items.map(p => p.title).join(' + '), 255), slug: slugList, price_inr: String(total + ship), items: String(items.length), shipping_inr: String(ship),
+      painting: clip(items.map(named).join(' + '), 255), slug: slugList, price_inr: String(total + ship), ...(hasOwn ? {custom_text: JSON.stringify(own)} : {items: String(items.length)}), shipping_inr: String(ship),
       ...(saleUsed ? {sale_off: String(saleUsed)} : {}),
       ...(deal.off ? {offer: clip([deal.freeN ? `${deal.freeN} free ornament${deal.freeN > 1 ? 's' : ''} -${deal.freeOff}` : '', deal.bundleN ? `${deal.bundleN} × any-4 bundle -${deal.bundleOff}` : '', deal.setN ? `set price (${(deal.setNames || []).join(', ')}) -${deal.setOff}` : ''].filter(Boolean).join(', '), 255), offer_inr: String(deal.off)} : {}), ...(giftName ? {gift: giftName} : {}),
       name: clip(buyer.name, 255), email: clip(buyer.email, 255), phone: clip(buyer.phone, 255),

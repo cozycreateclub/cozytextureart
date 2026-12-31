@@ -60,8 +60,8 @@ window.SHIPPING = { freeOver: 999, fee: 200 };
 // numbers here; the Shipping Policy (data/policies.js) repeats them in words. Orders abroad are not covered by this.
 // window.arrivesBy(from) gives the estimated dates in India time, e.g. "21–25 Dec": used by index.html and api/_mail.js.
 window.DELIVERY = { dispatch: [2, 3], transit: [3, 6] };
-window.arrivesBy = function (from) {
-  var D = window.DELIVERY, at = function (n) {
+window.arrivesBy = function (from, made) {   // made: [min, max] days for a piece made to order, instead of dispatch
+  var W = window.DELIVERY, D = { dispatch: made || W.dispatch, transit: W.transit }, at = function (n) {
     var d = new Date((from || Date.now()) + 5.5 * 3600e3 + n * 864e5); // shifted to India time, read as UTC
     return [d.getUTCDate(), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]];
   }, a = at(D.dispatch[0] + D.transit[0]), b = at(D.dispatch[1] + D.transit[1]);
@@ -131,11 +131,16 @@ window.INTL = {
 // promising Valentine's delivery. photos: add sample shots as {src: '/images/custom-names/1.webp', alt: '…'}; the
 // gallery shows only when there are some.
 window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22',
-  // 4:3 photos in images/names (user's samples, 2026-12-31), shown at the top of the Custom names page.
-  photos: [
-    { src: '/images/names/samira.webp', alt: 'The name SAMIRA in raised yellow letters on pale blue, with white daisies and small yellow flowers sculpted around it' },
-    { src: '/images/names/grow.webp', alt: 'The word Grow in raised turquoise letters on blush beige, with turquoise, cream and taupe flowers sculpted around it' }
-  ] };
+  // Shown as cards at the top of the page: a design to order with your own text, and a finished word piece.
+  pieces: ['name-in-daisies', 'grow'] };
+
+// Pieces made with the buyer's own text (user, 2026-12-31): `personal: { max, made }` on a piece: the most characters, and
+// the days to make it. One text per design per order. The site, api/create-order and the emails all use this check;
+// it returns the tidied text, or '' when it can't be made (empty, too long, or letters other than Latin ones).
+window.personalText = function (p, text) {
+  var t = String(text || '').replace(/\s+/g, ' ').trim();
+  return p && p.personal && t && Array.from(t).length <= p.personal.max && /^[\p{Script=Latin}\p{M}0-9 &'’.!-]+$/u.test(t) && /[\p{L}0-9]/u.test(t) ? t : '';
+};
 
 // Pairs and sets (user, 2026-12-27): pieces made to hang together. Each piece can still be bought on its own; when every
 // piece of a set is in one order, `off` percent comes off those pieces (window.offerSplit, so the cart and the charge
@@ -167,7 +172,9 @@ window.ART_ROOMS = [
     photo: '/images/sets/breathing-room-all.jpg' },   // `photo`: the room opens with its pieces hung together in a room
   { slug: 'bloom-room', aliases: ['ombre-room'], name: 'The Bloom Room', sub: 'Flowers, stems and leaves',
     text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
-    tags: [], styles: ['dahlias', 'blooms', 'bouquets', 'meadows', 'swirls'], cover: 'mint-garden' },
+    tags: [], styles: ['dahlias', 'blooms', 'bouquets', 'meadows', 'swirls', 'names'], cover: 'mint-garden',
+    // `first`: pieces that open the room, in this order (user, 2026-12-31: round florals on top).
+    first: ['sunlit-garden', 'lavender-hill', 'morning-tulips', 'tulip-moon', 'mint-garden'] },
   { slug: 'shore-room', aliases: ['the-grove'], name: 'The Shore Room', sub: 'Waves, tides and water',
     text: 'Ridged sand, slow tides and still ponds. Water you can run a hand across.',
     tags: [], styles: ['waves'], cover: 'sunset-swell' },
@@ -208,6 +215,7 @@ window.STYLES = {
   blooms: 'Pressed blooms',
   checks: 'Checks and tiles',
   whimsy: 'Whimsy',
+  names: 'Names and words',
   festive: 'Christmas paintings',
   christmas: 'Christmas magnets',
   ornaments: 'Christmas ornaments'
@@ -252,6 +260,58 @@ window.SUITS = ['Living room', 'Bedroom', 'Entryway', 'Dining', 'Kitchen', 'Kids
 }
 */
 window.ARTWORKS = [
+  // ── Names and words (user, 2026-12-31) ──
+  {
+    slug: 'name-in-daisies',
+    title: 'Name in Daisies',
+    year: 2026,
+    added: '2026-12-31',
+    price: 3599,
+    personal: { max: 12, made: [7, 10] },
+    concept: 'Your name or word in raised yellow letters on pale blue, with white daisies, small yellow flowers and green leaves sculpted around it. Shown here with SAMIRA: yours is made fresh with the text you choose.',
+    holds: 'A name that matters to you, with a garden growing around it.',
+    size: { w: 30, h: 23 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, with raised letters, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'landscape',
+    family: 'cool',
+    style: 'names',
+    palette: [{ name: 'sky', hex: '#A3C6C6' }, { name: 'butter', hex: '#CBBE62' }, { name: 'white', hex: '#EFE9E8' }, { name: 'leaf', hex: '#8FA468' }],
+    tags: ['florals', 'botanical', 'joyful'],
+    suits: ['Kids room', 'Entryway', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/name-in-daisies/front.webp', w: 1600, h: 1224, alt: 'Name in Daisies: the name SAMIRA in raised yellow letters on pale blue, with white daisies and small yellow flowers around it' },
+      room:  { src: '/images/art/name-in-daisies/room.webp',  w: 1600, h: 1600, label: 'In hand', alt: 'The SAMIRA sample of Name in Daisies held in one hand' }
+    }
+  },
+  {
+    slug: 'grow',
+    title: 'Grow',
+    year: 2026,
+    added: '2026-12-31',
+    price: 3599,
+    concept: 'The word Grow in raised turquoise letters on soft blush beige. Turquoise blooms, cream and taupe roses and little white flowers are sculpted around it, petal by petal, with curling green vines.',
+    holds: 'A small daily reminder that good things take their time.',
+    size: { w: 30, h: 23 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, with raised letters, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'landscape',
+    family: 'cool',
+    style: 'names',
+    palette: [{ name: 'turquoise', hex: '#5FB9BC' }, { name: 'blush', hex: '#CDB3A3' }, { name: 'taupe', hex: '#A68E79' }, { name: 'leaf', hex: '#9DAE77' }],
+    tags: ['florals', 'botanical', 'calm'],
+    suits: ['Kids room', 'Entryway', 'Bedroom'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/grow/front.webp', w: 1600, h: 1224, alt: 'Grow: the word Grow in raised turquoise letters on blush beige, with turquoise, cream and taupe flowers around it' },
+      room:  { src: '/images/art/grow/room.webp',  w: 1600, h: 1600, label: 'In hand', alt: 'Grow held in one hand' }
+    }
+  },
   // ── Round florals (user, 2026-12-31) ──
   {
     slug: 'sunlit-garden',

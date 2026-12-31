@@ -55,6 +55,18 @@
     <loc>https://www.cozytextureart.com/collection/pairs-and-sets</loc>
   </url>
   <url>
+    <loc>https://www.cozytextureart.com/art/name-in-daisies</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/name-in-daisies/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/grow</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/grow/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.cozytextureart.com/art/sunlit-garden</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/sunlit-garden/front.webp</image:loc>
