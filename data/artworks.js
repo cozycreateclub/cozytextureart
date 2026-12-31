@@ -135,11 +135,11 @@ window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', ph
 window.DRAFTS = [];
 
 window.SETS = [
-  { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 20, photo: '/images/sets/ocean-waves.jpg' },
   // Breathing Room sets (user, 2026-12-27). A set shows once two of its pieces are on the site (DRAFTS don't count).
   { slug: 'unfolding-pair', name: 'Slow Unfolding and Where Calm Meets', pieces: ['sage-steps', 'blush-over-sage'], off: 20, photo: '/images/sets/breathing-room.jpg' },
   { slug: 'reach-pair', name: 'Morning Reach and Gentle Return', pieces: ['morning-reach', 'gentle-return'], off: 20, photo: '/images/sets/reach-pair.jpg' },
   { slug: 'quiet-pair', name: 'Quiet Dawn and Quiet Dusk', pieces: ['quiet-dawn', 'quiet-dusk'], off: 20, photo: '/images/sets/quiet-pair.jpg' },
+  { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 20, photo: '/images/sets/ocean-waves.jpg' },
   { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 20, photo: '/images/sets/lilac-dahlias.jpg' }
 ];
 

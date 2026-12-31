@@ -1172,7 +1172,7 @@ class App extends React.Component {
   // added (user, 2026-11-19).
   roomCards(m) {
     let roomNo=0;
-    return ROOMS.map(r=>{ const cover=bySlug(r.cover)||r.pieces[0]; const tag=r.label||`Room ${String(++roomNo).padStart(2,'0')}`; return html`
+    return ROOMS.filter(r=>!r.sets).map(r=>{ const cover=bySlug(r.cover)||r.pieces[0]; const tag=r.label||`Room ${String(++roomNo).padStart(2,'0')}`; return html`
       <div key=${r.slug} className="hov-fade" style="min-width:0">${this.link(r.href||'/collection/'+r.slug,html`
         <div style="position:relative;width:100%;height:${m?340:400}px;overflow:hidden;background:#EFEAE2">
           <img src=${r.coverImage||cover.images.front.src.replace('/front.webp','/front-sm.webp')} alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${r.coverImage?'50% 40%':'50% 50%'}" />
@@ -1660,6 +1660,22 @@ class App extends React.Component {
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">${eyebrow('Art rooms')}${this.link('/collection/all',`View all ${PIECES.length} paintings →`,TEXT_LINK)}</div>
         ${this.roomGrid(m)}
       </div>`;
+    // Pairs sit under the rooms as a strip of their own, not as a room (user, 2026-12-31). Phones swipe sideways.
+    const sets=isRooms?SETS():[], shown=m?sets:sets.slice(0,3);
+    const pairsBlock=sets.length>0 && html`<div style="display:flex;flex-direction:column;gap:${m?16:28}px;padding-top:${m?28:48}px;border-top:1px dotted rgba(43,38,34,.35)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:10px">${eyebrow('Shop as a pair','align-self:flex-start')}
+            <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:${m?17:22}px;line-height:1.3;color:#5A5149">Made to hang together. Take both and save ${sets[0].off}%.</div></div>
+          ${this.link('/collection/pairs-and-sets',`See all ${sets.length} pairs →`,TEXT_LINK)}
+        </div>
+        <div style="display:${m?'flex':'grid'};grid-template-columns:repeat(3,1fr);gap:${m?14:32}px;overflow-x:${m?'auto':'visible'};scrollbar-width:none;${m?'margin-right:-20px;padding-right:20px':''}">
+          ${shown.map(x=>html`<div key=${x.slug} className="hov-fade" style="min-width:0;${m?'flex:none;width:78%':''}">${this.link('/collection/pairs-and-sets#'+x.slug,html`<span style="display:flex;flex-direction:column;gap:10px">
+            <img src=${x.photo||x.items[0].images.room.src} alt=${`${x.items.map(p=>p.title).join(' and ')} hung together`} loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#E9E1D5" />
+            <span style="font-family:'Instrument Serif',serif;font-size:${m?21:24}px;line-height:1.15">${x.items.map(p=>p.title).join(' + ')}</span>
+            <span style="font-size:14px;color:#5A5149"><s style="color:#7A7067">${money(setFull(x))}</s> <b style="font-weight:600;color:${INK}">${money(setFull(x)-setSave(x))}</b> together</span>
+          </span>`)}</div>`)}
+        </div>
+      </div>`;
     // Under the art rooms, every painting in one grid (user, 2026-12-13), so browsing doesn't stop at the room covers.
     const allBlock=isRooms && html`<div style="display:flex;flex-direction:column;gap:${m?18:40}px;padding-top:${m?28:48}px;border-top:1px dotted rgba(43,38,34,.35);margin-top:${m?12:24}px">
         ${m ? html`<div style="display:flex;flex-direction:column;gap:4px">
@@ -1680,7 +1696,7 @@ class App extends React.Component {
         <span>${inRoom ? list.length+(list.length===1?' piece':' pieces') : countLabel}${clearLink && html` · ${clearLink}`}</span>
         ${inRoom && this.link('/collection','← All rooms',`font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:${INK};border-bottom:1px solid ${INK};padding-bottom:2px;white-space:nowrap`)}
       </div>
-      ${panel}${noneMsg}${roomsBlock}${allBlock}${single}
+      ${panel}${noneMsg}${roomsBlock}${pairsBlock}${allBlock}${single}
     </section>`;
     return html`<section data-screen-label="02 Collection" style="${SECT};padding-top:64px;padding-bottom:120px;display:flex;flex-direction:column;gap:40px">
       <div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
@@ -1707,6 +1723,7 @@ class App extends React.Component {
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">${eyebrow('Art rooms')}${this.link('/collection/all',`View all ${PIECES.length} paintings →`,TEXT_LINK)}</div>
         ${this.roomGrid(m)}
       </div>`}
+      ${pairsBlock}
       ${allBlock}
       ${single}`}
     </section>`;
