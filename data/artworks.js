@@ -131,29 +131,15 @@ window.CUSTOM_NAMES = { price: 2499, days: '7–10', lastOrder: '2027-01-22', ph
 // Pairs and sets (user, 2026-12-27): pieces made to hang together. Each piece can still be bought on its own; when every
 // piece of a set is in one order, `off` percent comes off those pieces (window.offerSplit, so the cart and the charge
 // agree; user, 2026-12-27: 20%). `photo`: the pieces hung together in a room, made with tools/sets (see its README).
-// Breathing Room pieces waiting for photos from her shoot (user, 2026-12-27). Not on the site, in the sitemap or in
-// validation. When photos arrive: run add_art.py, fill palette, concept, holds and alt texts from the photo, move
-// the entry into ARTWORKS, add its slug to the Breathing Room room's `slugs`, and make the pair's set photo.
-// Prices confirmed by her 2026-12-27 (Soft Assembly ₹ 17,999; Morning Reach, Gentle Return ₹ 7,999; Quiet Dawn, Dusk ₹ 3,999, raised from ₹ 3,599 the same day).
-window.DRAFTS = [
-  { slug: 'soft-assembly', title: 'Soft Assembly', size: { w: 61, h: 76 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'neutral',
-    price: 17999, note: 'big cream, clay and sage scales; title piece of Breathing Room' },
-  { slug: 'morning-reach', title: 'Morning Reach', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'green',
-    price: 7999, note: 'white leaf sprigs on sage; pair with Gentle Return' },
-  { slug: 'gentle-return', title: 'Gentle Return', size: { w: 46, h: 36 }, shape: 'landscape', canvas: 'stretched', style: 'swirls', family: 'neutral',
-    price: 7999, note: 'white leaf sprigs on beige; pair with Morning Reach' },
-  { slug: 'quiet-dawn', title: 'Quiet Dawn', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'warm',
-    price: 3999, note: 'small scales, cream to clay; pair with Quiet Dusk' },
-  { slug: 'quiet-dusk', title: 'Quiet Dusk', size: { w: 25, h: 30 }, shape: 'portrait', canvas: 'stretched', style: 'scales', family: 'green',
-    price: 3999, note: 'small scales, cream to sage; pair with Quiet Dawn' }
-];
+// Pieces waiting for photos (none now): {slug, title, size, …}. Not on the site; validate.js lets rooms and sets list them.
+window.DRAFTS = [];
 
 window.SETS = [
   { slug: 'ocean-waves', name: 'Ocean Waves pair', pieces: ['ocean-waves-no-1', 'ocean-waves-no-2'], off: 20, photo: '/images/sets/ocean-waves.jpg' },
   // Breathing Room sets (user, 2026-12-27). A set shows once two of its pieces are on the site (DRAFTS don't count).
   { slug: 'unfolding-pair', name: 'Slow Unfolding and Where Calm Meets', pieces: ['sage-steps', 'blush-over-sage'], off: 20, photo: '/images/sets/breathing-room.jpg' },
-  { slug: 'reach-pair', name: 'Morning Reach and Gentle Return', pieces: ['morning-reach', 'gentle-return'], off: 20 },
-  { slug: 'quiet-pair', name: 'Quiet Dawn and Quiet Dusk', pieces: ['quiet-dawn', 'quiet-dusk'], off: 20 },
+  { slug: 'reach-pair', name: 'Morning Reach and Gentle Return', pieces: ['morning-reach', 'gentle-return'], off: 20, photo: '/images/sets/reach-pair.jpg' },
+  { slug: 'quiet-pair', name: 'Quiet Dawn and Quiet Dusk', pieces: ['quiet-dawn', 'quiet-dusk'], off: 20, photo: '/images/sets/quiet-pair.jpg' },
   { slug: 'lilac-dahlias', name: 'Lilac Dahlia pair', pieces: ['lilac-dahlia-no-1', 'lilac-dahlia-no-2'], off: 20, photo: '/images/sets/lilac-dahlias.jpg' }
 ];
 
@@ -173,13 +159,13 @@ window.ART_ROOMS = [
       text: 'Hanging baubles sculpted by hand in texture paste: florals, tides and soft patterns. For a window, a doorknob, a car mirror or a gift tag.' },
     tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   // Breathing Room (user, 2026-12-27, launches 3 Jan; first called Sage and Clay, whose address still works through
-  // `aliases`): a hand-picked collection, listed by slug in `slugs` (in this order) instead of by tag. When a piece in
-  // window.DRAFTS gets its photos, move it into ARTWORKS and add its slug here.
+  // `aliases`): a hand-picked collection, listed by slug in `slugs` (in this order) instead of by tag. The five new
+  // pieces carry the same `from` in ARTWORKS, so they appear with the room.
   // `from` keeps the room off the site (rooms list, its page, sitemap) until then.
   { slug: 'breathing-room', aliases: ['sage-and-clay'], name: 'Breathing Room', sub: 'Calm for your walls, and a little for you',
     text: 'Soft sage, oat and clay, sculpted slowly in layers of texture paste. Pieces about breath, pause and space, made to sit quietly with linen, wood and plants.',
-    tags: [], slugs: ['sage-steps', 'blush-over-sage'], from: '2027-01-03T00:00:00+05:30', label: 'New · Breathing Room', cover: 'sage-steps',
-    photo: '/images/sets/breathing-room.jpg' },   // `photo`: the room opens with its pieces hung together in a room
+    tags: [], slugs: ['soft-assembly', 'sage-steps', 'blush-over-sage', 'morning-reach', 'gentle-return', 'quiet-dawn', 'quiet-dusk'], from: '2027-01-03T00:00:00+05:30', label: 'New · Breathing Room', cover: 'soft-assembly',
+    photo: '/images/sets/breathing-room-all.jpg' },   // `photo`: the room opens with its pieces hung together in a room
   // Pairs and Sets (user, 2026-12-27): every piece in window.SETS, shown set by set on a wall, with the set price.
   { slug: 'pairs-and-sets', name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
     text: 'Paintings made side by side, in the same colours and texture. Buy one on its own, or the whole set for less.',
@@ -2085,6 +2071,159 @@ window.ARTWORKS = [
       room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Slow Unfolding on a sunlit beige wall above a small side table and a cream armchair' }
     }
   },
+  // ── Breathing Room (launches 3 Jan 2027) ──
+  {
+    slug: 'soft-assembly',
+    title: 'Soft Assembly',
+    from: '2027-01-03T00:00:00+05:30',   // appears with the Breathing Room launch
+    year: 2026,
+    added: '2026-12-31',
+    price: 17999,
+    concept: 'Hundreds of rounded scales overlap from edge to edge, each one a single dab of paste. Cream and white at the top gather into peach, clay and mint, then settle into deep green and brown along the bottom.',
+    holds: 'Many small moments, settling gently into one calm whole.',
+    size: { w: 61, h: 76 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'neutral',
+    style: 'scales',
+    palette: [
+      { name: 'cream', hex: '#F0EBEA' },
+      { name: 'peach', hex: '#E2C7BA' },
+      { name: 'mint', hex: '#BFD9C3' },
+      { name: 'forest', hex: '#2F6B40' }
+    ],
+    tags: ['abstract', 'earthy', 'calm'],
+    suits: ['Living room', 'Bedroom', 'Dining'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/soft-assembly/front.webp', w: 1282, h: 1600, alt: 'Soft Assembly: overlapping scales fading from cream through peach and mint to deep green and brown' },
+      room:  { src: '/images/art/soft-assembly/room.webp',  w: 1600, h: 1200, alt: 'Soft Assembly on a white wall beside a mint armchair and a wooden sideboard' }
+    }
+  },
+  {
+    slug: 'morning-reach',
+    title: 'Morning Reach',
+    from: '2027-01-03T00:00:00+05:30',   // appears with the Breathing Room launch
+    year: 2026,
+    added: '2026-12-31',
+    price: 7999,
+    concept: 'Six white sprigs rise from the bottom edge, every leaf pressed on its own in thick white paste. Behind them, a sage green ground is brushed in long, soft curves of light and shade.',
+    holds: 'The first stretch of the day, towards the light.',
+    size: { w: 46, h: 36 },
+    depth: '',
+    medium: 'White texture paste over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'landscape',
+    family: 'green',
+    style: 'swirls',
+    palette: [
+      { name: 'white', hex: '#F1F2F2' },
+      { name: 'sage', hex: '#8AA078' },
+      { name: 'moss', hex: '#658052' }
+    ],
+    tags: ['botanical', 'calm'],
+    suits: ['Living room', 'Bedroom', 'Entryway'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/morning-reach/front.webp', w: 1600, h: 1250, alt: 'Morning Reach: six raised white leaf sprigs growing up over a brushed sage green ground' },
+      room:  { src: '/images/art/morning-reach/room.webp',  w: 1600, h: 1200, alt: 'Morning Reach on a white wall above a pale grey sofa' }
+    }
+  },
+  {
+    slug: 'gentle-return',
+    title: 'Gentle Return',
+    from: '2027-01-03T00:00:00+05:30',   // appears with the Breathing Room launch
+    year: 2026,
+    added: '2026-12-31',
+    price: 7999,
+    concept: 'Six white sprigs lean and curve up from the bottom edge, every leaf pressed on its own in thick white paste. The ground is a plain, warm beige that leaves the shadows of the leaves to do the talking.',
+    holds: 'Coming back to yourself, softly.',
+    size: { w: 46, h: 36 },
+    depth: '',
+    medium: 'White texture paste over a painted acrylic ground, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'landscape',
+    family: 'neutral',
+    style: 'swirls',
+    palette: [
+      { name: 'white', hex: '#F2EEED' },
+      { name: 'beige', hex: '#D3C6C2' },
+      { name: 'shell', hex: '#E9DCD6' }
+    ],
+    tags: ['botanical', 'neutrals', 'calm'],
+    suits: ['Bedroom', 'Living room', 'Entryway'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/gentle-return/front.webp', w: 1600, h: 1250, alt: 'Gentle Return: six raised white leaf sprigs curving up over a plain warm beige ground' },
+      room:  { src: '/images/art/gentle-return/room.webp',  w: 1600, h: 1200, alt: 'Gentle Return on a white wall above a mint armchair' }
+    }
+  },
+  {
+    slug: 'quiet-dawn',
+    title: 'Quiet Dawn',
+    from: '2027-01-03T00:00:00+05:30',   // appears with the Breathing Room launch
+    year: 2026,
+    added: '2026-12-31',
+    price: 3999,
+    concept: 'Nine rows of rounded scales, each one a single dab of paste with a raised rim. They start almost white at the top and warm, row by row, through blush to clay.',
+    holds: 'The slow warmth before the day begins.',
+    size: { w: 25, h: 30 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'warm',
+    style: 'scales',
+    palette: [
+      { name: 'cream', hex: '#EBE2DF' },
+      { name: 'blush', hex: '#EACFBF' },
+      { name: 'clay', hex: '#C59B84' },
+      { name: 'umber', hex: '#A37D6A' }
+    ],
+    tags: ['abstract', 'earthy', 'calm'],
+    suits: ['Bedroom', 'Study', 'Entryway'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/quiet-dawn/front.webp', w: 1332, h: 1600, alt: 'Quiet Dawn: nine rows of raised scales deepening from cream at the top to clay at the bottom' },
+      room:  { src: '/images/art/quiet-dawn/room.webp',  w: 1600, h: 1200, alt: 'Quiet Dawn on a white wall above an oak console with a potted plant' }
+    }
+  },
+  {
+    slug: 'quiet-dusk',
+    title: 'Quiet Dusk',
+    from: '2027-01-03T00:00:00+05:30',   // appears with the Breathing Room launch
+    year: 2026,
+    added: '2026-12-31',
+    price: 3999,
+    concept: 'Nine rows of rounded scales, each one a single dab of paste with a raised rim. They start almost white at the top and deepen, row by row, through mint to sage.',
+    holds: 'The hush when the light goes and the garden stays.',
+    size: { w: 25, h: 30 },
+    depth: '',
+    medium: 'Acrylic colour mixed into texture paste, on stretched canvas',
+    canvas: 'stretched',
+    shape: 'portrait',
+    family: 'green',
+    style: 'scales',
+    palette: [
+      { name: 'white', hex: '#E3EBEB' },
+      { name: 'mint', hex: '#C0D6C2' },
+      { name: 'sage', hex: '#9EBC9E' }
+    ],
+    tags: ['abstract', 'calm'],
+    suits: ['Bedroom', 'Study', 'Entryway'],
+    status: 'available',
+    featured: false,
+    images: {
+      front: { src: '/images/art/quiet-dusk/front.webp', w: 1331, h: 1600, alt: 'Quiet Dusk: nine rows of raised scales deepening from white at the top to sage green at the bottom' },
+      room:  { src: '/images/art/quiet-dusk/room.webp',  w: 1600, h: 1200, alt: 'Quiet Dusk on a white wall above a pale grey sofa' }
+    }
+  },
   // ── The Christmas Room (texture magnets) ──
   {
     slug: 'winter-berries',
@@ -3154,6 +3293,11 @@ window.roomOn = function (r, now) {
   var t = now || window.SITE_NOW || Date.now();
   return !(r.from && t < Date.parse(r.from)) && !(r.until && t >= Date.parse(r.until));
 };
+// A piece with `from` stays hidden until that time (user, 2026-12-31, for the Breathing Room launch): `soon` tells the
+// tools it is waiting, not retired.
+(function (now) {
+  window.ARTWORKS.forEach(function (p) { if (p.from && now < Date.parse(p.from)) { p.hidden = true; p.soon = true; } });
+})(window.SITE_NOW || Date.now());
 (function (now) {
   if (now < Date.parse(window.SEASON_END.christmas)) return;
   window.ARTWORKS.forEach(function (p) {

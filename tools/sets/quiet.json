@@ -1,0 +1,3 @@
+{"bg":"mockups/rooms/white-oak-console.jpg","light":"left","pxPerCm":6.5,"patches":[],
+ "art":[{"src":"images/art/quiet-dawn/front.webp","x":411,"y":270,"w":163,"h":195},{"src":"images/art/quiet-dusk/front.webp","x":626,"y":270,"w":163,"h":195}],
+ "crop":[100,60,1280,960],"outW":1200,"out":"images/sets/quiet-pair.jpg"}

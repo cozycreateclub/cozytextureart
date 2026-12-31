@@ -3,7 +3,7 @@
 `images/sets/<set>.jpg` (1200 × 900) shows a set's paintings hung together. Made with `compose.swift` from a recipe:
 
     swiftc -O tools/sets/compose.swift -o /tmp/compose
-    /tmp/compose tools/sets/sage.json      # run from the project folder
+    /tmp/compose tools/sets/breathing-room.json   # run from the project folder
 
 - Use an **empty room** from `mockups/rooms/` and its `px_per_cm` (in the room's .json), so every canvas is drawn at its
   true size against the furniture: width in px = cm × px_per_cm. Hang the bottom edge about 20–30 cm above the

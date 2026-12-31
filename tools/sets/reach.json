@@ -1,0 +1,3 @@
+{"bg":"mockups/rooms/white-grey-sofa.jpg","light":"left","pxPerCm":6.4,"patches":[],
+ "art":[{"src":"images/art/morning-reach/front.webp","x":282,"y":170,"w":294,"h":230},{"src":"images/art/gentle-return/front.webp","x":640,"y":170,"w":294,"h":230}],
+ "crop":[0,0,1600,1200],"outW":1200,"out":"images/sets/reach-pair.jpg"}

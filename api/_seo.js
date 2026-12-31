@@ -24,7 +24,7 @@ function headFor(pathname) {
   if (!a) return page('', HOME_DESC, {title: `${ARTIST} · Hand-sculpted texture art`});
   if (a === 'art') {
     const p = (d.ARTWORKS || []).find(x => x.slug === b);
-    if (!p) return missing();
+    if (!p || p.soon) return missing();   // `soon`: waiting for its launch date (`from`)
     const xmas = !(d.seasonOver && d.seasonOver()), kind = isOrn(p) ? `hand-sculpted ${xmas ? 'Christmas' : 'hanging'} ornament` : 'hand-sculpted texture painting';
     const desc = `${p.title}, a ${kind}${dims(p, d) ? `, ${dims(p, d)}` : ''}. ${p.concept || p.holds || ''}`;
     const img = p.images && p.images.front && p.images.front.src || HOME_IMG;
