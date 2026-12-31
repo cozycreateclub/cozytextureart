@@ -1,6 +1,65 @@
-{"bg":"mockups/rooms/white-blue-armchair.jpg","light":"left","pxPerCm":4.0,"patches":[],
- "art":[{"src":"images/art/soft-assembly/front.webp","x":998,"y":180,"w":244,"h":304},
-  {"src":"images/art/quiet-dawn/front.webp","x":1006,"y":512,"w":100,"h":120},{"src":"images/art/quiet-dusk/front.webp","x":1134,"y":512,"w":100,"h":120},
-  {"src":"images/art/sage-steps/front.webp","x":794,"y":220,"w":160,"h":200},{"src":"images/art/morning-reach/front.webp","x":782,"y":448,"w":184,"h":144},
-  {"src":"images/art/blush-over-sage/front.webp","x":1286,"y":220,"w":160,"h":200},{"src":"images/art/gentle-return/front.webp","x":1274,"y":448,"w":184,"h":144}],
- "crop":[0,0,1600,1200],"outW":1600,"out":"images/sets/breathing-room-all.jpg"}
+{
+ "bg": "mockups/rooms/white-grey-sofa-tall.jpg",
+ "light": "left",
+ "pxPerCm": 6.4,
+ "patches": [],
+ "art": [
+  {
+   "src": "images/art/morning-reach/front.webp",
+   "x": 128,
+   "y": 128,
+   "w": 294,
+   "h": 230
+  },
+  {
+   "src": "images/art/gentle-return/front.webp",
+   "x": 128,
+   "y": 403,
+   "w": 294,
+   "h": 230
+  },
+  {
+   "src": "images/art/soft-assembly/front.webp",
+   "x": 474,
+   "y": 137,
+   "w": 390,
+   "h": 486
+  },
+  {
+   "src": "images/art/sage-steps/front.webp",
+   "x": 915,
+   "y": 102,
+   "w": 256,
+   "h": 320
+  },
+  {
+   "src": "images/art/blush-over-sage/front.webp",
+   "x": 1216,
+   "y": 102,
+   "w": 256,
+   "h": 320
+  },
+  {
+   "src": "images/art/quiet-dawn/front.webp",
+   "x": 963,
+   "y": 467,
+   "w": 160,
+   "h": 192
+  },
+  {
+   "src": "images/art/quiet-dusk/front.webp",
+   "x": 1264,
+   "y": 467,
+   "w": 160,
+   "h": 192
+  }
+ ],
+ "crop": [
+  0,
+  0,
+  1600,
+  1200
+ ],
+ "outW": 1600,
+ "out": "images/sets/breathing-room-all.jpg"
+}

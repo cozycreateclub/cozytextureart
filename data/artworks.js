@@ -191,7 +191,9 @@ window.ART_ROOMS = [
 
 // Styles: families of paintings that look alike (same technique or motif), so the site can hang them side by side
 // for easy scanning and buying in sets (user, 2026-11-24). Every piece has one `style`.
+// The order here is the order of the groups in All paintings (user, 2026-12-31: colour blocks first, ornaments last).
 window.STYLES = {
+  blocks: 'Colour blocks and bands',
   scales: 'Scales and dabs',
   waves: 'Waves and shores',
   swirls: 'Swirls, leaves and feathers',
@@ -203,8 +205,7 @@ window.STYLES = {
   whimsy: 'Whimsy',
   festive: 'Christmas paintings',
   christmas: 'Christmas magnets',
-  ornaments: 'Christmas ornaments',
-  blocks: 'Colour blocks and bands'
+  ornaments: 'Christmas ornaments'
 };
 // Palette families for the collection filter.
 window.FAMILIES = {
@@ -701,7 +702,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sunset-scales/front.webp', w: 1274, h: 1600, alt: 'Sunset Scales: rows of raised knife-pressed scales shading from coral, red and orange to sea green and teal' },
-      room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a pale grey wall above a blue armchair beside a brass floor lamp' }
+      room:  { src: '/images/art/sunset-scales/room.webp',  w: 1600, h: 1200, alt: 'Sunset Scales on a deep blue wall above a grey sofa' }
     }
   },
   {
@@ -731,7 +732,7 @@ window.ARTWORKS = [
     featured: true,
     images: {
       front: { src: '/images/art/seafoam-scales/front.webp', w: 1600, h: 1275, alt: 'Seafoam Scales: rows of raised scales shading from bubblegum pink and gold into seafoam and teal' },
-      room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a sunlit beige wall above a small side table and a cream armchair' }
+      room:  { src: '/images/art/seafoam-scales/room.webp',  w: 1600, h: 1200, alt: 'Seafoam Scales on a white wall above a pale grey sofa' }
     }
   },
   // ── The Bloom Room ──
@@ -1552,7 +1553,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/sage-scales/front.webp', w: 1600, h: 1275, alt: 'Sage Scales: rows of raised scales in sage, olive, mustard and teal covering the canvas' },
-      room:  { src: '/images/art/sage-scales/room.webp',  w: 1600, h: 1200, alt: 'Sage Scales on a pale grey wall above a blue armchair beside a brass floor lamp' }
+      room:  { src: '/images/art/sage-scales/room.webp',  w: 1600, h: 1200, alt: 'Sage Scales on a pale grey wall above a black sofa between a tall plant and a white dresser' }
     }
   },
   {
@@ -1615,7 +1616,7 @@ window.ARTWORKS = [
     pair: 'ocean-waves-no-2',
     images: {
       front: { src: '/images/art/ocean-waves-no-1/front.webp', w: 1146, h: 1537, alt: 'Ocean Waves No. 1: a teal wave curling around a soft peach centre, with raised white and seafoam knife strokes' },
-      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and its pair, Ocean Waves No. 2, hanging side by side on a pale grey wall above a blue armchair beside a brass floor lamp' }
+      room:  { src: '/images/art/ocean-waves-no-1/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 1 and its pair, Ocean Waves No. 2, hanging side by side on a white wall above a pale grey sofa' }
     }
   },
   {
@@ -1647,7 +1648,7 @@ window.ARTWORKS = [
     pair: 'ocean-waves-no-1',
     images: {
       front: { src: '/images/art/ocean-waves-no-2/front.webp', w: 1193, h: 1600, alt: 'Ocean Waves No. 2: a sandy shore seen from above with three teal waves edged in thick white textured foam' },
-      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 2 and its pair, Ocean Waves No. 1, hanging side by side on a pale grey wall above a blue armchair beside a brass floor lamp' }
+      room:  { src: '/images/art/ocean-waves-no-2/room.webp',  w: 1600, h: 1200, alt: 'Ocean Waves No. 2 and its pair, Ocean Waves No. 1, hanging side by side on a white wall above a pale grey sofa' }
     }
   },
   {
@@ -1892,7 +1893,7 @@ window.ARTWORKS = [
     featured: false,
     images: {
       front: { src: '/images/art/peach-shore/front.webp', w: 1275, h: 1600, alt: 'Peach Shore: wavy bands of peach and blue paste, combed into ridges and pressed into dots, deepening to cobalt' },
-      room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a sunlit beige wall above a small side table and a cream armchair' }
+      room:  { src: '/images/art/peach-shore/room.webp',  w: 1600, h: 1200, alt: 'Peach Shore on a white wall above an oak console with a potted plant' }
     }
   },
   {
@@ -2041,7 +2042,7 @@ window.ARTWORKS = [
     status: 'available',
     featured: false,
     images: {
-      front: { src: '/images/art/blush-over-sage/front.webp', w: 1280, h: 1600, alt: 'Where Calm Meets: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
+      front: { src: '/images/art/blush-over-sage/front.webp', w: 1246, h: 1558, alt: 'Where Calm Meets: a blush upper half and sage lower half, each with a raised rectangle of finely ridged paste in the same colour' },
       room:  { src: '/images/art/blush-over-sage/room.webp',  w: 1600, h: 1200, alt: 'Where Calm Meets on a white wall above a mustard armchair beside a brass floor lamp' }
     }
   },
@@ -2071,8 +2072,8 @@ window.ARTWORKS = [
     status: 'available',
     featured: false,
     images: {
-      front: { src: '/images/art/sage-steps/front.webp', w: 1280, h: 1600, alt: 'Slow Unfolding: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
-      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Slow Unfolding on a sunlit beige wall above a small side table and a cream armchair' }
+      front: { src: '/images/art/sage-steps/front.webp', w: 1246, h: 1558, alt: 'Slow Unfolding: seven horizontal bands of crinkled green paste on a blush canvas, growing wider and darker towards the bottom' },
+      room:  { src: '/images/art/sage-steps/room.webp',  w: 1600, h: 1200, alt: 'Slow Unfolding on a white wall above a pale grey sofa' }
     }
   },
   // ── Breathing Room (launches 3 Jan 2027) ──

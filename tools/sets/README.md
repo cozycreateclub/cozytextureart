@@ -12,6 +12,9 @@
 - The front photos are trimmed 1.5% on every side, because their edges carry slivers of background or canvas side.
 - `crop` (x, y, width, height in the room photo, 4:3) frames small canvases closer; `outW` is the output width.
 - `patches` (painting out an existing painting) is only for rooms that already have art in them; avoid it (2026-12-27:
-  the painted-out wall left marks). Ocean Waves uses the pair's own approved room photo as it is.
+  the painted-out wall left marks).
 
 Then set `photo` on the set in `window.SETS` (data/artworks.js).
+- **Check the scale against things in the photo** (a mug is about 9 cm wide, an armchair 75–85 cm, a sofa cushion 45 cm)
+  before trusting `px_per_cm`: white-blue-armchair was 4.0 and made art look tiny; it is 6.5 (user, 2026-12-31).
+- `white-grey-sofa-tall.jpg` is white-grey-sofa with 240 px more wall on top, for a whole collection on one wall.

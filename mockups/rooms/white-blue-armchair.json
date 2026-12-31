@@ -5,9 +5,9 @@
   1600,
   800
  ],
- "hang_x": 900,
+ "hang_x": 1000,
  "furniture_top": 820,
- "px_per_cm": 4.0,
+ "px_per_cm": 6.5,
  "light": "left",
  "floor_y": 1150,
  "wall_rgb": [

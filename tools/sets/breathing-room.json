@@ -1,3 +1,30 @@
-{"bg":"mockups/rooms/white-grey-sofa.jpg","light":"left","pxPerCm":6.4,"patches":[],
- "art":[{"src":"images/art/sage-steps/front.webp","x":320,"y":99,"w":256,"h":320},{"src":"images/art/blush-over-sage/front.webp","x":640,"y":99,"w":256,"h":320}],
- "crop":[0,0,1600,1200],"outW":1200,"out":"images/sets/breathing-room.jpg"}
+{
+ "bg": "mockups/rooms/white-grey-sofa.jpg",
+ "light": "left",
+ "pxPerCm": 6.4,
+ "patches": [],
+ "art": [
+  {
+   "src": "images/art/sage-steps/front.webp",
+   "x": 320,
+   "y": 99,
+   "w": 256,
+   "h": 320
+  },
+  {
+   "src": "images/art/blush-over-sage/front.webp",
+   "x": 640,
+   "y": 99,
+   "w": 256,
+   "h": 320
+  }
+ ],
+ "crop": [
+  80,
+  40,
+  1120,
+  840
+ ],
+ "outW": 1200,
+ "out": "images/sets/breathing-room.jpg"
+}

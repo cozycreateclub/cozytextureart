@@ -1,1 +1,3 @@
-{"bg":"images/art/ocean-waves-no-1/room.webp","patches":[],"art":[],"crop":[0,0,1600,1200],"outW":1200,"out":"images/sets/ocean-waves.jpg"}
+{"bg":"mockups/rooms/white-grey-sofa.jpg","light":"left","pxPerCm":6.4,"patches":[],
+ "art":[{"src":"images/art/ocean-waves-no-1/front.webp","x":390,"y":160,"w":192,"h":256},{"src":"images/art/ocean-waves-no-2/front.webp","x":633,"y":160,"w":192,"h":256}],
+ "crop":[80,60,1120,840],"outW":1600,"out":"images/sets/ocean-waves.jpg"}
