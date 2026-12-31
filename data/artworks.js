@@ -26,7 +26,11 @@ window.TAGS = {
   christmas: 'Christmas'
 };
 
-// Art rooms are collections of tags: a piece appears in every room that shares at least one of its tags.
+// Art rooms (five since 2026-12-31, user: "too many art rooms"): every painting hangs in ONE main room, decided by
+// window.mainRoom: an open hand-picked collection that lists it in `slugs`, else the piece's own `room`, else the room
+// whose `styles` include the piece's `style`. The Gift Room (`maxPrice`) repeats the small ones. `listed: false` gives a
+// room no card or tab while its page keeps working; `aliases` are old addresses that redirect.
+// The Christmas Room (until 1 Jan) still goes by `tags`. window.inRoom(room, piece) is the one test every page uses.
 // Rooms with no pieces are hidden. `cover` (optional) is the slug of the piece whose photo fronts the room.
 // A room with `maxPrice` holds every available piece priced below it instead of matching tags; `href` sends its
 // card to its own page and `label` replaces the "Room 0N" counter on the card. `coverImage` (optional) is a photo
@@ -144,48 +148,45 @@ window.SETS = [
 ];
 
 window.ART_ROOMS = [
-  { slug: 'gift-room', name: 'The Gift Room', sub: 'Gifts under ₹ 2,000',
-    text: 'Small pieces, sculpted by hand. Easy to wrap, with free delivery in India on orders of ₹ 999 or more.',
-    tags: [], maxPrice: 2000, href: '/gifts', label: 'Under ₹ 2,000', cover: 'tulip-moon' },
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with ornaments and magnets from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
     tags: ['christmas'], lead: ['festive'], until: '2027-01-01T00:00:00+05:30', saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
-  // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
-  { slug: 'ornaments', name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
-    text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Only one or two of each design.',
-    // After Christmas (user, 2026-12-27) the room stays with the non-Christmas baubles (SEASON_KEEP), as `afterChristmas`.
-    afterChristmas: { name: 'Hanging Ornaments', sub: 'Hand-sculpted hanging baubles, 7.5 cm, ₹ 299', label: 'Small gifts · ₹ 299',
-      text: 'Hanging baubles sculpted by hand in texture paste: florals, tides and soft patterns. For a window, a doorknob, a car mirror or a gift tag.' },
-    tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   // Breathing Room (user, 2026-12-27, launches 3 Jan; first called Sage and Clay, whose address still works through
   // `aliases`): a hand-picked collection, listed by slug in `slugs` (in this order) instead of by tag. The five new
   // pieces carry the same `from` in ARTWORKS, so they appear with the room.
   // `from` keeps the room off the site (rooms list, its page, sitemap) until then.
   { slug: 'breathing-room', aliases: ['sage-and-clay'], name: 'Breathing Room', sub: 'Calm for your walls, and a little for you',
     text: 'Soft sage, oat and clay, sculpted slowly in layers of texture paste. Pieces about breath, pause and space, made to sit quietly with linen, wood and plants.',
-    tags: [], slugs: ['soft-assembly', 'sage-steps', 'blush-over-sage', 'morning-reach', 'gentle-return', 'quiet-dawn', 'quiet-dusk'], from: '2027-01-03T00:00:00+05:30', label: 'New · Breathing Room', cover: 'soft-assembly',
+    tags: [], slugs: ['soft-assembly', 'sage-steps', 'blush-over-sage', 'morning-reach', 'gentle-return', 'quiet-dawn', 'quiet-dusk'], from: '2027-01-03T00:00:00+05:30', label: 'New collection', cover: 'soft-assembly',
     photo: '/images/sets/breathing-room-all.jpg' },   // `photo`: the room opens with its pieces hung together in a room
+  { slug: 'bloom-room', aliases: ['ombre-room'], name: 'The Bloom Room', sub: 'Flowers, stems and leaves',
+    text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
+    tags: [], styles: ['dahlias', 'blooms', 'bouquets', 'meadows', 'swirls'], cover: 'mint-garden' },
+  { slug: 'shore-room', aliases: ['the-grove'], name: 'The Shore Room', sub: 'Waves, tides and water',
+    text: 'Ridged sand, slow tides and still ponds. Water you can run a hand across.',
+    tags: [], styles: ['waves'], cover: 'sunset-swell' },
+  // Scales, checks and rows; took over from the Pop and Earth rooms, which were about colour (user, 2026-12-31).
+  { slug: 'pattern-room', aliases: ['pop-room', 'signature-pop', 'earth-room', 'clay-room'], name: 'The Pattern Room', sub: 'Scales, checks and rows',
+    text: 'One small mark, made again and again until it fills the canvas: rounded scales, woven checks and neat rows, each pressed by hand.',
+    tags: [], styles: ['scales', 'checks', 'blocks', 'whimsy'], cover: 'seafoam-scales' },
+  { slug: 'gift-room', name: 'The Gift Room', sub: 'Ornaments and small paintings under ₹ 2,000',
+    text: 'Hanging ornaments and small paintings, sculpted by hand. Easy to wrap, with free delivery in India on orders of ₹ 999 or more.',
+    tags: [], maxPrice: 2000, href: '/gifts', label: 'Under ₹ 2,000', cover: 'tulip-moon' },
+  // Ornaments (user, 2026-12-14): every available bauble and magnet, by canvas instead of tags; the card opens /ornaments.
+  // Part of the Gift Room since 2026-12-31 (`listed: false`: no card, but its pages still work).
+  { slug: 'ornaments', listed: false, name: 'Christmas Ornaments', sub: 'Hanging baubles and magnets, 7.5 cm, from ₹ 299',
+    text: 'Hanging bauble ornaments and round fridge magnets, sculpted by hand in texture paste. Only one or two of each design.',
+    // After Christmas (user, 2026-12-27) the room stays with the non-Christmas baubles (SEASON_KEEP), as `afterChristmas`.
+    afterChristmas: { name: 'Hanging Ornaments', sub: 'Hand-sculpted hanging baubles, 7.5 cm, ₹ 299', label: 'Small gifts · ₹ 299',
+      text: 'Hanging baubles sculpted by hand in texture paste: florals, tides and soft patterns. For a window, a doorknob, a car mirror or a gift tag.' },
+    tags: [], canvas: ['ornament', 'magnet'], href: '/ornaments', label: 'New · Any 4 for ₹ 999', cover: 'lilac-blossom-bauble' },
   // Pairs and Sets (user, 2026-12-27): every piece in window.SETS, shown set by set on a wall, with the set price.
-  { slug: 'pairs-and-sets', name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
+  // Not a room since 2026-12-31: the "Shop as a pair" strip under the art rooms leads here.
+  { slug: 'pairs-and-sets', listed: false, name: 'Pairs and Sets', sub: 'Made to hang together, with a price for the set',
     text: 'Paintings made side by side, in the same colours and texture. Buy one on its own, or the whole set for less.',
     tags: [], sets: true, slugs: window.SETS.reduce(function (a, st) { return a.concat(st.pieces); }, []),
-    label: 'New · Buy together', cover: 'ocean-waves-no-1' },
-  { slug: 'bloom-room', name: 'The Bloom Room', sub: 'Florals, petals and peonies',
-    text: 'Flowers built petal by petal, each one sculpted in texture paste and lifted off the canvas with the tip of the knife.',
-    tags: ['florals', 'botanical'], cover: 'mint-garden' },
-  { slug: 'earth-room', aliases: ['clay-room'], name: 'The Earth Room', sub: 'Earthy tones: oat, sand and terracotta',
-    text: 'Colours of unfired clay and old lime walls. Grounding pieces for warm wood and linen homes.',
-    tags: ['earthy', 'neutrals'], cover: 'sage-scales' },
-  { slug: 'pop-room', aliases: ['signature-pop'], name: 'The Pop Room', sub: 'The brightest pastels',
-    text: 'Bubblegum, aqua, lemon and lilac. The cozy signature palette, made for rooms that want a little joy.',
-    tags: ['pop-pastels'], cover: 'seafoam-scales' },
-  { slug: 'shore-room', aliases: ['the-grove'], name: 'The Shore Room', sub: 'Tides, shores and open fields',
-    text: 'Landscapes you can run a hand across: ridged sand, long grass, slow afternoons outdoors.',
-    tags: ['landscape', 'seascape'], cover: 'sunset-swell' },
-  { slug: 'ombre-room', name: 'The Ombré Room', sub: 'Gradient backgrounds, one colour melting into the next',
-    text: 'Grounds blended wet, from sky to sunset or pink to coral, with the texture built up on top so every ridge catches a different shade.',
-    tags: ['gradient'], cover: 'sunrise-sprigs' }
+    label: 'New · Buy together', cover: 'ocean-waves-no-1' }
 ];
 
 // Styles: families of paintings that look alike (same technique or motif), so the site can hang them side by side
@@ -232,7 +233,7 @@ window.SUITS = ['Living room', 'Bedroom', 'Entryway', 'Dining', 'Kitchen', 'Kids
   family: 'cool',                        // warm | green | cool | neutral
   style: 'blooms',                       // one key of STYLES: look-alike pieces are shown together
   palette: [ { name: 'lilac', hex: '#C8BEDF' } ],   // 3–4 pigments from the photo; one lower-case word each
-  tags: ['arches', 'calm'],              // from TAGS; these decide which art rooms it joins
+  tags: ['arches', 'calm'],              // from TAGS: the filter and search (rooms go by `style`, see ART_ROOMS)
   suits: ['Bedroom', 'Entryway'],        // from SUITS
   status: 'available',                   // available | sold | reserved
   featured: false,                       // true = picked for the home page's Featured row (after pinned pieces)
@@ -1557,6 +1558,7 @@ window.ARTWORKS = [
   {
     slug: 'forest-glow',
     title: 'Forest Glow',
+    room: 'pattern-room',   // main room, instead of the one its style would give
     year: 2026,
     added: '2026-11-26',
     price: 3599,
@@ -1742,6 +1744,7 @@ window.ARTWORKS = [
   {
     slug: 'cloud-rainbow',
     title: 'Cloud Rainbow',
+    room: 'shore-room',   // main room, instead of the one its style would give
     year: 2026,
     added: '2026-10-18',
     price: 1999,
@@ -1955,6 +1958,7 @@ window.ARTWORKS = [
   {
     slug: 'shoal-swirl',
     title: 'Shoal Swirl',
+    room: 'shore-room',   // main room, instead of the one its style would give
     year: 2026,
     added: '2026-11-19',
     price: 3599,
@@ -3288,6 +3292,19 @@ window.seasonOver = function () { return (window.SITE_NOW || Date.now()) >= Date
 window.isSeasonal = function (p) {
   return (p.canvas === 'ornament' || p.canvas === 'magnet' || ['festive', 'christmas', 'ornaments'].indexOf(p.style) >= 0)
     && (window.SEASON_KEEP || []).indexOf(p.slug) < 0;
+};
+window.mainRoom = function (p, now) {
+  if (p.canvas === 'ornament' || p.canvas === 'magnet') return '';
+  var R = window.ART_ROOMS, own = R.filter(function (r) { return r.slugs && !r.sets && r.slugs.indexOf(p.slug) >= 0 && window.roomOn(r, now); })[0];
+  var by = R.filter(function (r) { return (r.styles || []).indexOf(p.style) >= 0; })[0];
+  return own ? own.slug : p.room || (by ? by.slug : '');
+};
+window.inRoom = function (r, p, now) {
+  if (r.slugs) return r.slugs.indexOf(p.slug) >= 0;
+  if (r.maxPrice) return p.status !== 'sold' && p.price > 0 && p.price < r.maxPrice;
+  if (r.canvas) return r.canvas.indexOf(p.canvas) >= 0 && p.status !== 'sold';
+  if ((r.tags || []).length) return (p.tags || []).some(function (t) { return r.tags.indexOf(t) >= 0; });
+  return window.mainRoom(p, now) === r.slug;
 };
 window.roomOn = function (r, now) {
   var t = now || window.SITE_NOW || Date.now();

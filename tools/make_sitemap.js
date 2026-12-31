@@ -15,7 +15,7 @@ const ARTWORKS = win.ARTWORKS.filter(a => !a.hidden && !(win.isSeasonal && win.i
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (loc, extra = '') => `  <url>\n    <loc>${esc(SITE + loc)}</loc>${extra}\n  </url>`;
 
-const rooms = ART_ROOMS.filter(r => !r.until && (!win.roomOn || win.roomOn(r)) && (r.slugs ? r.slugs.some(s => ARTWORKS.some(a => a.slug === s)) : ARTWORKS.some(a => a.tags.some(t => r.tags.includes(t)))));
+const rooms = ART_ROOMS.filter(r => !r.until && (!win.roomOn || win.roomOn(r)) && (r.listed !== false || r.sets) && ARTWORKS.some(a => win.inRoom(r, a)));
 const urls = [
   url('/'), url('/collection'), url('/collection/all'), url('/about'), url('/gifts'), url('/custom-names'), url('/size-guide'),
   ...['terms', 'privacy', 'refunds', 'shipping', 'contact'].map(s => url('/' + s)),

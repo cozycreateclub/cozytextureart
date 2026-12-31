@@ -319,14 +319,13 @@ const PRICE_TAG = `font-size:12px;letter-spacing:.2em;color:#7A7067`;
 const dims = p => window.sizeText ? window.sizeText(p) : '';   // "40 × 50 cm (16 × 20 in)", from data/artworks.js
 const tagLabel = t => TAGS[t] || t;
 const piecesIn = room => room.slugs ? room.slugs.map(bySlug).filter(Boolean)
-  : room.maxPrice
-  ? PIECES.filter(p => p.status !== 'sold' && p.price && p.price < room.maxPrice)
-  : room.canvas ? PIECES.filter(p => room.canvas.includes(p.canvas) && p.status !== 'sold')
-  : PIECES.filter(p => (p.tags||[]).some(t => room.tags.includes(t)))
+  : PIECES.filter(p => window.inRoom(room, p))
       // room.lead: styles that open the room (Christmas Room: the festive paintings), otherwise the usual order.
       .sort((a, b) => (room.lead||[]).includes(b.style) - (room.lead||[]).includes(a.style));
-const ROOMS = (window.ART_ROOMS || []).filter(r => !window.roomOn || window.roomOn(r)).map(r => ({...r, sub: (saleOn() && r.saleSub) || r.sub, pieces: piecesIn(r)})).filter(r => r.pieces.length);
-const roomBySlug = s => ROOMS.find(r => r.slug === s);
+// Every open room; ROOMS are the ones with a card (`listed: false` rooms keep their page only).
+const OPEN_ROOMS = (window.ART_ROOMS || []).filter(r => !window.roomOn || window.roomOn(r)).map(r => ({...r, sub: (saleOn() && r.saleSub) || r.sub, pieces: piecesIn(r)})).filter(r => r.pieces.length);
+const ROOMS = OPEN_ROOMS.filter(r => r.listed !== false);
+const roomBySlug = s => OPEN_ROOMS.find(r => r.slug === s);
 // /collection/all: every painting in one grid. It sits after the real rooms in the room switcher and next/previous links.
 const ALL_ROOM = {slug: 'all', name: 'All paintings', sub: 'Every painting in the studio, grouped by style', text: '', pieces: PIECES};
 const roomOrAll = s => s === 'all' ? ALL_ROOM : roomBySlug(s);
@@ -609,7 +608,9 @@ class App extends React.Component {
   applyRoute() {
     this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
   }
-  go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0); }
+  go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0);
+    // A link with #id lands on that block (the pairs on /collection/pairs-and-sets).
+    const id=to.split('#')[1]; if (id) requestAnimationFrame(()=>{ const el=document.getElementById(id); if (el) window.scrollTo(0, el.getBoundingClientRect().top+window.scrollY-90); }); }
   // Real links (so pieces can be opened in a new tab and shared), routed in-page on a plain click.
   link(to, kids, style='', cls='') {
     return html`<a href=${to} className=${'plain '+cls} style=${style} onClick=${e=>{ if (e.metaKey||e.ctrlKey||e.shiftKey||e.button) return; e.preventDefault(); this.go(to); }}>${kids}</a>`;
@@ -1172,7 +1173,7 @@ class App extends React.Component {
   // added (user, 2026-11-19).
   roomCards(m) {
     let roomNo=0;
-    return ROOMS.filter(r=>!r.sets).map(r=>{ const cover=bySlug(r.cover)||r.pieces[0]; const tag=r.label||`Room ${String(++roomNo).padStart(2,'0')}`; return html`
+    return ROOMS.map(r=>{ const cover=bySlug(r.cover)||r.pieces[0]; const tag=r.label||`Room ${String(++roomNo).padStart(2,'0')}`; return html`
       <div key=${r.slug} className="hov-fade" style="min-width:0">${this.link(r.href||'/collection/'+r.slug,html`
         <div style="position:relative;width:100%;height:${m?340:400}px;overflow:hidden;background:#EFEAE2">
           <img src=${r.coverImage||cover.images.front.src.replace('/front.webp','/front-sm.webp')} alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${r.coverImage?'50% 40%':'50% 50%'}" />
@@ -1180,7 +1181,7 @@ class App extends React.Component {
             <span style="font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase">${tag}</span>
             <span style="font-family:'Instrument Serif',serif;font-size:36px;line-height:1">${r.name}</span>
             <span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:2px">
-              <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:19px">${r.pieces.length+(r.pieces.length===1?' painting':' paintings')}</span>
+              <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:19px">${r.pieces.length+(r.pieces.some(isOrnament)?' piece':' painting')+(r.pieces.length===1?'':'s')}</span>
               <span style="font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase">Enter →</span>
             </span>
           </div>
@@ -1246,7 +1247,7 @@ class App extends React.Component {
     // The buyer picks the texture style too (user, 2026-12-27); sample pieces come later, so point to the collection.
     const styles=[['Flowers','Petals pressed with the knife around the name.','/collection/bloom-room'],
       ['Arches','Soft layered arches, like a rainbow over the name.',''],
-      ['Scales','Rows of little dabs in colours that fade into each other.','/collection/all?q=scales']];
+      ['Scales','Rows of little dabs in colours that fade into each other.','/collection/pattern-room']];
     const uses=[['A baby’s name','For the nursery wall, in the colours of the room.'],['A welcome board','Your family name, by the front door.'],
       ['A name plate','For a desk, a studio or a little one’s door.'],['A gift','For someone you love: a birthday, a wedding, a new home.']];
     const send=async()=>{
@@ -1356,7 +1357,7 @@ class App extends React.Component {
         ${priceLine}${btn}
         ${all && html`<div style="font-size:13px;color:#7A7067">Or buy ${here.title} on its own above.</div>`}
       </div>`;
-    return html`<div key=${st.slug} style="display:flex;flex-direction:column;gap:${m?16:22}px;padding-bottom:${m?32:48}px;border-bottom:1px dotted rgba(43,38,34,.35)">
+    return html`<div key=${st.slug} id=${st.slug} style="display:flex;flex-direction:column;gap:${m?16:22}px;padding-bottom:${m?32:48}px;border-bottom:1px dotted rgba(43,38,34,.35)">
       ${this.link('/art/'+st.items[0].slug, this.setPhoto(st,m,true))}
       <div style="display:flex;flex-direction:${m?'column':'row'};justify-content:space-between;gap:${m?12:32}px;align-items:${m?'stretch':'flex-end'}">
         <div style="display:flex;flex-direction:column;gap:8px">

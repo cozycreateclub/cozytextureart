@@ -54,6 +54,7 @@ for (const a of ARTWORKS) {
 for (const r of ART_ROOMS) {
   const cov = ARTWORKS.find(a => a.slug === r.cover) || {};   // a cover may wait for its launch (`from`) with its room
   if (r.cover && cov.hidden && !(cov.soon && r.from && Date.parse(cov.from) <= Date.parse(r.from))) err(r.slug, `cover "${r.cover}" is hidden`);
+  for (const y of r.styles || []) if (!(y in STYLES)) err(r.slug, `room uses unknown style "${y}"`);
   for (const t of r.tags) if (!(t in TAGS)) err(r.slug, `room uses unknown tag "${t}"`);
   if (r.cover && !seen.has(r.cover)) err(r.slug, `cover "${r.cover}" is not a piece`);
   // pieces still in window.DRAFTS (waiting for photos) may be listed; they show once moved into ARTWORKS
@@ -61,13 +62,16 @@ for (const r of ART_ROOMS) {
   for (const sl of r.slugs || []) if (!seen.has(sl) && !drafts.has(sl)) err(r.slug, `room lists unknown piece "${sl}"`);
 }
 
+// Every painting on the site needs a main room (its `style`, or `room` on the piece).
+for (const a of ARTWORKS) {
+  if (a.room && !ART_ROOMS.some(r => r.slug === a.room)) err(a.slug, `unknown room "${a.room}"`);
+  if (!a.hidden && !['ornament', 'magnet'].includes(a.canvas) && a.style !== 'festive' && !win.mainRoom(a)) err(a.slug, `no art room takes style "${a.style}"`);
+}
+
 console.log(`${ARTWORKS.length} pieces (${ARTWORKS.filter(a => a.hidden).length} hidden), ${Object.keys(TAGS).length} tags`);
 for (const r of ART_ROOMS) {
   const shown = ARTWORKS.filter(a => !a.hidden);
-  const n = r.slugs ? shown.filter(a => r.slugs.includes(a.slug)).length
-    : r.maxPrice ? shown.filter(a => a.status !== 'sold' && a.price < r.maxPrice).length
-    : r.canvas ? shown.filter(a => r.canvas.includes(a.canvas) && a.status !== 'sold').length
-    : shown.filter(a => a.tags.some(t => r.tags.includes(t))).length;
+  const n = shown.filter(a => win.inRoom(r, a)).length;
   const when = [r.from && `opens ${r.from.slice(0, 10)}`, r.until && `closes ${r.until.slice(0, 10)}`].filter(Boolean).join(', ');
   console.log(`  ${r.name.padEnd(24)} ${String(n).padStart(3)}${n ? '' : '  (hidden: no pieces)'}${when ? `  (${when})` : ''}`);
 }
