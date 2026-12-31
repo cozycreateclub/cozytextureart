@@ -55,6 +55,24 @@
     <loc>https://www.cozytextureart.com/collection/pairs-and-sets</loc>
   </url>
   <url>
+    <loc>https://www.cozytextureart.com/art/sunlit-garden</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/sunlit-garden/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/lavender-hill</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/lavender-hill/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.cozytextureart.com/art/morning-tulips</loc>
+    <image:image>
+      <image:loc>https://www.cozytextureart.com/images/art/morning-tulips/front.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.cozytextureart.com/art/sherbet-rows</loc>
     <image:image>
       <image:loc>https://www.cozytextureart.com/images/art/sherbet-rows/front.webp</image:loc>
