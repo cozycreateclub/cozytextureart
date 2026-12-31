@@ -150,7 +150,7 @@ window.SETS = [
 window.ART_ROOMS = [
   { slug: 'christmas-room', name: 'The Christmas Room', sub: 'Christmas paintings and gifts, with ornaments and magnets from ₹ 299',
     text: 'Hanging bauble ornaments and round fridge magnets sculpted in texture paste: blossoms, tulips, snowflakes, wreaths and little trees. Small enough to post, sweet enough to collect. Alongside them, festive paintings and a handpicked set of florals, checks and swirls that make lovely Christmas gifts.',
-    tags: ['christmas'], lead: ['festive'], until: '2027-01-01T00:00:00+05:30', saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
+    tags: ['christmas'], lead: ['festive'], until: '2026-12-31T17:00:00+05:30', saleSub: 'Christmas paintings and gifts, paintings 20% off for the sale', label: 'New · Christmas', cover: 'frost-tree',
     coverImage: '/images/rooms/christmas-room.webp' },
   // Breathing Room (user, 2026-12-27, launches 3 Jan; first called Sage and Clay, whose address still works through
   // `aliases`): a hand-picked collection, listed by slug in `slugs` (in this order) instead of by tag. The five new
@@ -3283,7 +3283,8 @@ window.sizeText = function (p) {
   return z.w + ' × ' + z.h + ' cm (' + window.inch(z.w) + ' × ' + window.inch(z.h) + ' in)';
 };
 
-window.SEASON_END = { christmas: '2027-01-01T00:00:00+05:30' };
+// Moved from midnight to the afternoon of 31 Dec (user, 2026-12-31: hide Christmas with the five-room launch).
+window.SEASON_END = { christmas: '2026-12-31T17:00:00+05:30' };
 // Stay on after Christmas (user, 2026-12-27): Frost Blossoms (moves to Meadows) and the floral and sea baubles, which
 // become "Hanging ornaments". Holly, poinsettia and knit baubles and every magnet are hidden.
 window.SEASON_KEEP = ['frost-blossoms', 'mint-star-bauble', 'shoreline-bauble', 'tulip-row-bauble', 'aqua-bloom-bauble',

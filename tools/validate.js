@@ -53,7 +53,8 @@ for (const a of ARTWORKS) {
 
 for (const r of ART_ROOMS) {
   const cov = ARTWORKS.find(a => a.slug === r.cover) || {};   // a cover may wait for its launch (`from`) with its room
-  if (r.cover && cov.hidden && !(cov.soon && r.from && Date.parse(cov.from) <= Date.parse(r.from))) err(r.slug, `cover "${r.cover}" is hidden`);
+  const ended = r.until && Date.now() >= Date.parse(r.until);   // a closed room may keep a hidden cover
+  if (r.cover && cov.hidden && !ended && !(cov.soon && r.from && Date.parse(cov.from) <= Date.parse(r.from))) err(r.slug, `cover "${r.cover}" is hidden`);
   for (const y of r.styles || []) if (!(y in STYLES)) err(r.slug, `room uses unknown style "${y}"`);
   for (const t of r.tags) if (!(t in TAGS)) err(r.slug, `room uses unknown tag "${t}"`);
   if (r.cover && !seen.has(r.cover)) err(r.slug, `cover "${r.cover}" is not a piece`);
