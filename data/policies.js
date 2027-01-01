@@ -29,6 +29,7 @@ window.POLICIES = [
         'We first discuss what you’d like and agree a plan. The full amount is then paid before work starts, and it is non-refundable once work has started.',
         'One colour and layout mock-up and one round of changes are included.',
         'Custom pieces take about 2–3 weeks, because each layer of texture paste has to dry fully. You get updates and photos while it is being made, and the shipping details by email once it is dispatched.',
+        'A design sold on the site with your own name or text is different: you pay the price shown at checkout, and it is made exactly as you typed it in 7–10 days, then dispatched.',
         'Custom pieces cannot be returned.'
       ] },
       { h: 'Copyright', p: ['All paintings, photos and text on this site belong to Cozy Texture Art. Buying a painting gives you the painting itself, not the right to copy, print or sell images of it.'] },

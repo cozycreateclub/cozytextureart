@@ -31,7 +31,8 @@ const inr = n => '₹ ' + Number(n).toLocaleString('en-IN');
 function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   const price = inr((amount || 0) / 100);
   if (!items || !items.length) items = [{slug: notes.slug || '', title: notes.painting, price: null}];
-  const many = items.length > 1;
+  items = items.map(i => i.text ? {...i, title: `${i.title} “${i.text}”`} : i);
+  const own = items.filter(i => i.text), many = items.length > 1;
   const link = s => `${site}/art/${s}`;
   const names = items.map(i => i.title);
   const named = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
@@ -50,7 +51,7 @@ function orderEmails({notes, items, amount, paymentId, orderId, test, site}) {
   // Ornament offers (notes.offer, notes.offer_inr): free ornament with a painting, any-4 bundle.
   const offerOff = Number(notes.offer_inr) || 0, offerLine = offerOff ? `Offer: − ${inr(offerOff)} (${notes.offer})\n` : '';
   // Dispatch and arrival: India from window.DELIVERY; abroad (notes.country set) the 5–7 day dispatch only.
-  const D = delivery(notes.country), when = `dispatched within ${D.days} days.${D.arrives ? ` Estimated arrival: ${D.arrives}.` : ''}`;
+  const D = delivery(notes.country, (items.find(i => i.made) || {}).made), when = `dispatched within ${D.days} days.${D.arrives ? ` Estimated arrival: ${D.arrives}.` : ''}`;
   const buyerText = `Hi ${first},
 
 Thank you. ${named} ${many ? 'are' : 'is'} yours.
@@ -64,7 +65,7 @@ Phone: ${notes.phone}
 
 Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and ${when} Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.
 
-If anything needs changing, just reply to this email.
+${own.length ? `Your text will be made exactly like this: ${own.map(i => `“${i.text}”`).join(', ')}. If a letter is wrong, please reply today.\n\n` : ''}If anything needs changing, just reply to this email.
 
 Warmly,
 Priyanka
@@ -78,11 +79,12 @@ ${gift ? p(`And free with your order: ${esc(giftText)}, in the same parcel.`) : 
 ${test ? p('<em>This was a test-mode payment: no real money moved.</em>') : ''}
 ${p(`${offerOff ? `<strong>Offer:</strong> − ${esc(inr(offerOff))} (${esc(notes.offer)})<br>` : ''}${ship ? `<strong>Shipping:</strong> ${esc(inr(ship))}<br>` : ''}<strong>Paid:</strong> ${esc(price)}<br><strong>Payment reference:</strong> ${esc(paymentId)}<br><strong>Delivering to:</strong> ${esc(notes.name)}, ${esc(addr)}<br><strong>Phone:</strong> ${esc(notes.phone)}`)}
 ${p(`Your ${many ? 'paintings' : 'painting'} will be wrapped and packed by hand and ${when} Tracking details will follow by email or message once ${many ? 'they ship' : 'it ships'}.`)}
+${own.length ? p(`Your text will be made exactly like this: <strong>${own.map(i => esc(`“${i.text}”`)).join(', ')}</strong>. If a letter is wrong, please reply today.`) : ''}
 ${p('If anything needs changing, just reply to this email.')}
 ${p(`Warmly,<br>Priyanka<br><a href="${esc(site)}" style="color:#8E5A55">Cozy Texture Art</a>`)}
 </div>`;
   const studioText = `New order${test ? ' (TEST MODE, no real money)' : ''}
-
+${own.map(i => `\nTO MAKE: ${i.title}, exactly as typed\n`).join('')}
 ${many ? `Paintings (${items.length})` : 'Painting'}:
 ${listText}
 ${gift ? `FREE MAGNET TO PACK: ${gift === 'Surprise me' ? 'buyer chose Surprise me, pick any' : gift}\n` : ''}${saleLine}${offerLine}${shipLine}Paid: ${price}
@@ -94,7 +96,7 @@ Email: ${notes.email || '(not given)'}
 Phone: ${notes.phone}
 Address: ${addr}
 
-Remember to mark ${many ? 'these paintings' : 'this painting'}${gift ? ' and the free magnet' : ''} sold on the website (ornaments: lower their stock).`;
+Remember to mark ${many ? 'these paintings' : 'this painting'}${gift ? ' and the free magnet' : ''} sold on the website (ornaments: lower their stock).${own.length ? ' Pieces made with a text stay available: do not mark those sold.' : ''}`;
   return {
     buyer: {to: notes.email, subject: `${tag ? '[TEST] ' : ''}Your Cozy Texture Art order: ${what}`, text: buyerText, html: buyerHtml},
     studio: {to: process.env.GMAIL_USER && process.env.GMAIL_USER.trim(), subject: `Order paid${tag}: ${what}${gift ? ' + free magnet' : ''} · ${price}`, text: studioText, replyTo: notes.email || undefined}

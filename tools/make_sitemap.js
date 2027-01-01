@@ -30,4 +30,10 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
   urls.join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// The home page is served straight from index.html, so its ready-made content and <head> are written into the file here
+// (other pages get theirs from api/page.js).
+process.chdir(ROOT);
+const index = path.join(ROOT, 'index.html'), home = require('../api/_seo').renderPage(fs.readFileSync(index, 'utf8'), '/').html;
+if (!home.includes('<div id="pre">')) { console.error('Home page content could not be made'); process.exit(1); }
+fs.writeFileSync(index, home);
 console.log(`sitemap.xml: ${urls.length} pages (${rooms.length} rooms, ${ARTWORKS.length} pieces); robots.txt written`);

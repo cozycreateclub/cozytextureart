@@ -48,7 +48,7 @@ for (const a of ARTWORKS) {
     if (!im.alt) err(s, `images.${k}.alt is empty`);
     if (!fs.existsSync(path.join(ROOT, im.src))) err(s, `${im.src} not found`);
   }
-  if (!fs.existsSync(path.join(ROOT, `images/art/${s}/front-sm.webp`))) err(s, 'front-sm.webp not found');
+  for (const f of ['front-sm', 'front-xs']) if (!fs.existsSync(path.join(ROOT, `images/art/${s}/${f}.webp`))) err(s, `${f}.webp not found`);
 }
 
 for (const r of ART_ROOMS) {
@@ -60,6 +60,7 @@ for (const r of ART_ROOMS) {
   if (r.cover && !seen.has(r.cover)) err(r.slug, `cover "${r.cover}" is not a piece`);
   // pieces still in window.DRAFTS (waiting for photos) may be listed; they show once moved into ARTWORKS
   const drafts = new Set((win.DRAFTS || []).map(d => d.slug));
+  for (const sl of r.first || []) if (!seen.has(sl)) err(r.slug, `room puts unknown piece "${sl}" first`);
   for (const sl of r.slugs || []) if (!seen.has(sl) && !drafts.has(sl)) err(r.slug, `room lists unknown piece "${sl}"`);
 }
 
