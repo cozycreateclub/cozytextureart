@@ -24,12 +24,13 @@ module.exports = async (req, res) => {
   const site = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.cozytextureart.com');
   // One order can hold several paintings (the cart): notes.slug lists them comma-separated.
   const cat = catalogue();
+  let own = {}; try { own = JSON.parse(notes.custom_text || '{}') || {}; } catch (e) {}   // {slug: the buyer's text}
   const items = String(notes.slug || '').split(',').filter(Boolean).map(s => {
     const a = cat.find(x => x.slug === s) || {};
     // The price actually charged: notes.sale_off is the sale percent at the time of the order.
     // Canvases the sale leaves out (SALE.exclude: ornaments, magnets) were charged their normal price.
     const off = saleOff(a, {off: Number(notes.sale_off) || 0, exclude: saleExclude()});
-    return {slug: s, title: a.title || s, price: a.price ? salePrice(a.price, off) : null};
+    return {slug: s, title: a.title || s, text: own[s] || '', made: a.personal ? a.personal.made : null, price: a.price ? salePrice(a.price, off) : null};
   });
   const mail = orderEmails({notes, items, amount, paymentId, orderId, test: k.id.startsWith('rzp_test_'), site});
   const [buyerEmailed, studioEmailed] = await Promise.all([sendMail(mail.buyer), sendMail(mail.studio)]);

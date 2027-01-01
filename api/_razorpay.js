@@ -34,8 +34,9 @@ function shipFee(total) {
 }
 
 // Delivery times for an order placed now (window.DELIVERY, India only; abroad keeps 5–7 days to dispatch, no arrival date).
-function delivery(country) {
+function delivery(country, made) {   // made: [min, max] days when the order holds a piece made to order
   const d = data();
+  if (made) return {days: made.join('–'), arrives: country && country !== 'IN' || !d.DELIVERY ? '' : d.arrivesBy(undefined, made)};
   return country && country !== 'IN' || !d.DELIVERY ? {days: '5–7', arrives: ''} : {days: d.DELIVERY.dispatch.join('–'), arrives: d.arrivesBy()};
 }
 
@@ -84,4 +85,5 @@ function offers(items, priceOf, abroad) {
   const d = data(); return d.offerSplit ? d.offerSplit(items, priceOf, abroad) : {freeN: 0, freeOff: 0, bundleN: 0, bundleOff: 0, off: 0};
 }
 
-module.exports = {keys, catalogue, saleExclude, sale, saleOff, offers, salePrice, shipFee, delivery, intl, intlPrice, intlShip, body, send, razorpay};
+const personalText = (p, t) => { const d = data(); return d.personalText ? d.personalText(p, t) : ''; };
+module.exports = {personalText, keys, catalogue, saleExclude, sale, saleOff, offers, salePrice, shipFee, delivery, intl, intlPrice, intlShip, body, send, razorpay};
