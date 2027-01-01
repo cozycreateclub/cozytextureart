@@ -129,6 +129,9 @@ const postJSON = async (url, body) => {
 // /api/verify-payment checks the signature; the keys live only in Vercel environment variables. With test keys the
 // Buy button stays hidden unless the page was opened with ?testpay (remembered for the tab), so visitors never see it.
 const PAY_TEST = (() => { try { if (new URLSearchParams(location.search).has('testpay')) sessionStorage.setItem('testpay', '1'); return sessionStorage.getItem('testpay') === '1'; } catch (e) { return false; } })();
+// Vercel branch previews have no payment keys: the cart and text fields still show there so she can try them, and Pay
+// stops with a note (user, 2027-01-01). Never true on the real site.
+const PREVIEW = /-git-[a-z0-9-]+\.vercel\.app$/.test(location.hostname);
 let checkoutLoading = null;
 const loadCheckout = () => checkoutLoading || (checkoutLoading = new Promise((ok, fail) => {
   if (window.Razorpay) return ok();
@@ -633,16 +636,16 @@ class App extends React.Component {
   chip(active,onClick,label,extra={},activeBg='#E9E1D5') { return {label,onClick,bg:active?activeBg:'transparent',bd:active?INK:'rgba(43,38,34,.25)',...extra}; }
 
   // ───────── Cart and checkout ─────────
-  payOn() { const pay=this.state.pay; return !!(pay&&pay.enabled&&(pay.mode==='live'||PAY_TEST)); }
+  payOn() { const pay=this.state.pay; return PREVIEW || !!(pay&&pay.enabled&&(pay.mode==='live'||PAY_TEST)); }
   setCart(cart) { saveCart(cart); this.setState({cart}); }
   setText(slug,v) { const o={...loadTexts(),[slug]:v}; try { localStorage.setItem(TEXT_KEY,JSON.stringify(o)); } catch (e) {} this.setState({texts:o, textErr:'', buyErr:''}); }
   // The text field for a `personal` piece: on its page and in its cart row.
   textField(p, small) {
-    const raw=String(loadTexts()[p.slug]||''), max=p.personal.max, over=raw.trim().length>0&&!textOf(p), err=over?'Up to '+max+' letters, numbers and & . ! - only. For another script or a longer text, DM me.':this.state.textErr;
+    const raw=String(loadTexts()[p.slug]||''), max=p.personal.max, over=raw.trim().length>0&&!textOf(p), err=over?'Up to '+max+' letters for this size, spaces included (numbers and & . ! - are fine too). For a longer text or another script, DM me.':this.state.textErr;
     return html`<div id=${small?'cart-text':'own-text'} style="display:flex;flex-direction:column;gap:8px;scroll-margin-top:130px">
       ${field(small?'Your text':'Your name or text',html`<input value=${raw} maxLength="30" onInput=${e=>this.setText(p.slug,e.target.value)} placeholder="e.g. AANYA" autoComplete="off" aria-invalid=${!!err} style=${FIELD+(err?';border-bottom-color:#8E5A55;border-bottom-width:2px':'')} />`)}
       ${err ? html`<span role="alert" style="font-size:13px;line-height:1.5;color:#8E5A55">${err}</span>`
-        : html`<span style="font-size:13px;line-height:1.5;color:#7A7067">${raw.trim()?`I’ll make it exactly as you type it: “${textOf(p)}”. Please check the spelling and capitals.`:`Up to ${max} characters, with capitals the way you want them.`}</span>`}
+        : html`<span style="font-size:13px;line-height:1.5;color:#7A7067">${raw.trim()?`I’ll make it exactly as you type it: “${textOf(p)}”. Please check the spelling and capitals.`:`Up to ${max} letters, with capitals the way you want them.`}</span>`}
     </div>`;
   }
   addToCart(p, quiet) {
@@ -671,6 +674,7 @@ class App extends React.Component {
     const blank=list.find(p=>p.personal&&!textOf(p));
     if (blank) return this.setState({textErr:'Please add your name or text first.', buyErr:`Please add the text for ${blank.title} in your cart.`});
     if (Object.keys(errs).length) return this.setState({buyErrs:errs, buyErr:'Please fix the highlighted details.'});
+    if (PREVIEW && !(st.pay&&st.pay.enabled)) return this.setState({buyErrs:{}, buyErr:'This is the preview, so payment is switched off here. On the live site the payment window opens now.'});
     if (intl() && !(INTL && INTL.payOnline)) return this.sendIntlOrder(list);
     this.setState({buying:true, buyErr:'', buyErrs:{}});
     const params=orderParams(list), slugs=list.map(p=>p.slug), testMode=st.pay&&st.pay.mode==='test', what=andList(list.map(p=>p.title));
@@ -1301,7 +1305,7 @@ class App extends React.Component {
       ${cards.map(p=>html`<div key=${p.slug} style="display:flex;flex-direction:column;gap:14px;text-align:center">
         ${this.link('/art/'+p.slug,html`<img src=${p.images.front.src} alt=${p.images.front.alt} loading="lazy" style="display:block;width:100%;aspect-ratio:30/23;object-fit:cover;border-radius:2px" />`)}
         <div style="font-family:'Instrument Serif',serif;font-size:28px;line-height:1.1">${p.title}</div>
-        <div style="font-size:14px;line-height:1.6;color:#5A5149">${p.personal?'This design, with your own name or text':'This piece, ready to send'} · ${dims(p)} · ${priceOf(p)}</div>
+        <div style="font-size:14px;line-height:1.6;color:#5A5149">${p.personal?`This design, with your own name or text (up to ${p.personal.max} letters)`:'This piece, ready to send'} · ${dims(p)} · ${priceOf(p)}</div>
         <div>${this.link('/art/'+p.slug,p.personal?'Add your text':'See this piece',`${BTN_DARK};display:inline-block;padding:16px 26px`,'hov-dark')}</div></div>`)}</div></section>`}
     <section style="${SECT};padding-bottom:64px">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 40px;max-width:1080px;margin:0 auto;border-top:1px dotted rgba(43,38,34,.35);border-bottom:1px dotted rgba(43,38,34,.35);padding:28px 0">

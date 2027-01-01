@@ -267,7 +267,7 @@ window.ARTWORKS = [
     year: 2026,
     added: '2026-12-31',
     price: 3599,
-    personal: { max: 12, made: [7, 10] },
+    personal: { max: 7, made: [7, 10] },
     concept: 'Your name or word in raised yellow letters on pale blue, with white daisies, small yellow flowers and green leaves sculpted around it. Shown here with SAMIRA: yours is made fresh with the text you choose.',
     holds: 'A name that matters to you, with a garden growing around it.',
     size: { w: 30, h: 23 },
