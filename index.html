@@ -631,7 +631,7 @@ class App extends React.Component {
   }
 
   applyRoute() {
-    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''} });
+    this.setState({ slug:null, room:null, q:'', fTag:null, fFam:null, fShape:null, fRoom:null, ...parseRoute(), sIdx:0, view:'front', sent:false, sending:false, sendErr:'', enqMail:false, dmNote:null, fMsg:'', cw:'', ch:'', interest:'', buyOpen:false, buying:false, buyErr:'', buyErrs:{}, bought:null, cartPop:null, cartNote:'', profMsg:'', delAsk:false, acct:{...this.state.acct, err:''}, cn:this.state.cn&&this.state.cn.sent?{}:this.state.cn });
   }
   go(to) { if (to !== location.pathname + location.search) history.pushState(null, '', to); this.applyRoute(); window.scrollTo(0,0);
     // A link with #id lands on that block (the pairs on /collection/pairs-and-sets).
@@ -1281,11 +1281,59 @@ class App extends React.Component {
     </section>`;
   }
 
+  // The custom name request (user, 2027-01-02): DM on the left, a short form on the right that emails the studio. Shown on
+  // /custom-names, on the name pieces' pages (`p`, instead of the general enquiry form) and in The Name Room (`inset`).
+  // Only the name and an email are needed.
+  nameRequest(m, p, o={}) {
+    const st=this.state, f=st.cn||{}, set=(k,v)=>this.setState(s=>({cn:{...(s.cn||{}),err:'',[k]:v}}));
+    const send=async()=>{
+      if (f.sending) return;
+      const nm=(f.name||'').trim(), em=(f.email||'').trim();
+      if (!nm) return set('err','Please write the name you want painted.');
+      if (!/^\S+@\S+\.\S+$/.test(em)) return set('err','Please add your email, so I can reply.');
+      this.setState(s=>({cn:{...(s.cn||{}),sending:true,err:''}}));
+      try {
+        await sendEnquiry(`Custom name painting: ${nm}`, em, {name_to_paint:nm, occasion:(f.occasion||'').trim()||'(not given)', texture:(f.style||'').trim()||'(not given)', size:(f.size||'').trim()||'(help me choose)', colours:(f.colours||'').trim()||'(not given)', from:(f.you||'').trim()||'(no name given)', email:em, ...(p?{design_they_were_viewing:p.title}:{}), page:location.origin+location.pathname});
+        track('Lead', {content_name:'Custom name painting', content_category:'Custom names', ...(p?{from_piece:p.slug}:{})}, 'custom name requested');
+        this.setState(s=>({cn:{...(s.cn||{}),sending:false,sent:true}}));
+      } catch (e) { this.setState(s=>({cn:{...(s.cn||{}),sending:false,err:`That didn’t send. Please DM me on Instagram or email ${STUDIO_EMAIL}.`}})); }
+    };
+    const inp=(k,label,ph,need)=>field(need?label:html`<span>${label} <span style="letter-spacing:.06em;text-transform:none">(optional)</span></span>`,html`<input value=${f[k]||''} onInput=${e=>set(k,e.target.value)} placeholder=${ph||''} style=${FIELD} />`);
+    return html`
+    <section data-screen-label="07b Name request" ref=${el=>{ if (p) this.enqEl=el; }} style="${o.inset?`padding:${m?'36px 20px':'64px 48px'}`:`${SECT};padding-top:${m?56:90}px;padding-bottom:${m?56:90}px`};background:#F0EBE3">
+      <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:${m?48:72}px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:18px">
+          ${eyebrow('Order by DM','align-self:flex-start')}
+          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.6vw,48px);line-height:1.05">Send me <span style="font-style:italic">the name.</span></h2>
+          <p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">DM the name on Instagram, with where it will hang, a rough size, the texture you like (or a painting of mine you love) and a few colours. I’ll reply myself with a sketch idea, size options and the price.</p>
+          ${this.dmLink('Hi Priyanka! I’d like a custom name painting.\nName: \nFor (nursery, door, gift…): \nTexture (flowers, arches, scales, or a painting I like): \nSize, if you know it: \nColours: ', html`${IG_ICON()} DM the name on Instagram`, 'names', '', p)}
+          ${this.dmHint('names')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          ${eyebrow('Or write to me','align-self:flex-start')}
+          ${f.sent ? html`<div role="status" style="display:flex;flex-direction:column;gap:10px;padding:22px;background:${PAPER}"><div style="font-family:'Instrument Serif',serif;font-size:28px;line-height:1.1">Thank you.</div><p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">Your request for “${(f.name||'').trim()}” is with me. I’ll email you within a day with a sketch idea and the next steps.</p><span role="button" onClick=${()=>this.setState({cn:{you:f.you,email:f.email}})} style="${TEXT_LINK};align-self:flex-start">Send another →</span></div>`
+          : html`<div style="display:flex;flex-direction:column;gap:16px">
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#5A5149">Only the name and your email are needed. Fill in the rest if you know it.</p>
+            ${inp('name','Name to paint','e.g. Aanya',true)}
+            ${inp('occasion','What it’s for','Nursery, welcome board, name plate, gift…')}
+            ${inp('style','Texture you like',p?'Flowers like this one, arches, scales…':'Flowers, arches, scales, or a painting’s name')}
+            ${inp('size','Size','e.g. 30 × 30 cm, or help me choose')}
+            ${inp('colours','Colours you like','e.g. blush, lilac and sage')}
+            <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">${inp('you','Your name')}${field('Your email',html`<input type="email" value=${f.email||''} onInput=${e=>set('email',e.target.value)} autoComplete="email" style=${FIELD} />`)}</div>
+            <button onClick=${send} disabled=${!!f.sending} className="hov-dark" style="${BTN_DARK};margin-top:6px;opacity:${f.sending?.6:1}">${f.sending?'Sending…':'Send my request'}</button>
+            ${f.err && html`<p role="alert" style="margin:0;font-size:14px;color:#8E5A55">${f.err}</p>`}
+            <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Nothing is paid now. I confirm the design and the date with you first.</p>
+          </div>`}
+        </div>
+      </div>
+    </section>`;
+  }
+
   // ───────── /custom-names (user, 2026-12-27): names for nurseries, welcome boards, name plates and gifts ─────────
   // Round floral canvases with a name. Price, making time, last order date and sample photos are in window.CUSTOM_NAMES
   // (data/artworks.js). Orders come in by Instagram DM ("NAME") or the short form below (sendEnquiry), nothing is paid here.
   namesPage(m) {
-    const st=this.state, C=window.CUSTOM_NAMES||{}, f=st.cn||{}, set=(k,v)=>this.setState(s=>({cn:{...(s.cn||{}),err:'',[k]:v}}));
+    const C=window.CUSTOM_NAMES||{};
     const last=C.lastOrder?new Date(Date.parse(C.lastOrder+'T23:59:59+05:30')):null, open=!last||NOW()<=last.getTime();
     const lastTxt=last?last.toLocaleDateString('en-IN',{day:'numeric',month:'long',timeZone:'Asia/Kolkata'}):'';
     const price=C.price?money(priceNow({price:C.price})):'';
@@ -1298,20 +1346,7 @@ class App extends React.Component {
       ['Scales','Rows of little dabs in colours that fade into each other.','/collection/pattern-room']];
     const uses=[['A baby’s name','For the nursery wall, in the colours of the room.'],['A welcome board','Your family name, by the front door.'],
       ['A name plate','For a desk, a studio or a little one’s door.'],['A gift','For someone you love: a birthday, a wedding, a new home.']];
-    const send=async()=>{
-      if (f.sending) return;
-      const nm=(f.name||'').trim(), em=(f.email||'').trim();
-      if (!nm) return set('err','Please write the name you want painted.');
-      if (!/^\S+@\S+\.\S+$/.test(em)) return set('err','Please add your email, so I can reply.');
-      this.setState(s=>({cn:{...(s.cn||{}),sending:true,err:''}}));
-      try {
-        await sendEnquiry(`Custom name painting: ${nm}`, em, {name_to_paint:nm, occasion:(f.occasion||'').trim()||'(not given)', texture:(f.style||'').trim()||'(not given)', size:(f.size||'').trim()||'(help me choose)', colours:(f.colours||'').trim()||'(not given)', from:(f.you||'').trim()||'(no name given)', email:em, page:location.origin+location.pathname});
-        track('Lead', {content_name:'Custom name painting', content_category:'Custom names'}, 'custom name requested');
-        this.setState(s=>({cn:{...(s.cn||{}),sending:false,sent:true}}));
-      } catch (e) { this.setState(s=>({cn:{...(s.cn||{}),sending:false,err:`That didn’t send. Please DM me on Instagram or email ${STUDIO_EMAIL}.`}})); }
-    };
     const cards=(C.pieces||[]).map(bySlug).filter(p=>p&&p.status==='available');
-    const inp=(k,label,ph)=>field(label,html`<input value=${f[k]||''} onInput=${e=>set(k,e.target.value)} placeholder=${ph||''} style=${FIELD} />`);
     return html`
     <section data-screen-label="07 Custom names" style="${SECT};padding-top:${m?48:80}px;padding-bottom:${m?40:64}px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
       ${eyebrow('Custom names')}
@@ -1347,32 +1382,7 @@ class App extends React.Component {
         </div>
       </div>
     </section>
-    <section style="${SECT};background:#F0EBE3;padding-top:${m?56:90}px;padding-bottom:${m?56:90}px">
-      <div style="max-width:1080px;margin:0 auto;display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:${m?48:72}px;align-items:start">
-        <div style="display:flex;flex-direction:column;gap:18px">
-          ${eyebrow('Order by DM','align-self:flex-start')}
-          <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,3.6vw,48px);line-height:1.05">Send me <span style="font-style:italic">the name.</span></h2>
-          <p style="margin:0;font-size:15px;line-height:1.7;color:#5A5149">DM the name on Instagram, with where it will hang, a rough size, the texture you like (or a painting of mine you love) and a few colours. I’ll reply myself with a sketch idea, size options and the price.</p>
-          ${this.dmLink('Hi Priyanka! I’d like a custom name painting.\nName: \nFor (nursery, door, gift…): \nTexture (flowers, arches, scales, or a painting I like): \nSize, if you know it: \nColours: ', html`${IG_ICON()} DM the name on Instagram`, 'names')}
-          ${this.dmHint('names')}
-        </div>
-        <div style="display:flex;flex-direction:column;gap:18px">
-          ${eyebrow('Or write to me','align-self:flex-start')}
-          ${f.sent ? html`<div role="status" style="display:flex;flex-direction:column;gap:10px;padding:22px;background:${PAPER}"><div style="font-family:'Instrument Serif',serif;font-size:28px;line-height:1.1">Thank you.</div><p style="margin:0;font-size:15px;line-height:1.7;color:#4A433C">Your request for “${(f.name||'').trim()}” is with me. I’ll email you within a day with a sketch idea and the next steps.</p></div>`
-          : html`<div style="display:flex;flex-direction:column;gap:16px">
-            ${inp('name','Name to paint','e.g. Aanya')}
-            ${inp('occasion','What it’s for','Nursery, welcome board, name plate, gift…')}
-            ${inp('style','Texture you like','Flowers, arches, scales, or a painting’s name')}
-            ${inp('size','Size, if you know it','e.g. 30 × 30 cm, or help me choose')}
-            ${inp('colours','Colours you like','e.g. blush, lilac and sage')}
-            <div style="display:grid;grid-template-columns:${m?'1fr':'1fr 1fr'};gap:16px">${inp('you','Your name')}${field('Your email',html`<input type="email" value=${f.email||''} onInput=${e=>set('email',e.target.value)} autoComplete="email" style=${FIELD} />`)}</div>
-            <button onClick=${send} disabled=${!!f.sending} className="hov-dark" style="${BTN_DARK};margin-top:6px;opacity:${f.sending?.6:1}">${f.sending?'Sending…':'Send my request'}</button>
-            ${f.err && html`<p role="alert" style="margin:0;font-size:14px;color:#8E5A55">${f.err}</p>`}
-            <p style="margin:0;font-size:13px;line-height:1.6;color:#7A7067">Nothing is paid now. I confirm the design and the date with you first.</p>
-          </div>`}
-        </div>
-      </div>
-    </section>
+    ${this.nameRequest(m)}
     <section style="${SECT};padding-top:56px;padding-bottom:90px;display:flex;justify-content:center;gap:28px;flex-wrap:wrap">
       ${this.link('/size-guide','Size guide →',TEXT_LINK)}${this.link('/collection','See the collection →',TEXT_LINK)}
     </section>`;
@@ -1695,11 +1705,7 @@ class App extends React.Component {
         ${inRoom && RM.photo && html`<img src=${RM.photo} alt=${`${RM.name}, hung together in a room`} style="display:block;width:100%;max-width:1000px;margin:0 auto;aspect-ratio:4/3;object-fit:cover;background:#E9E1D5" />`}
         ${inRoom && RM.sets ? html`<div style="display:flex;flex-direction:column;gap:${m?32:48}px">${SETS().map(x=>this.setBlock(x,m))}</div>`
           : this.withSold(list, m, l => inRoom && RM.slug==='all' ? this.groupedGrid(l,m,true) : this.pieceGrid(l,m,true,inRoom))}
-        ${inRoom && RM.more && html`<div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:#F0EBE3;padding:${m?'32px 22px':'48px 32px'}">
-          <div style="font-family:'Instrument Serif',serif;font-size:${m?28:36}px;line-height:1.1">${RM.more.title}</div>
-          <p style="margin:0;max-width:520px;font-size:15px;line-height:1.65;color:#5A5149;text-wrap:pretty">${RM.more.text}</p>
-          ${this.link(RM.more.href,RM.more.link,TEXT_LINK)}
-        </div>`}
+        ${inRoom && RM.nameRequest && this.nameRequest(m,null,{inset:true})}
         ${inRoom && roomPager}
       </div>`;
     }
@@ -1933,7 +1939,7 @@ class App extends React.Component {
       </div>
     </section>
 
-    <section data-screen-label="03b Enquire" ref=${el=>{this.enqEl=el;}} style="${SECT};background:#F0EBE3;padding-top:90px;padding-bottom:90px;display:flex;flex-wrap:wrap;gap:56px;justify-content:center">
+    ${p.style==='names' ? this.nameRequest(m,p) : html`<section data-screen-label="03b Enquire" ref=${el=>{this.enqEl=el;}} style="${SECT};background:#F0EBE3;padding-top:90px;padding-bottom:90px;display:flex;flex-wrap:wrap;gap:56px;justify-content:center">
       <div style="flex:1 1 300px;max-width:460px;display:flex;flex-direction:column;gap:20px">
         ${eyebrow(isOrnament(p)&&!sold?'Questions':'Questions and custom sizes','align-self:flex-start')}
         <h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,4vw,56px);line-height:1.02">Ask me about <span style="font-style:italic">${p.title}.</span></h2>
@@ -1977,7 +1983,7 @@ class App extends React.Component {
           <p style="margin:0;font-size:16px;line-height:1.7;color:#5A5149">Your note about ${p.title}${custom&&customSize?` at ${customSize}`:''} is in. A reply will reach ${st.fEmail||'you'} within a few hours, often with a short video of the piece in morning light.</p>
         </div>`}
       </div>
-    </section>
+    </section>`}
 
     ${PIECES.length>1 && html`<section style="${SECT};padding-top:56px;padding-bottom:56px;display:flex;justify-content:space-between;gap:20px;font-size:12px;letter-spacing:.3em;text-transform:uppercase">
       ${this.link('/art/'+pa.slug,'← '+pa.title)}

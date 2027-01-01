@@ -175,11 +175,10 @@ window.ART_ROOMS = [
     tags: [], styles: ['dahlias', 'blooms', 'bouquets', 'meadows', 'swirls'], cover: 'mint-garden',
     // `first`: pieces that open the room, in this order (user, 2026-12-31: round florals on top).
     first: ['sunlit-garden', 'lavender-hill', 'morning-tulips', 'tulip-moon', 'mint-garden'] },
-  // Names and words (user, 2027-01-01). `more`: a closing note with a link, here to the custom order form.
+  // Names and words (user, 2027-01-01). `nameRequest`: the custom name form closes the room (user, 2027-01-02).
   { slug: 'name-room', name: 'The Name Room', sub: 'Names and words, in flowers',
     text: 'Raised letters with flowers sculpted around them. Add your own name to a design, or take home a finished piece.',
-    tags: [], styles: ['names'], first: ['name-in-daisies'], label: 'New · Add your name', cover: 'grow', coverImage: '/images/art/grow/room.webp',
-    more: { title: 'Another name in mind?', text: 'For a longer name, another size, or arches and scales instead of flowers, tell me what you’d like and I’ll make it for you.', link: 'Ask for a custom name →', href: '/custom-names' } },
+    tags: [], styles: ['names'], first: ['name-in-daisies'], label: 'New · Add your name', cover: 'grow', coverImage: '/images/art/grow/room.webp', nameRequest: true },
   { slug: 'shore-room', aliases: ['the-grove'], name: 'The Shore Room', sub: 'Waves, tides and water',
     text: 'Ridged sand, slow tides and still ponds. Water you can run a hand across.',
     tags: [], styles: ['waves'], cover: 'sunset-swell' },
