@@ -3,7 +3,7 @@
 
 Usage: python3 tools/add_art.py <slug> <front-image> <room-image>
 
-Writes images/art/<slug>/front.webp, front-sm.webp and room.webp (EXIF stripped,
+Writes images/art/<slug>/front.webp, front-sm.webp, front-xs.webp and room.webp (EXIF stripped,
 resized), then prints the `images` block and a suggested palette for data/artworks.js.
 HEIC input is converted with macOS `sips` first.
 """
@@ -11,7 +11,7 @@ import json, os, subprocess, sys, tempfile
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SIZES = {'front': 1600, 'front-sm': 720, 'room': 1600}
+SIZES = {'front': 1600, 'front-sm': 720, 'front-xs': 480, 'room': 1600}
 
 
 def load(path):
@@ -58,6 +58,7 @@ def main():
     front, room = load(front_p), load(room_p)
     fw, fh = save(front, SIZES['front'], os.path.join(d, 'front.webp'))
     save(front, SIZES['front-sm'], os.path.join(d, 'front-sm.webp'))
+    save(front, SIZES['front-xs'], os.path.join(d, 'front-xs.webp'))
     rw, rh = save(room, SIZES['room'], os.path.join(d, 'room.webp'))
     base = f'/images/art/{slug}'
     print(json.dumps({

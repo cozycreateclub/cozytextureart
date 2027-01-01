@@ -5,6 +5,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const {sale, saleOff, salePrice} = require('./_razorpay');
 
+const {renderBody} = require('./_ssr');
+
 const SITE = 'https://www.cozytextureart.com', ARTIST = 'Cozy Texture Art';
 const HOME_DESC = 'Hand-sculpted texture art in soft pastels: one-of-one pieces built in layers of texture paste, painted and sealed by Cozy Texture Art.';
 const HOME_IMG = '/images/art/gingham-garden/front.webp';
@@ -34,7 +36,7 @@ function headFor(pathname) {
       ...(p.size ? {size: dims(p, d), width: {'@type': 'QuantitativeValue', value: p.size.w || p.size.d, unitCode: 'CMT'}, height: {'@type': 'QuantitativeValue', value: p.size.h || p.size.d, unitCode: 'CMT'}} : {}),
       ...(price ? {offers: {'@type': 'Offer', price: String(price), priceCurrency: 'INR', url: `${SITE}/art/${p.slug}`,
         availability: p.status === 'available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut', itemCondition: 'https://schema.org/NewCondition'}} : {})};
-    return page(isOrn(p) ? `${p.title}, hand-made ${xmas ? 'Christmas' : 'hanging'} ornament` : `${p.title}, texture art`, desc,
+    return page(isOrn(p) ? `${p.title}, ${xmas ? 'Christmas' : 'hanging'} ornament` : `${p.title}, texture art`, desc,
       {image: img, index: !p.hidden, type: 'product', product});
   }
   if (a === 'collection') {
@@ -59,6 +61,18 @@ function headFor(pathname) {
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Who the site is (home page) and where a page sits (breadcrumbs, every other indexed page).
+function structured(h) {
+  if (!h.index || h.status !== 200) return [];
+  const parts = h.canonical.slice(SITE.length).split('/').filter(Boolean), ld = o => ({'@context': 'https://schema.org', ...o});
+  if (!parts.length) return [
+    ld({'@type': 'Organization', '@id': SITE + '/#studio', name: ARTIST, url: SITE + '/', logo: SITE + '/images/artist/avatar.webp', description: HOME_DESC,
+      founder: {'@type': 'Person', name: 'Priyanka Meena'}, sameAs: ['https://www.instagram.com/cozytextureart/']}),
+    ld({'@type': 'WebSite', name: ARTIST, url: SITE + '/', publisher: {'@id': SITE + '/#studio'}})];
+  const own = h.title.replace(` · ${ARTIST}`, '').replace(/, (texture art|(hanging|Christmas) ornament)$/, '');
+  const trail = [['Home', '/'], ...(parts[0] === 'art' || parts.length > 1 ? [['Collection', '/collection']] : []), [own, '/' + parts.join('/')]];
+  return [ld({'@type': 'BreadcrumbList', itemListElement: trail.map(([name, to], i) => ({'@type': 'ListItem', position: i + 1, name, item: SITE + to}))})];
+}
 // Replace everything between <!--seo--> and <!--/seo--> in index.html's <head>.
 function renderHead(h) {
   const img = SITE + h.image;
@@ -73,10 +87,13 @@ function renderHead(h) {
     `<meta property="og:url" content="${esc(h.canonical)}">`,
     `<meta property="og:image" content="${esc(img)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    h.product ? `<script type="application/ld+json">${JSON.stringify(h.product).replace(/</g, '\\u003c')}</script>` : ''].filter(Boolean).join('\n');
+    ...[h.product, ...structured(h)].filter(Boolean).map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`)].filter(Boolean).join('\n');
 }
 function renderPage(html, pathname) {
   const h = headFor(pathname);
-  return {status: h.status, html: html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<!--seo-->\n${renderHead(h)}\n<!--/seo-->`)};
+  // The page content goes between <!--pre--> and <!--/pre--> (api/_ssr.js). Not for pages about the visitor (cart…) or 404s.
+  const body = h.index && h.status === 200 ? renderBody(html, pathname) : '';
+  return {status: h.status, html: html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => `<!--seo-->\n${renderHead(h)}\n<!--/seo-->`)
+    .replace(/<!--pre-->[\s\S]*?<!--\/pre-->/, () => `<!--pre-->${body ? `<div id="boot" class="over">${ARTIST}</div><div id="pre">${body}</div>` : `<div id="boot">${ARTIST}</div>`}<!--/pre-->`)};
 }
 module.exports = {headFor, renderHead, renderPage, SITE};

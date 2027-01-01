@@ -48,7 +48,7 @@ for (const a of ARTWORKS) {
     if (!im.alt) err(s, `images.${k}.alt is empty`);
     if (!fs.existsSync(path.join(ROOT, im.src))) err(s, `${im.src} not found`);
   }
-  if (!fs.existsSync(path.join(ROOT, `images/art/${s}/front-sm.webp`))) err(s, 'front-sm.webp not found');
+  for (const f of ['front-sm', 'front-xs']) if (!fs.existsSync(path.join(ROOT, `images/art/${s}/${f}.webp`))) err(s, `${f}.webp not found`);
 }
 
 for (const r of ART_ROOMS) {
